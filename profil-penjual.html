@@ -425,6 +425,17 @@
 <!-- Add Review Form (Simple toggleable box) -->
 <form class="mt-6 border-t border-slate-100 pt-4 hidden" id="review-form">
 <h3 class="text-xs font-bold text-slate-800 mb-2">Tulis Pengalaman Belanjamu</h3>
+<div class="flex items-center gap-2 mb-1">
+<span class="text-xs font-semibold text-slate-600">Rating*</span>
+<div aria-label="Rating bintang" class="flex items-center gap-0.5" id="rating-stars" role="radiogroup">
+<button aria-checked="false" aria-label="1 bintang" class="rating-star text-2xl leading-none text-slate-300 transition-colors cursor-pointer" data-rating="1" role="radio" type="button">★</button>
+<button aria-checked="false" aria-label="2 bintang" class="rating-star text-2xl leading-none text-slate-300 transition-colors cursor-pointer" data-rating="2" role="radio" type="button">★</button>
+<button aria-checked="false" aria-label="3 bintang" class="rating-star text-2xl leading-none text-slate-300 transition-colors cursor-pointer" data-rating="3" role="radio" type="button">★</button>
+<button aria-checked="false" aria-label="4 bintang" class="rating-star text-2xl leading-none text-slate-300 transition-colors cursor-pointer" data-rating="4" role="radio" type="button">★</button>
+<button aria-checked="false" aria-label="5 bintang" class="rating-star text-2xl leading-none text-slate-300 transition-colors cursor-pointer" data-rating="5" role="radio" type="button">★</button>
+</div>
+<span class="text-[10px] text-slate-400" id="rating-label">Pilih rating bintang</span>
+</div>
 <textarea class="w-full text-xs rounded-lg border-slate-200 focus:border-[#5842be] focus:ring-[#5842be] p-2.5" id="review-text" placeholder="Ceritakan kondisi barang dan keramahan penjual..." required="" rows="3"></textarea>
 <div class="flex justify-end gap-2 mt-3">
 <button class="px-3 py-1.5 text-xs text-slate-600 hover:text-slate-800" id="btn-cancel-review" type="button">
@@ -495,6 +506,29 @@
       const cancelReviewBtn = document.getElementById('btn-cancel-review');
       const reviewsList = document.getElementById('reviews-list');
       const reviewText = document.getElementById('review-text');
+      const ratingStars = [...document.querySelectorAll('#rating-stars [data-rating]')];
+      const ratingLabel = document.getElementById('rating-label');
+      let rating = 0;
+
+      const paintRating = (n, preview = false) => {
+        ratingStars.forEach((star, i) => {
+          star.classList.toggle('text-amber-400', i < n);
+          star.classList.toggle('text-slate-300', i >= n);
+          star.setAttribute('aria-checked', i === rating - 1 ? 'true' : 'false');
+        });
+        const shown = preview ? n : rating;
+        ratingLabel.textContent = shown ? shown + ' dari 5 bintang' : 'Pilih rating bintang';
+        ratingLabel.classList.remove('text-rose-500');
+        ratingLabel.classList.add('text-slate-400');
+      };
+      const setRating = (n) => { rating = n; paintRating(rating); };
+
+      ratingStars.forEach((star) => {
+        const n = +star.dataset.rating;
+        star.addEventListener('click', () => setRating(n));
+        star.addEventListener('mouseenter', () => paintRating(n, true));
+        star.addEventListener('mouseleave', () => paintRating(rating));
+      });
 
       openReviewBtn.addEventListener('click', () => {
         reviewForm.classList.toggle('hidden');
@@ -503,16 +537,27 @@
         }
       });
 
-      cancelReviewBtn.addEventListener('click', () => {
+      const resetReviewForm = () => {
         reviewForm.classList.add('hidden');
         reviewText.value = '';
-      });
+        setRating(0);
+      };
+
+      cancelReviewBtn.addEventListener('click', resetReviewForm);
 
       reviewForm.addEventListener('submit', (e) => {
         e.preventDefault();
         const content = reviewText.value.trim();
         if (!content) return;
+        if (!rating) {
+          ratingLabel.textContent = 'Pilih rating bintang dulu';
+          ratingLabel.classList.remove('text-slate-400');
+          ratingLabel.classList.add('text-rose-500');
+          ratingStars[0].focus();
+          return;
+        }
 
+        const stars = ratingStars.map((star, i) => i < rating ? '<span>★</span>' : '<span class="text-slate-300">★</span>').join('');
         // Create new review element dynamically
         const newCard = document.createElement('div');
         newCard.className = 'p-4 rounded-lg bg-slate-50 border border-slate-100 transition-all';
@@ -528,14 +573,13 @@
               </div>
             </div>
             <div class="flex text-amber-400 text-xs">
-              <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
+              ${stars}
             </div>
           </div>
           <p class="text-xs text-slate-700">${escapeHtml(content)}</p>
         `;
         reviewsList.prepend(newCard);
-        reviewText.value = '';
-        reviewForm.classList.add('hidden');
+        resetReviewForm();
       });
 
       function escapeHtml(text) {

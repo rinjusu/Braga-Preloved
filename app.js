@@ -292,6 +292,7 @@ const Braga = (() => {
     const u = me(); if (!u) return;
     const q = new URLSearchParams(location.search);
     const box = $('[data-purpose=messages-container]'), list = $('[data-purpose=contact-list]'), inp = $('[data-purpose=chat-input-container] input'), hd = $('[data-purpose=chat-header]');
+    const layout = $('[data-purpose=chat-layout-body]'), backBtn = $('[data-purpose=chat-back]');
     const outs = box.querySelectorAll('.justify-end'), outTpl = outs[outs.length - 1].cloneNode(true);
     const inEl = [...box.children].find(c => c.classList.contains('items-start') && c.firstElementChild && c.firstElementChild.tagName === 'IMG' && c.children[1] && c.children[1].querySelectorAll(':scope > p').length === 2);
     const inTpl = inEl.cloneNode(true), ctTpl = list.firstElementChild.cloneNode(true);
@@ -299,8 +300,10 @@ const Braga = (() => {
     hName.nextElementSibling.querySelectorAll('span').forEach((s, i) => { if (i > 0) s.style.display = 'none'; });
     let msgs = [], names = {}, prods = {}, peer = q.get('to'), prod = q.get('p');
     if (peer === u.id) { toast('Ini barang Anda sendiri'); peer = null; }
+    if (layout) layout.dataset.mobileView = peer ? 'chat' : 'list';
     const clock = d => { const t = new Date(d); return t.getHours() + ':' + String(t.getMinutes()).padStart(2, '0'); };
     const other = m => m.sender_id === u.id ? m.receiver_id : m.sender_id;
+    const isMobile = () => window.matchMedia('(max-width: 767px)').matches;
     const have = id => msgs.some(m => m.id === id);
     const nm = id => names[id] || 'Pengguna';
     const loadNames = async ids => { const need = ids.filter(i => i && !names[i]); if (!need.length) return; const { data } = await sb.from('profiles').select('id,name').in('id', need); (data || []).forEach(p => { names[p.id] = p.name; }); };
@@ -325,6 +328,7 @@ const Braga = (() => {
     };
     const show = () => {
       renderContacts(); box.innerHTML = '';
+      if (layout) layout.dataset.mobileView = peer ? 'chat' : 'list';
       if (!peer) { box.innerHTML = '<p style="color:#6B7280;font-size:13px;padding:24px">Belum ada percakapan. Buka barang yang diposting pengguna lain, lalu klik “Chat dengan Penjual” untuk memulai.</p>'; hName.textContent = ''; hSub.textContent = ''; info.style.visibility = 'hidden'; inp.disabled = true; return; }
       info.style.visibility = ''; inp.disabled = false; hName.textContent = nm(peer); hImg.src = avatar(nm(peer));
       const conv = msgs.filter(m => other(m) === peer), pid = prod || (conv.length && conv[conv.length - 1].product_id);
@@ -344,12 +348,13 @@ const Braga = (() => {
     sbtn.style.cssText = 'color:#5842BE;font-size:16px;line-height:1;padding:4px 6px;cursor:pointer;background:none;border:0'; sbtn.addEventListener('click', send);
     if (grp) grp.prepend(sbtn);
     const si = $('aside input'); if (si) si.addEventListener('input', () => { [...list.children].forEach(c => { const h = c.querySelector('h4'); c.style.display = !h || h.textContent.toLowerCase().includes(si.value.toLowerCase()) ? '' : 'none'; }); });
-    const info = hd.firstElementChild; info.style.cursor = 'pointer'; info.addEventListener('click', () => { if (peer) location.href = 'profil-penjual.html?id=' + peer; });
+    const info = $('[data-purpose=chat-contact-info]') || hd.firstElementChild; info.style.cursor = 'pointer'; info.addEventListener('click', () => { if (peer) location.href = 'profil-penjual.html?id=' + peer; });
+    if (backBtn) backBtn.addEventListener('click', e => { e.stopPropagation(); if (layout) layout.dataset.mobileView = 'list'; });
     const { data, error: merr } = await sb.from('messages').select('*').or('sender_id.eq.' + u.id + ',receiver_id.eq.' + u.id).order('created_at'); msgs = data || [];
     if (merr) toast('Chat belum siap: ' + errTxt(merr), 'err');
     await loadNames([...new Set(msgs.map(other).concat(peer ? [peer] : []))]);
     await loadProds([...new Set(msgs.map(m => m.product_id).concat(prod ? [+prod] : []))]);
-    if (!peer && msgs.length) peer = other(msgs[msgs.length - 1]);
+    if (!peer && msgs.length && !isMobile()) peer = other(msgs[msgs.length - 1]);
     show();
     sb.channel('msg-' + u.id).on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: 'receiver_id=eq.' + u.id }, async pl => {
       const m = pl.new; if (have(m.id)) return; msgs.push(m); await loadNames([m.sender_id]); await loadProds([m.product_id]);
