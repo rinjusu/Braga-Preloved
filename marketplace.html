@@ -1,0 +1,282 @@
+<!DOCTYPE html><html lang="id"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Braga Preloved Mahasiswa - Marketplace</title>
+<!-- Load Tailwind CSS v3 with forms and container queries plugins -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style data-purpose="typography">
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: #1e293b;
+      background-color: #ffffff;
+    }
+  </style>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"><style>.nav{--ungu:#4F46E5;--ungu-tua:#4338CA;--ungu-muda:#EEF0FF;--garis:#E5E7EB;--teks:#111827;font-family:Inter,system-ui,sans-serif}.nav a{text-decoration:none;color:inherit}
+.nav {
+  display: flex; align-items: center; gap: 24px;
+  height: 72px; padding: 0 24px;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(17,24,39,.06);
+  position: sticky; top: 0; z-index: 50;
+}
+.nav__logo { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.nav__logo img { width: 48px; height: auto; object-fit: contain; }
+.nav__logo-teks { display: flex; flex-direction: column; line-height: 1; }
+.nav__logo-teks b { font-size: 20px; font-weight: 800; color: var(--ungu-tua); letter-spacing: .5px; }
+.nav__logo-teks small { margin-top: 4px; font-size: 10px; font-weight: 600; letter-spacing: .8px; color: #1F2937; }
+.nav__cari {
+  flex: 1; display: flex; align-items: center; gap: 10px;
+  height: 48px; padding: 0 18px;
+  background: var(--ungu-muda); border-radius: 999px;
+}
+.nav__cari svg { flex-shrink: 0; color: #6B7280; }
+.nav__cari input {
+  flex: 1; border: 0; outline: 0; background: transparent;
+  font: 400 14px 'Inter', sans-serif; color: var(--teks);
+}
+.nav__cari input::placeholder { color: #6B7280; }
+.btn-jual {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 38px; padding: 0 18px; border-radius: 999px; border: 0; cursor: pointer;
+  background: var(--ungu); color: #fff; font: 600 13px 'Inter', sans-serif;
+  transition: background 0.15s ease;
+}
+.btn-jual:hover { background: var(--ungu-tua); }
+.nav__ikon { display: flex; gap: 14px; align-items: center; color: #374151; }
+.nav__ikon button { background: none; border: 0; padding: 0; cursor: pointer; color: inherit; display: flex; position: relative; }
+.nav__ikon .dot { position: absolute; top: -2px; right: -1px; width: 7px; height: 7px; border-radius: 50%; background: #E02424; }
+.nav__profil {
+  display: flex; align-items: center; gap: 10px;
+  padding-left: 18px; border-left: 1px solid var(--garis);
+}
+.nav__profil-teks { text-align: right; line-height: 1.2; }
+.nav__profil-teks b { display: block; font-size: 14px; font-weight: 600; }
+.nav__profil-teks small { font-size: 11px; font-weight: 600; color: #374151; }
+.nav__profil img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
+
+@media(max-width:900px){.nav{flex-wrap:wrap;height:auto;padding:14px 16px;gap:12px}.nav__cari{order:5;flex-basis:100%}.nav__profil-teks{display:none}}</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script><script src="app.js"></script><script>Braga.guard()</script><link rel="stylesheet" href="nav.css"></head>
+<body class="bg-white min-h-screen text-slate-800 antialiased" data-items="[data-listing-grid] article">
+<header class="nav">
+    <a class="nav__logo" href="dashboard.html">
+      <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuBAl4OsuI_eVcgtenmimayg59GIrE2sbHEEOSNsL13SSGEIqiVurA4khkMuYoaEsAnw9Jm2cCPejsHUl-iBZPu4T86BnB-OkTOii4cSmfWm4xAKp-AAVkctrwH7_kauPME1tIfz2kSSOF5wJZwOszqKjXvIkyx0E-Q6w6f2_ogIJmCnIxW8Ef_esdT0nGQ9S6yaOYr4D2KynFYjFYk5erj7FFbyAPwCUg_vqcRUiU0bPCdKdc4m00vMsw" alt="Logo Braga">
+      <span class="nav__logo-teks"><b>BRAGA</b><small>PRELOVED MAHASISWA</small></span>
+    </a>
+
+    <label class="nav__cari">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+      <input id="navSearch" type="text" placeholder="Cari buku, jas lab, kalkulator, atau meja kosan...">
+    </label>
+
+    <button class="btn-jual" type="button">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v8M8 12h8"></path></svg>
+      Jual Barang
+    </button>
+
+    <div class="nav__ikon">
+      <button type="button" aria-label="Notifikasi">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.7 21a2 2 0 01-3.4 0"></path></svg>
+        <span class="dot"></span>
+      </button>
+      <button type="button" aria-label="Pesan">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"></path><path d="M8 9h8M8 13h5"></path></svg>
+      </button>
+    </div>
+
+    <div class="nav__profil" id="navProfil" style="cursor:pointer">
+      <div class="nav__profil-teks"><b id="uName">Alina Putri</b><small id="uSub">Fakultas Teknik</small></div>
+      <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuCQV-L9IatPfTBj0eKUAbSMcwPuO8u3fl0Gz-2DjbQ4B6tzvhJVKAwe5GJfTnJgzyti1mE9smJZBQ5ooIw3VDsafpjqjdsGhAhfyO8pR5y4hJMuw2TYjiJMKymZFH0_XBCsfvIpCPjdgdAvsf_SGCZ9l6yqYbCuUswH59Ey2eoDcCHVpr7xL6KL23G0kCwLtOfdiOPAq-Km1gyZVEvDqzkJ3QkLzJR70zXfAj7jRJCbkynyZ5bzAkl2rg" alt="Foto profil Alina Putri">
+    </div>
+  </header>
+<main class="max-w-[1400px] mx-auto space-y-6 py-6 px-4 sm:px-6 lg:px-8">
+  <nav class="market-tabs" role="tablist" aria-label="Kategori marketplace">
+    <button id="tab-kos" type="button" role="tab" aria-controls="panel-kos" aria-selected="true" data-view="kos">Perlengkapan Kos</button>
+    <button id="tab-kuliah" type="button" role="tab" aria-controls="panel-kuliah" aria-selected="false" data-view="kuliah" tabindex="-1">Perlengkapan Kuliah</button>
+    <button id="tab-detail" type="button" role="tab" aria-controls="panel-detail" aria-selected="false" data-view="detail" tabindex="-1">Detail Barang</button>
+  </nav>
+  <section id="panel-kos" role="tabpanel" aria-labelledby="tab-kos" data-merged-panel="kos">
+    
+<!-- BEGIN: FilterBar -->
+<section aria-label="Filter dan Pengurutan" class="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-xs">
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+<!-- Filter: Area -->
+<div class="space-y-1.5">
+<label class="block text-[11px] font-bold tracking-wider text-slate-500 uppercase" for="filter-area">
+            Area
+          </label>
+<div class="relative">
+<select class="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-slate-50 py-2.5 pl-3.5 pr-10 text-sm font-medium text-slate-700 transition focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500" id="filter-area">
+<option selected="">Terdekat</option>
+<option>Kampus Barat</option>
+<option>Kampus Timur</option>
+<option>Semua Area</option>
+</select>
+<div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400">
+<svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+</div>
+</div>
+</div>
+<!-- Filter: Kategori -->
+<div class="space-y-1.5">
+<label class="block text-[11px] font-bold tracking-wider text-slate-500 uppercase" for="filter-kategori">
+            Kategori
+          </label>
+<div class="relative">
+<select class="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-slate-50 py-2.5 pl-3.5 pr-10 text-sm font-medium text-slate-700 transition focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500" id="filter-kategori"><option selected="">Perlengkapan Kost</option><option>Perlengkapan Kuliah</option><option>Elektronik &amp; Gadget</option><option>Buku &amp; Modul</option><option>Alat Medis &amp; Kimia</option><option>Peralatan Studio</option></select>
+<div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400">
+<svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+</div>
+</div>
+</div>
+<!-- Filter: Tingkat Kelayakan -->
+<div class="space-y-1.5">
+<label class="block text-[11px] font-bold tracking-wider text-slate-500 uppercase" for="filter-kelayakan">
+            Tingkat Kelayakan
+          </label>
+<div class="relative">
+<select class="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-slate-50 py-2.5 pl-3.5 pr-10 text-sm font-medium text-slate-700 transition focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500" id="filter-kelayakan">
+<option selected="">Semua Tingkat</option>
+<option>Seperti Baru (Like New)</option>
+<option>Sangat Layak Pakai</option>
+<option>Perlu Perbaikan Kecil</option>
+</select>
+<div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400">
+<svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+</div>
+</div>
+</div>
+<!-- Filter: Urutkan -->
+<div class="space-y-1.5">
+<label class="block text-[11px] font-bold tracking-wider text-slate-500 uppercase" for="filter-urutkan">
+            Urutkan Berdasarkan
+          </label>
+<div class="relative">
+<select class="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-slate-50 py-2.5 pl-3.5 pr-10 text-sm font-medium text-slate-700 transition focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500" id="filter-urutkan">
+<option selected="">Harga Terendah</option>
+<option>Harga Tertinggi</option>
+<option>Paling Baru Diupload</option>
+
+</select>
+<div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400">
+<svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- END: FilterBar -->
+<!-- BEGIN: ProductGrid -->
+<section aria-label="Daftar Produk Perlengkapan Kos" data-listing-grid="kos" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"><p class="col-span-full py-8 text-center text-sm text-slate-500" data-list-status>Memuat barang dari Supabase...</p></section>
+<!-- END: ProductGrid -->
+
+  </section>
+  <section id="panel-kuliah" role="tabpanel" aria-labelledby="tab-kuliah" data-merged-panel="kuliah" hidden>
+    
+<!-- BEGIN: FilterBar -->
+<section aria-label="Filter dan Pengurutan" class="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-xs">
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+<!-- Filter: Area -->
+<div class="space-y-1.5">
+<label class="block text-[11px] font-bold tracking-wider text-slate-500 uppercase" for="filter-area-kuliah">
+            Area
+          </label>
+<div class="relative">
+<select class="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-slate-50 py-2.5 pl-3.5 pr-10 text-sm font-medium text-slate-700 transition focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500" id="filter-area-kuliah">
+<option selected="">Terdekat</option>
+<option>Kampus Barat</option>
+<option>Kampus Timur</option>
+<option>Semua Area</option>
+</select>
+<div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400">
+<svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+</div>
+</div>
+</div>
+<!-- Filter: Kategori -->
+<div class="space-y-1.5">
+<label class="block text-[11px] font-bold tracking-wider text-slate-500 uppercase" for="filter-kategori-kuliah">
+            Kategori
+          </label>
+<div class="relative">
+<select class="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-slate-50 py-2.5 pl-3.5 pr-10 text-sm font-medium text-slate-700 transition focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500" id="filter-kategori-kuliah"><option selected="">Perlengkapan Kuliah</option><option>Elektronik &amp; Gadget</option><option>Buku &amp; Modul</option><option>Alat Medis &amp; Kimia</option><option>Peralatan Studio</option></select>
+<div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400">
+<svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+</div>
+</div>
+</div>
+<!-- Filter: Tingkat Kelayakan -->
+<div class="space-y-1.5">
+<label class="block text-[11px] font-bold tracking-wider text-slate-500 uppercase" for="filter-kelayakan-kuliah">
+            Tingkat Kelayakan
+          </label>
+<div class="relative">
+<select class="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-slate-50 py-2.5 pl-3.5 pr-10 text-sm font-medium text-slate-700 transition focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500" id="filter-kelayakan-kuliah">
+<option selected="">Semua Tingkat</option>
+<option>Seperti Baru (Like New)</option>
+<option>Sangat Layak Pakai</option>
+<option>Perlu Perbaikan Kecil</option>
+</select>
+<div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400">
+<svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+</div>
+</div>
+</div>
+<!-- Filter: Urutkan -->
+<div class="space-y-1.5">
+<label class="block text-[11px] font-bold tracking-wider text-slate-500 uppercase" for="filter-urutkan-kuliah">
+            Urutkan Berdasarkan
+          </label>
+<div class="relative">
+<select class="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-slate-50 py-2.5 pl-3.5 pr-10 text-sm font-medium text-slate-700 transition focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500" id="filter-urutkan-kuliah">
+<option selected="">Harga Terendah</option>
+<option>Harga Tertinggi</option>
+<option>Paling Baru Diupload</option>
+
+</select>
+<div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400">
+<svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- END: FilterBar -->
+<!-- BEGIN: ProductGrid -->
+<section aria-label="Daftar Produk Perlengkapan Kuliah" data-listing-grid="kuliah" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"><p class="col-span-full py-8 text-center text-sm text-slate-500" data-list-status>Memuat barang dari Supabase...</p></section>
+<!-- END: ProductGrid -->
+
+  </section>
+  <section id="panel-detail" role="tabpanel" aria-labelledby="tab-detail" data-merged-panel="detail" hidden>
+    <div id="product-detail-empty" class="rounded-2xl border border-slate-200 bg-slate-50 p-8 text-center text-sm text-slate-600">
+      Pilih barang dari daftar untuk melihat detailnya. Informasi produk hanya ditampilkan dari Supabase.
+    </div>
+    <div id="product-detail" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start" hidden>
+      <div class="lg:col-span-7 flex flex-col gap-5">
+        <section data-purpose="product-gallery" class="overflow-hidden rounded-2xl bg-slate-100">
+          <img alt="" class="w-full max-h-[520px] object-contain" src="">
+        </section>
+        <section data-purpose="product-details" class="rounded-2xl border border-slate-200 bg-white p-5">
+          <h2 class="text-lg font-bold text-gray-900">Kondisi</h2>
+          <p class="text-sm text-gray-700 mt-1"></p>
+          <hr class="border-gray-300 my-4">
+          <h2 class="text-lg font-bold text-gray-900">Deskripsi</h2>
+          <p class="text-sm text-gray-800 mt-1 leading-relaxed"></p>
+        </section>
+      </div>
+      <aside class="lg:col-span-5 flex flex-col gap-5">
+        <section data-purpose="product-summary" class="rounded-2xl bg-[#F3EEFF] p-6">
+          <h1 class="text-3xl font-bold text-gray-800 leading-tight"></h1>
+          <div class="text-2xl font-bold text-[#563DE0] mt-2" data-product-price></div>
+          <div class="text-sm text-gray-600 mt-1.5"><div>Lokasi:</div><div></div></div>
+        </section>
+        <section data-purpose="seller-card" class="rounded-2xl bg-[#F3EEFF] p-5">
+          <div class="flex items-center gap-3.5"><img alt="" class="w-14 h-14 rounded-full object-cover"><span class="text-xl font-bold text-gray-800"></span></div>
+          <button class="mt-4 w-full bg-[#563DE0] text-white font-medium text-sm py-2.5 rounded-lg" type="button">Chat dengan Penjual</button>
+          <button class="mt-2 w-full bg-white text-[#563DE0] font-medium text-sm py-2.5 rounded-lg" type="button">Check Profile Penjual</button>
+        </section>
+      </aside>
+    </div></section>
+</main>
+<script>Braga.mergedPage()</script></body></html>
