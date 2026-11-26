@@ -185,7 +185,7 @@ const Braga = (() => {
       [h, im].forEach(e => e.addEventListener('click', () => { location.href = 'produk-saya.html?id=' + p.id; }));
       c.querySelectorAll('div').forEach(d => { if (!d.children.length && /terjual/i.test(d.textContent)) d.textContent = 'Tawaran aktif'; });
       const btn = [...c.querySelectorAll('button')].find(b => /Edit/.test(b.textContent));
-      if (btn) btn.addEventListener('click', () => { location.href = 'jual-barang.html?edit=' + p.id; });
+      if (btn) btn.addEventListener('click', () => openSell(p.id));
       parent.insertBefore(c, tpl);
     });
     tpl.remove();
@@ -201,6 +201,8 @@ const Braga = (() => {
     const f = $('[data-purpose=sell-item-form]'), v = id => document.getElementById(id).value.trim();
     const inp = document.getElementById('photo-upload-input'), dz = $('[data-purpose=photo-dropzone]');
     const editId = new URLSearchParams(location.search).get('edit'), submit = f.querySelector('[type=submit]'), locBtn = f.querySelector('[data-purpose=set-location-button]');
+    const modal = new URLSearchParams(location.search).get('modal') === '1';
+    if (modal) document.body.style.background = '#fff';
     let files = [], oldImgs = [], loc = 'Area kampus';
     const preview = src => {
       dz.style.backgroundImage = 'url("' + src + '")'; dz.style.backgroundSize = 'cover'; dz.style.backgroundPosition = 'center';
@@ -211,7 +213,7 @@ const Braga = (() => {
       if (files.length) { preview(URL.createObjectURL(files[0])); toast(files.length + ' foto dipilih' + (inp.files.length > 10 ? ' (maksimal 10)' : '')); }
     });
     locBtn.addEventListener('click', () => { const x = prompt('Lokasi COD (mis. Gedung Isdb FST):', loc); if (x && x.trim()) { loc = x.trim(); locBtn.textContent = '📍 ' + loc; } });
-    f.querySelectorAll('[data-purpose=form-actions] button')[1].addEventListener('click', () => { location.href = editId ? 'tawaran.html' : 'dashboard.html'; });
+    f.querySelectorAll('[data-purpose=form-actions] button')[1].addEventListener('click', () => { if (modal) parent.postMessage({ braga: 'sell-close' }, location.origin); else location.href = editId ? 'tawaran.html' : 'dashboard.html'; });
     if (editId) {
       const { data: p } = await sb.from('products').select('*').eq('id', editId).maybeSingle();
       if (p) {
@@ -239,6 +241,7 @@ const Braga = (() => {
       const row = { title: v('judul'), price: +n, condition: v('kondisi'), category: v('kategori'), description: v('deskripsi'), image_url: imgs[0] || null, images: imgs, location: loc };
       const res = editId ? await sb.from('products').update(row).eq('id', editId) : await sb.from('products').insert(Object.assign({ seller_id: me().id }, row));
       if (res.error) return fail('Gagal menyimpan: ' + res.error.message);
+      if (modal) { parent.postMessage({ braga: 'sell-done', edit: !!editId }, location.origin); return; }
       toast(editId ? 'Perubahan disimpan!' : 'Barang berhasil diposting!'); setTimeout(() => { location.href = 'tawaran.html'; }, 900);
     });
   }
@@ -281,8 +284,8 @@ const Braga = (() => {
     };
     const show = () => {
       renderContacts(); box.innerHTML = '';
-      if (!peer) { box.innerHTML = '<p style="color:#6B7280;font-size:13px;padding:24px">Belum ada percakapan. Buka sebuah barang lalu klik “Chat dengan Penjual” untuk memulai.</p>'; hName.textContent = '—'; hSub.textContent = ''; inp.disabled = true; return; }
-      inp.disabled = false; hName.textContent = nm(peer); hImg.src = avatar(nm(peer));
+      if (!peer) { box.innerHTML = '<p style="color:#6B7280;font-size:13px;padding:24px">Belum ada percakapan. Buka barang yang diposting pengguna lain, lalu klik “Chat dengan Penjual” untuk memulai.</p>'; hName.textContent = ''; hSub.textContent = ''; info.style.visibility = 'hidden'; inp.disabled = true; return; }
+      info.style.visibility = ''; inp.disabled = false; hName.textContent = nm(peer); hImg.src = avatar(nm(peer));
       const conv = msgs.filter(m => other(m) === peer), pid = prod || (conv.length && conv[conv.length - 1].product_id);
       hSub.textContent = pid && prods[pid] ? prods[pid] : 'Chat COD';
       conv.forEach(m => box.appendChild(bubble(m))); box.scrollTop = box.scrollHeight;
@@ -297,7 +300,8 @@ const Braga = (() => {
     const bt = [...document.querySelectorAll('[data-purpose=chat-input-container] button')].pop(); if (bt) bt.addEventListener('click', send);
     const si = $('aside input'); if (si) si.addEventListener('input', () => { [...list.children].forEach(c => { const h = c.querySelector('h4'); c.style.display = !h || h.textContent.toLowerCase().includes(si.value.toLowerCase()) ? '' : 'none'; }); });
     const info = hd.firstElementChild; info.style.cursor = 'pointer'; info.addEventListener('click', () => { if (peer) location.href = 'profil-penjual.html?id=' + peer; });
-    const { data } = await sb.from('messages').select('*').or('sender_id.eq.' + u.id + ',receiver_id.eq.' + u.id).order('created_at'); msgs = data || [];
+    const { data, error: merr } = await sb.from('messages').select('*').or('sender_id.eq.' + u.id + ',receiver_id.eq.' + u.id).order('created_at'); msgs = data || [];
+    if (merr) toast('Chat belum siap: ' + merr.message + ' (jalankan SQL upgrade di Supabase)', 'err');
     await loadNames([...new Set(msgs.map(other).concat(peer ? [peer] : []))]);
     await loadProds([...new Set(msgs.map(m => m.product_id).concat(prod ? [+prod] : []))]);
     if (!peer && msgs.length) peer = other(msgs[msgs.length - 1]);
@@ -361,6 +365,7 @@ const Braga = (() => {
       box.style.cursor = 'pointer'; box.addEventListener('click', () => { location.href = 'profil.html'; });
       const av = u && box.querySelector('img'); if (av) { av.src = avatar(u.name); av.alt = u.name; }
     }
+    if (page !== 'jual-barang.html') window.addEventListener('message', onSellMsg);
     init();
     if (page === 'dashboard.html') dashboardNew();
     if (page === 'produk.html' || page === 'produk-saya.html') fillProduct(page);
@@ -380,7 +385,8 @@ const Braga = (() => {
       const t = norm(el.textContent), lbl = el.getAttribute('aria-label');
       if (/^BRAGA/i.test(t) && el.closest('header')) go(el, 'dashboard.html');
       else if (t === 'Check Profile Penjual') go(el, '', () => { location.href = ownProduct ? 'profil.html' : 'profil-penjual.html' + (sellerId ? '?id=' + sellerId : ''); });
-      else if (t === 'Chat dengan Penjual') go(el, '', () => { location.href = 'chat.html' + (chatQ ? '?' + chatQ : ''); });
+      else if (t === 'Chat dengan Penjual') go(el, '', () => { if (!chatQ) return toast('Ini barang contoh dari desain, belum punya penjual terdaftar. Chat tersedia untuk barang yang diposting pengguna.'); location.href = 'chat.html?' + chatQ; });
+      else if (t === 'Jual Barang' || t === 'Edit Tawaran') go(el, '', () => openSell());
       else if (T[t]) { if (T[t] !== page) go(el, T[t]); }
       else if (t === 'Ya, Logout' || t === 'Ya, Keluar') go(el, '', logout);
       else if (t === 'Update Changes') go(el, '', () => saveFn && saveFn());
@@ -412,7 +418,7 @@ const Braga = (() => {
       const c = e.target.closest('article'); if (!c) return; const b = e.target.closest('button');
       if (!b) return openProduct(c, 'produk.html');
       const s = (c.querySelector('.font-semibold.text-slate-800') || {}).textContent || 'penjual', nego = b.textContent.trim().startsWith('Nego');
-      if (!c.dataset.seller) { if (nego) toast('Tawaran nego dikirim ke ' + s); else location.href = 'chat.html'; return; }
+      if (!c.dataset.seller) { toast('Ini barang contoh dari desain, belum punya penjual terdaftar. Chat tersedia untuk barang yang diposting pengguna.'); return; }
       if (c.dataset.seller === (me() || {}).id) return toast('Ini barang Anda sendiri');
       if (nego) {
         const { error } = await sb.from('messages').insert({ receiver_id: c.dataset.seller, product_id: +c.dataset.id, body: 'Halo, apakah masih bisa nego untuk "' + c.dataset.title + '"?' });
@@ -531,5 +537,25 @@ const Braga = (() => {
     applyQuery();
   }
 
-  return { toast, login, register, logout, guard, init, wirePage, listPage };
+  // ---------- Pop up Jual Barang ----------
+  function closeSell() { const m = $('#sellModal'); if (m) { m.remove(); document.body.style.overflow = ''; } }
+  function openSell(editId) {
+    if ($('#sellModal')) return;
+    const o = document.createElement('div'); o.id = 'sellModal';
+    o.style.cssText = 'position:fixed;inset:0;background:rgba(17,24,39,.55);z-index:9998;display:grid;place-items:center;padding:12px';
+    o.innerHTML = '<div style="position:relative;width:min(980px,100%);height:min(780px,94vh);background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.35)">' +
+      '<iframe title="Jual Barang" src="jual-barang.html?modal=1' + (editId ? '&edit=' + editId : '') + '" style="width:100%;height:100%;border:0;background:#fff"></iframe>' +
+      '<button type="button" aria-label="Tutup" style="position:absolute;top:7px;right:12px;width:34px;height:34px;border:0;border-radius:50%;background:rgba(255,255,255,.22);color:#fff;font-size:18px;cursor:pointer">✕</button></div>';
+    o.addEventListener('click', e => { if (e.target === o) closeSell(); });
+    o.querySelector('button').addEventListener('click', closeSell);
+    document.addEventListener('keydown', function esc(e) { if (e.key === 'Escape') { closeSell(); document.removeEventListener('keydown', esc); } });
+    document.body.style.overflow = 'hidden'; document.body.appendChild(o);
+  }
+  function onSellMsg(e) {
+    if (e.origin !== location.origin || !e.data) return;
+    if (e.data.braga === 'sell-close') closeSell();
+    if (e.data.braga === 'sell-done') { closeSell(); toast(e.data.edit ? 'Perubahan disimpan!' : 'Barang berhasil diposting!'); setTimeout(() => location.reload(), 900); }
+  }
+
+  return { toast, openSell, login, register, logout, guard, init, wirePage, listPage };
 })();
