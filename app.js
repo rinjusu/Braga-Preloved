@@ -200,10 +200,11 @@ const Braga = (() => {
   async function sellForm() {
     const f = $('[data-purpose=sell-item-form]'), v = id => document.getElementById(id).value.trim();
     const inp = document.getElementById('photo-upload-input'), dz = $('[data-purpose=photo-dropzone]');
-    const editId = new URLSearchParams(location.search).get('edit'), submit = f.querySelector('[type=submit]'), locBtn = f.querySelector('[data-purpose=set-location-button]');
+    const editId = new URLSearchParams(location.search).get('edit'), submit = f.querySelector('[type=submit]');
     const modal = new URLSearchParams(location.search).get('modal') === '1';
     if (modal) document.body.style.background = '#fff';
     let files = [], oldImgs = [], loc = 'Area kampus';
+    const locInput = document.getElementById('lokasi');
     const preview = src => {
       dz.style.backgroundImage = 'url("' + src + '")'; dz.style.backgroundSize = 'cover'; dz.style.backgroundPosition = 'center';
       [...dz.children].forEach(x => { if (x.tagName !== 'INPUT') x.style.visibility = 'hidden'; });
@@ -212,14 +213,14 @@ const Braga = (() => {
       files = [...inp.files].slice(0, 10);
       if (files.length) { preview(URL.createObjectURL(files[0])); toast(files.length + ' foto dipilih' + (inp.files.length > 10 ? ' (maksimal 10)' : '')); }
     });
-    locBtn.addEventListener('click', () => { const x = prompt('Lokasi COD (mis. Gedung Isdb FST):', loc); if (x && x.trim()) { loc = x.trim(); locBtn.textContent = '📍 ' + loc; } });
+    if (locInput) { locInput.addEventListener('input', () => { loc = locInput.value.trim() || 'Area kampus'; }); }
     f.querySelectorAll('[data-purpose=form-actions] button')[1].addEventListener('click', () => { if (modal) parent.postMessage({ braga: 'sell-close' }, location.origin); else location.href = editId ? 'tawaran.html' : 'dashboard.html'; });
     if (editId) {
       const { data: p } = await sb.from('products').select('*').eq('id', editId).maybeSingle();
       if (p) {
         document.getElementById('judul').value = p.title; document.getElementById('harga').value = p.price;
         document.getElementById('kondisi').value = p.condition || ''; document.getElementById('kategori').value = p.category || '';
-        document.getElementById('deskripsi').value = p.description || ''; loc = p.location || loc; locBtn.textContent = '📍 ' + loc;
+        document.getElementById('deskripsi').value = p.description || ''; loc = p.location || loc; if (locInput) locInput.value = loc;
         oldImgs = (p.images && p.images.length) ? p.images : (p.image_url ? [p.image_url] : []); if (oldImgs[0]) preview(oldImgs[0]);
         const h = $('h1'); if (h) h.textContent = 'Edit Barang'; submit.textContent = 'Simpan';
       }
