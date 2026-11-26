@@ -298,12 +298,17 @@ const Braga = (() => {
     const inTpl = inEl.cloneNode(true), ctTpl = list.firstElementChild.cloneNode(true);
     const hName = hd.querySelector('h3'), hSub = hName.nextElementSibling.querySelector('span'), hImg = hd.querySelector('img');
     hName.nextElementSibling.querySelectorAll('span').forEach((s, i) => { if (i > 0) s.style.display = 'none'; });
+    const isMobile = () => window.matchMedia('(max-width: 767px)').matches;
+    const setMobileView = v => {
+      if (layout) layout.dataset.mobileView = v;
+      document.body.classList.toggle('braga-chat-open', v === 'chat');
+    };
+    document.body.classList.add('braga-chat-page');
     let msgs = [], names = {}, prods = {}, peer = q.get('to'), prod = q.get('p');
     if (peer === u.id) { toast('Ini barang Anda sendiri'); peer = null; }
-    if (layout) layout.dataset.mobileView = peer ? 'chat' : 'list';
+    setMobileView(peer ? 'chat' : 'list');
     const clock = d => { const t = new Date(d); return t.getHours() + ':' + String(t.getMinutes()).padStart(2, '0'); };
     const other = m => m.sender_id === u.id ? m.receiver_id : m.sender_id;
-    const isMobile = () => window.matchMedia('(max-width: 767px)').matches;
     const have = id => msgs.some(m => m.id === id);
     const nm = id => names[id] || 'Pengguna';
     const loadNames = async ids => { const need = ids.filter(i => i && !names[i]); if (!need.length) return; const { data } = await sb.from('profiles').select('id,name').in('id', need); (data || []).forEach(p => { names[p.id] = p.name; }); };
@@ -328,7 +333,7 @@ const Braga = (() => {
     };
     const show = () => {
       renderContacts(); box.innerHTML = '';
-      if (layout) layout.dataset.mobileView = peer ? 'chat' : 'list';
+      setMobileView(peer ? 'chat' : 'list');
       if (!peer) { box.innerHTML = '<p style="color:#6B7280;font-size:13px;padding:24px">Belum ada percakapan. Buka barang yang diposting pengguna lain, lalu klik “Chat dengan Penjual” untuk memulai.</p>'; hName.textContent = ''; hSub.textContent = ''; info.style.visibility = 'hidden'; inp.disabled = true; return; }
       info.style.visibility = ''; inp.disabled = false; hName.textContent = nm(peer); hImg.src = avatar(nm(peer));
       const conv = msgs.filter(m => other(m) === peer), pid = prod || (conv.length && conv[conv.length - 1].product_id);
@@ -349,7 +354,7 @@ const Braga = (() => {
     if (grp) grp.prepend(sbtn);
     const si = $('aside input'); if (si) si.addEventListener('input', () => { [...list.children].forEach(c => { const h = c.querySelector('h4'); c.style.display = !h || h.textContent.toLowerCase().includes(si.value.toLowerCase()) ? '' : 'none'; }); });
     const info = $('[data-purpose=chat-contact-info]') || hd.firstElementChild; info.style.cursor = 'pointer'; info.addEventListener('click', () => { if (peer) location.href = 'profil-penjual.html?id=' + peer; });
-    if (backBtn) backBtn.addEventListener('click', e => { e.stopPropagation(); if (layout) layout.dataset.mobileView = 'list'; });
+    if (backBtn) backBtn.addEventListener('click', e => { e.stopPropagation(); setMobileView('list'); });
     const { data, error: merr } = await sb.from('messages').select('*').or('sender_id.eq.' + u.id + ',receiver_id.eq.' + u.id).order('created_at'); msgs = data || [];
     if (merr) toast('Chat belum siap: ' + errTxt(merr), 'err');
     await loadNames([...new Set(msgs.map(other).concat(peer ? [peer] : []))]);
@@ -383,26 +388,86 @@ const Braga = (() => {
   }
 
   // ---------- Init & penyambungan halaman ----------
+  async function doSearch(inp) {
+    if (!inp) return;
+    const q = inp.value.trim(); if (!q) return;
+    let best = null, bn = 0;
+    for (const p in INDEX) { const n = INDEX[p].filter(t => match(t, q)).length; if (n > bn) { bn = n; best = p; } }
+    let dbn = 0;
+    try { const { count } = await sb.from('products').select('id', { count: 'exact', head: true }).ilike('title', likeQ(q)); dbn = count || 0; } catch (x) {}
+    if (dbn > 0 && dbn >= bn) { location.href = 'dashboard.html?q=' + encodeURIComponent(q); return; }
+    if (!best) return toast('Tidak ada barang untuk "' + q + '"', 'err');
+    location.href = best + '?q=' + encodeURIComponent(q);
+  }
+
   function init() {
     document.querySelectorAll('[data-toast]').forEach(el => el.addEventListener('click', e => { e.preventDefault(); toast(el.dataset.toast); }));
     const inp = $('#navSearch');
-    if (inp) inp.addEventListener('keydown', async e => {
-      if (e.key !== 'Enter') return;
-      const q = inp.value.trim(); if (!q) return;
-      let best = null, bn = 0;
-      for (const p in INDEX) { const n = INDEX[p].filter(t => match(t, q)).length; if (n > bn) { bn = n; best = p; } }
-      let dbn = 0;
-      try { const { count } = await sb.from('products').select('id', { count: 'exact', head: true }).ilike('title', likeQ(q)); dbn = count || 0; } catch (x) {}
-      if (dbn > 0 && dbn >= bn) { location.href = 'dashboard.html?q=' + encodeURIComponent(q); return; }
-      if (!best) return toast('Tidak ada barang untuk "' + q + '"', 'err');
-      location.href = best + '?q=' + encodeURIComponent(q);
-    });
+    if (inp) inp.addEventListener('keydown', e => { if (e.key === 'Enter') doSearch(inp); });
     document.querySelectorAll('.card').forEach(c => c.addEventListener('click', () => openProduct(c, 'produk.html')));
     applyQuery();
   }
 
+  // ---------- Navigasi mobile (gaya Shopee + pencarian gaya Lazada) ----------
+  const IC = {
+    beranda: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.8V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.8"/></svg>',
+    tawaran: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg>',
+    jual: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+    chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg>',
+    profil: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>'
+  };
+  const TABS = [
+    { id: 'beranda', label: 'Beranda', href: 'dashboard.html', icon: 'beranda' },
+    { id: 'tawaran', label: 'Tawaran', href: 'tawaran.html', icon: 'tawaran' },
+    { id: 'jual', label: 'Jual', href: 'jual-barang.html', icon: 'jual' },
+    { id: 'chat', label: 'Chat', href: 'chat.html', icon: 'chat' },
+    { id: 'profil', label: 'Profil', href: 'profil.html', icon: 'profil' }
+  ];
+  const ACTIVE = {
+    'dashboard.html': 'beranda', 'elektronik.html': 'beranda', 'perlengkapan-kos.html': 'beranda',
+    'perlengkapan-kuliah.html': 'beranda', 'produk.html': 'beranda', 'tawaran.html': 'tawaran',
+    'jual-barang.html': 'jual', 'chat.html': 'chat', 'profil.html': 'profil', 'akun.html': 'profil',
+    'produk-saya.html': 'profil', 'profil-penjual.html': 'profil', 'logout.html': 'profil'
+  };
+
+  function mobileUI() {
+    if (new URLSearchParams(location.search).get('modal') === '1') return;
+    const nav = document.querySelector('header.nav');
+    if (!nav) return;
+
+    // Pencarian gaya Lazada: ikon kamera + tombol "Cari"
+    const cari = nav.querySelector('.nav__cari');
+    if (cari && !cari.querySelector('.nav__cari-btn')) {
+      const inp = cari.querySelector('input');
+      const cam = document.createElement('button');
+      cam.type = 'button'; cam.className = 'nav__cari-cam'; cam.title = 'Cari dengan foto'; cam.setAttribute('aria-label', 'Cari dengan foto');
+      cam.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.6l1.2-2h7.4l1.2 2h1.6A2.5 2.5 0 0 1 21 8.5v9A2.5 2.5 0 0 1 18.5 20h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="3.4"/></svg>';
+      cam.addEventListener('click', () => toast('Fitur cari dengan foto belum tersedia'));
+      const btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'nav__cari-btn'; btn.textContent = 'Cari';
+      btn.addEventListener('click', () => doSearch(inp));
+      cari.appendChild(cam); cari.appendChild(btn);
+    }
+
+    // Navigasi bawah gaya Shopee
+    if (document.querySelector('.nav-bawah')) return;
+    const page = here(), active = ACTIVE[page];
+    const bar = document.createElement('nav');
+    bar.className = 'nav-bawah'; bar.setAttribute('aria-label', 'Navigasi bawah');
+    TABS.forEach(t => {
+      const a = document.createElement('a');
+      a.className = 'nav-bawah__item' + (t.id === 'jual' ? ' nav-bawah__jual' : '') + (active === t.id ? ' aktif' : '');
+      a.href = t.href; a.setAttribute('aria-label', t.label);
+      a.innerHTML = IC[t.icon] + '<span>' + t.label + '</span>';
+      bar.appendChild(a);
+    });
+    document.body.appendChild(bar);
+    document.body.classList.add('braga-has-bottomnav');
+  }
+
   function wirePage() {
     const page = here(), u = me();
+    mobileUI();
     sb.auth.getSession().then(({ data }) => {
       if (!data.session) { try { localStorage.removeItem('braga_user'); } catch (e) {} location.replace('login.html'); }
       else if (u && data.session.user.email !== u.email) wr('braga_user', Object.assign({}, u, { email: data.session.user.email }));
