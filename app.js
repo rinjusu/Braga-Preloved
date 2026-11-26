@@ -200,18 +200,56 @@ const Braga = (() => {
   async function sellForm() {
     const f = $('[data-purpose=sell-item-form]'), v = id => document.getElementById(id).value.trim();
     const inp = document.getElementById('photo-upload-input'), dz = $('[data-purpose=photo-dropzone]');
+    const thumbs = $('[data-purpose=photo-thumbnails]');
     const editId = new URLSearchParams(location.search).get('edit'), submit = f.querySelector('[type=submit]');
     const modal = new URLSearchParams(location.search).get('modal') === '1';
     if (modal) document.body.style.background = '#fff';
-    let files = [], oldImgs = [], loc = 'Area kampus';
+    let gallery = [], activeIdx = 0, loc = 'Area kampus';
     const locInput = document.getElementById('lokasi');
-    const preview = src => {
+    const preview = (src, active = 0) => {
+      activeIdx = active;
       dz.style.backgroundImage = 'url("' + src + '")'; dz.style.backgroundSize = 'cover'; dz.style.backgroundPosition = 'center';
       [...dz.children].forEach(x => { if (x.tagName !== 'INPUT') x.style.visibility = 'hidden'; });
+      [...thumbs.querySelectorAll('[data-thumb]')].forEach((b, i) => {
+        b.style.borderColor = i === active ? '#5440D6' : 'transparent'; b.style.opacity = i === active ? '1' : '0.6';
+        b.setAttribute('aria-pressed', i === active ? 'true' : 'false');
+      });
+    };
+    const showEmpty = () => {
+      activeIdx = 0; dz.style.backgroundImage = 'none';
+      [...dz.children].forEach(x => { if (x.tagName !== 'INPUT') x.style.visibility = 'visible'; });
+      thumbs.style.display = 'none'; thumbs.innerHTML = '';
+    };
+    const removePhoto = i => {
+      const item = gallery.splice(i, 1)[0];
+      if (item && item.file) URL.revokeObjectURL(item.src);
+      if (!gallery.length) { showEmpty(); return toast('Foto dihapus'); }
+      if (i < activeIdx) activeIdx--;
+      if (i <= activeIdx) activeIdx = Math.min(activeIdx, gallery.length - 1);
+      renderThumbs(); preview(gallery[activeIdx].src, activeIdx); toast('Foto dihapus');
+    };
+    const renderThumbs = () => {
+      thumbs.innerHTML = '';
+      gallery.forEach((item, i) => {
+        const wrap = document.createElement('div'); wrap.className = 'relative h-24';
+        const b = document.createElement('button'); b.type = 'button'; b.dataset.thumb = ''; b.setAttribute('aria-label', 'Tampilkan foto ' + (i + 1));
+        b.className = 'w-full h-full overflow-hidden rounded-xl border-2 border-transparent transition-all cursor-pointer';
+        const img = document.createElement('img'); img.src = item.src; img.alt = 'Foto ' + (i + 1); img.className = 'w-full h-full object-cover';
+        b.appendChild(img); b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); preview(item.src, i); });
+        const del = document.createElement('button'); del.type = 'button'; del.title = 'Hapus foto'; del.setAttribute('aria-label', 'Hapus foto ' + (i + 1));
+        del.className = 'absolute top-1 right-1 w-6 h-6 rounded-full bg-black/60 hover:bg-red-600 text-white flex items-center justify-center transition-colors cursor-pointer';
+        del.innerHTML = '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>';
+        del.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); removePhoto(i); });
+        wrap.append(b, del); thumbs.appendChild(wrap);
+      });
+      thumbs.style.display = gallery.length ? '' : 'none';
     };
     inp.addEventListener('change', () => {
-      files = [...inp.files].slice(0, 10);
-      if (files.length) { preview(URL.createObjectURL(files[0])); toast(files.length + ' foto dipilih' + (inp.files.length > 10 ? ' (maksimal 10)' : '')); }
+      const picked = [...inp.files]; inp.value = '';
+      gallery.forEach(g => { if (g.file) URL.revokeObjectURL(g.src); });
+      gallery = picked.slice(0, 10).map(file => ({ src: URL.createObjectURL(file), file }));
+      if (gallery.length) { renderThumbs(); preview(gallery[0].src, 0); toast(gallery.length + ' foto dipilih' + (picked.length > 10 ? ' (maksimal 10)' : '')); }
+      else showEmpty();
     });
     if (locInput) { locInput.addEventListener('input', () => { loc = locInput.value.trim() || 'Area kampus'; }); }
     f.querySelectorAll('[data-purpose=form-actions] button')[1].addEventListener('click', () => { if (modal) parent.postMessage({ braga: 'sell-close' }, location.origin); else location.href = editId ? 'tawaran.html' : 'dashboard.html'; });
@@ -221,7 +259,7 @@ const Braga = (() => {
         document.getElementById('judul').value = p.title; document.getElementById('harga').value = p.price;
         document.getElementById('kondisi').value = p.condition || ''; document.getElementById('kategori').value = p.category || '';
         document.getElementById('deskripsi').value = p.description || ''; loc = p.location || loc; if (locInput) locInput.value = loc;
-        oldImgs = (p.images && p.images.length) ? p.images : (p.image_url ? [p.image_url] : []); if (oldImgs[0]) preview(oldImgs[0]);
+        gallery = ((p.images && p.images.length) ? p.images : (p.image_url ? [p.image_url] : [])).map(src => ({ src })); if (gallery.length) { renderThumbs(); preview(gallery[0].src, 0); }
         const h = $('h1'); if (h) h.textContent = 'Edit Barang'; submit.textContent = 'Simpan';
       }
     }
@@ -229,10 +267,11 @@ const Braga = (() => {
       e.preventDefault(); const n = v('harga').replace(/\D/g, ''); if (!n) return toast('Isi harga dengan angka', 'err');
       const label = submit.textContent; submit.disabled = true; submit.textContent = 'Menyimpan...';
       const fail = m => { submit.disabled = false; submit.textContent = label; toast(m, 'err'); };
-      let imgs = oldImgs;
-      if (files.length) {
+      let imgs = gallery.filter(g => !g.file).map(g => g.src);
+      const newFiles = gallery.filter(g => g.file).map(g => g.file);
+      if (newFiles.length) {
         imgs = [];
-        for (const file of files) {
+        for (const file of newFiles) {
           const path = me().id + '/' + Date.now() + '-' + imgs.length + '-' + file.name.replace(/[^\w.\-]/g, '_');
           const { error: ue } = await sb.storage.from('produk').upload(path, file);
           if (ue) return fail('Gagal upload foto: ' + ue.message);

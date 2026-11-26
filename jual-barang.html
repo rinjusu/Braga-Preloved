@@ -27,6 +27,13 @@
     .lavender-input::placeholder {
       color: #9ca3af;
     }
+    /* Keep the lavender fill on text inputs too: the forms plugin paints them white */
+    input.lavender-input,
+    select.lavender-input,
+    textarea.lavender-input {
+      background-color: #f3edff;
+      border: none;
+    }
     .lavender-input:focus {
       outline: none;
       box-shadow: 0 0 0 2px rgba(84, 64, 214, 0.25);
@@ -64,6 +71,8 @@
 <span class="text-xs text-[#6B7280] mt-1">Anda dapat menambahkan hingga 10 foto</span>
 <input accept="image/*" class="hidden" id="photo-upload-input" multiple="" type="file"/>
 </label>
+<!-- Small clickable previews: click a thumbnail to show it in the big preview -->
+<div class="grid grid-cols-3 gap-3 mt-3" data-purpose="photo-thumbnails" style="display:none"></div>
 </section>
 <!-- END: PhotoUploadColumn -->
 <!-- BEGIN: ItemDetailsColumn -->
