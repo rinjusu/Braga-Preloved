@@ -1,0 +1,149 @@
+<!DOCTYPE html><html lang="id"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>My Account - Tawaran Anda | BRAGA</title>
+<!-- Tailwind CSS CDN -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Tailwind Configuration -->
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              purple: '#5842be',
+              hover: '#4a36a8',
+              light: '#ebe5fc',
+              bgLight: '#f4f0ff',
+              textTitle: '#3d2b99'
+            }
+          }
+        }
+      }
+    }
+  </script>
+<!-- Custom Styling -->
+<style data-purpose="custom-decorations">
+    .soft-blur-dot {
+      filter: blur(4px);
+    }
+    .custom-scroll::-webkit-scrollbar {
+      display: none;
+    }
+  </style>
+<script src="app.js"></script><script>Braga.guard()</script></head>
+<body class="bg-white min-h-screen font-sans text-gray-800 antialiased flex flex-col">
+<!-- BEGIN: MainHeader -->
+<header class="bg-white border-b border-gray-200/80 sticky top-0 z-30">
+<div class="max-w-[1280px] mx-auto px-6 h-[72px] flex items-center justify-between gap-4">
+<!-- Brand Logo: BRAGA PRELOVED MAHASISWA -->
+<a class="flex items-center gap-2.5 shrink-0" data-purpose="brand-logo" href="#">
+<!-- Custom Shopping Cart SVG Logo -->
+<img alt="BRAGA Logo" class="w-10 h-9 object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDY23bvxaXf5rQ5WY5qqOp6iwHuX0DIcqs1jPmhJKxnfFSY0QshTtNUPvPuiQ5_FbmNjGfgH9jjZlj4956jQTQyHIryJIwUPsrx8SOh78plEJf7keYKELmNQ15dxMAdO3Sn2f4KPZUDglmj2cyEo1e_eixWv7qbREV7hwV0Dz9I7r6UH4R8choYPKo95fZMHNwAtPVDLifQBKK7i2vjlRbZazJOaO2kiMTi0vJtF548vLhMrnjcfnXltA">
+<div class="leading-tight">
+<span class="block text-xl font-extrabold tracking-tight text-[#5B45D6]">BRAGA</span>
+<span class="block text-[9px] font-bold tracking-wider text-[#5B45D6] uppercase">PRELOVED MAHASISWA</span>
+</div>
+</a>
+<!-- Search Bar -->
+<div class="flex-1 max-w-[540px] mx-4" data-purpose="search-bar">
+<div class="relative flex items-center">
+<svg class="w-4 h-4 text-gray-400 absolute left-4 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<input class="w-full bg-[#EEF3FA] border-none rounded-full py-2.5 pl-11 pr-4 text-xs text-gray-700 placeholder-gray-500 focus:ring-2 focus:ring-[#5B45D6]/30" placeholder="Cari buku, jas lab, kalkulator, atau meja kosan..." type="text">
+</div>
+</div>
+<!-- Right Navigation Actions & User Profile -->
+<div class="flex items-center gap-4 shrink-0" data-purpose="header-actions">
+<!-- + Jual Barang Button -->
+<a href="#jual-barang" class="bg-[#523FD1] hover:bg-[#4332b0] text-white text-xs font-semibold px-4 py-2 rounded-full flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke-width="2"></circle><path d="M12 8v8m-4-4h8" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg><span>Jual Barang</span></a>
+<!-- Notification & Chat Icons -->
+<div class="flex items-center gap-3 text-gray-700">
+<button aria-label="Notifikasi" class="hover:text-[#523FD1] transition-colors" type="button">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path>
+</svg>
+</button>
+<button aria-label="Pesan" class="hover:text-[#523FD1] transition-colors" type="button">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path>
+</svg>
+</button>
+</div>
+<!-- Vertical Divider -->
+<div class="h-7 w-px bg-gray-200"></div>
+<!-- User Profile: Alina Putri -->
+<div class="flex items-center gap-2.5" data-purpose="user-profile">
+<div class="text-right leading-tight">
+<p class="text-xs font-bold text-gray-800">Alina Putri</p>
+<p class="text-[10px] text-gray-500">Fakultas Teknik</p>
+</div>
+<img alt="Alina Putri" class="w-9 h-9 rounded-full object-cover border border-gray-200" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAxi8Q5b0opu7fJs_a2bmAC1wz94m5kBcLwLf-slkIngVwGbFUuo5MC5oZeIgkW0SXNinYpGRfCN8mn02eLFhyogve9MH33vWJs0YKhQuWS5JMF5X13Q4tqX6jAlbmsxjC9sYH3CSh6b3ELibgp-T7ON9povd4falEZVm3rWw0vkEmYVdzgj5y6LGvT4e7XdluxsmBOPDyVOnsbQYcWeHKl_MKy9y2Pd3ODENeXo4SVID8BAaiLRx8i9w">
+</div>
+</div>
+</div>
+</header>
+<!-- END: MainHeader -->
+<!-- BEGIN: HeroBanner -->
+<section class="relative w-full bg-[#f4f0ff] py-12 px-4 overflow-hidden" data-purpose="account-banner">
+<!-- Decorative Pattern Background (Left Dots) -->
+<div class="absolute left-6 bottom-2 opacity-50 pointer-events-none select-none">
+<img alt="" class="w-24 h-auto soft-blur-dot" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDxKZcQhW8yi2gX2W-YqbJfkA73aIFJnKwOVkJ0FROk_AGARocq-J_k0TNFO0oK4OGVnzR7QWNHMKsgx_vhXIrNX-u-kT3P7f_LvSIfBV9WGykdajNcS-23PIsOJjkRwRI99p2iuuAHzdIZEXEoxcxMR5Btb5TblFVoeA9ETzNkNwxha72UJT1X4nQaDEvNzj1aZ_KxuRwBOrejQUPb6TB78cGpvz1W0tQKqeyry-mM">
+</div>
+<!-- Decorative Pattern Background (Right Dots) -->
+<div class="absolute right-4 top-2 opacity-55 pointer-events-none select-none">
+<img alt="" class="w-28 h-auto soft-blur-dot transform rotate-180" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAa1_B__Yzt-0Ww7fA5CRqGtgCzfnexXrSbxeG3sEzIYcsd1N8zhJh3B6KJxhrfNLHgUBiZOFeaUn7GROX6XG50UyaaB2_PaJ9ntCbtZzWyGObj8O34CyCIk4C5AlQFiYybtU1VEicL4sr7YLHBPzTHGoi_VApqGaEtQsQ1i6mxRImTiQX1pq0GHGg5kcr_8sr-TiY-pPnXjOfjOekbLHr4ge5pR-epMHf7DUxxVzWD">
+</div>
+<!-- Banner Content -->
+<div class="relative max-w-7xl mx-auto text-center z-10">
+<h1 class="text-3xl sm:text-4xl font-extrabold text-[#5842be] tracking-tight">My Account</h1>
+<p class="mt-2 text-sm sm:text-base font-medium text-gray-600">Home/ My Account</p>
+</div>
+</section>
+<!-- END: HeroBanner -->
+<!-- BEGIN: MainContent -->
+<main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8" data-purpose="account-content-view">
+<div class="flex flex-col lg:flex-row gap-6 items-start">
+<!-- BEGIN: NavigationSidebar -->
+<aside class="w-full lg:w-80 flex-shrink-0" data-purpose="sidebar-menu">
+<div class="bg-white border border-gray-200 rounded-2xl p-6 flex flex-col gap-4 shadow-sm"><a class="w-full flex items-center justify-between py-3.5 px-6 rounded-xl border border-gray-300 text-gray-900 font-bold text-sm hover:bg-[#f4f0ff] hover:text-[#5842be] transition cursor-pointer" data-purpose="tab-personal-info" href="#personal-info"><span class="flex-1 text-center pl-4">Personal Information</span><svg class="w-4 h-4 text-gray-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path></svg></a><a class="w-full flex items-center justify-between py-3.5 px-6 rounded-xl bg-[#5842be] text-white font-bold text-sm shadow transition cursor-pointer" data-purpose="tab-tawaran-anda" href="#tawaran-anda"><span class="flex-1 text-center pl-4">Tawaran Anda</span><svg class="w-4 h-4 text-white shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path></svg></a><a class="w-full flex items-center justify-between py-3.5 px-6 rounded-xl border border-gray-300 text-gray-900 font-bold text-sm hover:bg-[#f4f0ff] hover:text-[#5842be] transition cursor-pointer" data-purpose="tab-logout" href="#logout"><span class="flex-1 text-center pl-4">Log Out</span><svg class="w-4 h-4 text-gray-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path></svg></a></div>
+</aside>
+<!-- END: NavigationSidebar -->
+<!-- BEGIN: ContentArea -->
+<section class="flex-1 w-full bg-[#ece8fd] rounded-3xl p-6 sm:p-8 min-h-[560px]" data-purpose="active-tab-content">
+<!-- Offers Grid Container -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+<!-- Stethoscope Offer Card -->
+<article class="bg-white rounded-2xl shadow-sm overflow-hidden p-4 flex flex-col justify-between max-w-xs w-full" data-purpose="offer-card">
+<div>
+<!-- Product Image -->
+<div class="w-full h-44 rounded-xl overflow-hidden bg-gray-100 mb-3.5">
+<img alt="Stetoskop Littmann Classic II SE Original" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB0W_dFGieXkS-GQYgulhPcaQHOHpY4JEjoE8ekylWcyCZJHqAHWTXEdhxGz8p3KMiK8dyLe0Kt4kKOv-RG5FxtfWisaHTRqFUEJGM-9svrbxxj-vn5EPMqLL4TapPg47bMFHFbzjLGsZxXBfIV2ky6N21JPbDHK89G7z6v9sZ8um3_DStXtSyaYE-DDoaLFyUuuwLC6s_QyzKpgWVAWxVb_bT3YyOaJNPssyznLkO-">
+</div>
+<!-- Product Title -->
+<h3 class="text-sm font-bold text-gray-900 leading-snug mb-4">
+                Stetoskop Littmann Classic II SE Original
+              </h3>
+</div>
+<!-- Card Actions & Status -->
+<div class="flex flex-col gap-2 mt-auto">
+<!-- Sold Status Badge -->
+<div class="w-full bg-[#d1d5db] text-gray-800 text-xs font-semibold py-2 px-3 rounded-lg text-center select-none">
+                Tawaran terjual
+              </div>
+<!-- Edit Offer Button -->
+<button class="w-full bg-[#5842be] hover:bg-[#4a36a8] text-white text-xs font-semibold py-2 px-3 rounded-lg text-center transition shadow-sm" type="button">
+                Edit Tawaran
+              </button>
+</div>
+</article>
+</div>
+</section>
+<!-- END: ContentArea -->
+</div>
+</main>
+<!-- END: MainContent -->
+
+
+<script>Braga.wirePage()</script></body></html>

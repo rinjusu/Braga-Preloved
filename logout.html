@@ -1,0 +1,156 @@
+<!DOCTYPE html><html lang="id"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Profile - Log out | BRAGA Preloved Mahasiswa</title>
+<!-- Tailwind CSS v3 CDN -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Tailwind Custom Configuration -->
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              DEFAULT: '#5842be',
+              dark: '#4835a6',
+              light: '#f1f0fb',
+              heading: '#4e3fb4',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+<!-- Custom Stylesheet for Bokeh and Backgrounds -->
+<style data-purpose="banner-decorations">
+    .bokeh-dot {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(8px);
+      pointer-events: none;
+      background-color: #7b66df;
+      opacity: 0.35;
+    }
+  </style>
+<script src="app.js"></script><script>Braga.guard()</script></head>
+<body class="bg-white min-h-screen flex flex-col font-sans text-gray-800 antialiased">
+<!-- BEGIN: TopNavigation -->
+<header class="bg-white border-b border-gray-200/80 sticky top-0 z-30">
+<div class="max-w-[1280px] mx-auto px-6 h-[72px] flex items-center justify-between gap-4">
+<!-- Brand Logo: BRAGA PRELOVED MAHASISWA -->
+<a class="flex items-center gap-2.5 shrink-0" data-purpose="brand-logo" href="#">
+<!-- Custom Shopping Cart SVG Logo -->
+<img alt="BRAGA Logo" class="w-10 h-9 object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDY23bvxaXf5rQ5WY5qqOp6iwHuX0DIcqs1jPmhJKxnfFSY0QshTtNUPvPuiQ5_FbmNjGfgH9jjZlj4956jQTQyHIryJIwUPsrx8SOh78plEJf7keYKELmNQ15dxMAdO3Sn2f4KPZUDglmj2cyEo1e_eixWv7qbREV7hwV0Dz9I7r6UH4R8choYPKo95fZMHNwAtPVDLifQBKK7i2vjlRbZazJOaO2kiMTi0vJtF548vLhMrnjcfnXltA">
+<div class="leading-tight">
+<span class="block text-xl font-extrabold tracking-tight text-[#5B45D6]">BRAGA</span>
+<span class="block text-[9px] font-bold tracking-wider text-[#5B45D6] uppercase">PRELOVED MAHASISWA</span>
+</div>
+</a>
+<!-- Search Bar -->
+<div class="flex-1 max-w-[540px] mx-4" data-purpose="search-bar">
+<div class="relative flex items-center">
+<svg class="w-4 h-4 text-gray-400 absolute left-4 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<input class="w-full bg-[#EEF3FA] border-none rounded-full py-2.5 pl-11 pr-4 text-xs text-gray-700 placeholder-gray-500 focus:ring-2 focus:ring-[#5B45D6]/30" placeholder="Cari buku, jas lab, kalkulator, atau meja kosan..." type="text">
+</div>
+</div>
+<!-- Right Navigation Actions & User Profile -->
+<div class="flex items-center gap-4 shrink-0" data-purpose="header-actions">
+<!-- + Jual Barang Button -->
+<a href="#jual-barang" class="bg-[#523FD1] hover:bg-[#4332b0] text-white text-xs font-semibold px-4 py-2 rounded-full flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke-width="2"></circle><path d="M12 8v8m-4-4h8" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg><span>Jual Barang</span></a>
+<!-- Notification & Chat Icons -->
+<div class="flex items-center gap-3 text-gray-700">
+<button aria-label="Notifikasi" class="hover:text-[#523FD1] transition-colors relative" type="button">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path>
+</svg>
+<span class="absolute top-0.5 right-0.5 w-2 h-2 bg-red-500 rounded-full"></span>
+</button>
+<button aria-label="Pesan" class="hover:text-[#523FD1] transition-colors" type="button">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path>
+</svg>
+</button>
+</div>
+<!-- Vertical Divider -->
+<div class="h-7 w-px bg-gray-200"></div>
+<!-- User Profile: Alina Putri -->
+<div class="flex items-center gap-2.5" data-purpose="user-profile">
+<div class="text-right leading-tight">
+<p class="text-xs font-bold text-gray-800">Alina Putri</p>
+<p class="text-[10px] text-gray-500">Fakultas Teknik</p>
+</div>
+<img alt="Alina Putri" class="w-9 h-9 rounded-full object-cover border border-gray-200" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAxi8Q5b0opu7fJs_a2bmAC1wz94m5kBcLwLf-slkIngVwGbFUuo5MC5oZeIgkW0SXNinYpGRfCN8mn02eLFhyogve9MH33vWJs0YKhQuWS5JMF5X13Q4tqX6jAlbmsxjC9sYH3CSh6b3ELibgp-T7ON9povd4falEZVm3rWw0vkEmYVdzgj5y6LGvT4e7XdluxsmBOPDyVOnsbQYcWeHKl_MKy9y2Pd3ODENeXo4SVID8BAaiLRx8i9w">
+</div>
+</div>
+</div>
+</header>
+<!-- END: TopNavigation -->
+<!-- BEGIN: HeroBannerSection -->
+<section class="relative w-full bg-[#f1f0fb] py-14 overflow-hidden" data-purpose="page-banner">
+<!-- Decorative Bokeh Background Circles matching snapshot -->
+<div class="bokeh-dot w-20 h-20 -bottom-4 left-6"></div>
+<div class="bokeh-dot w-14 h-14 bottom-2 left-20"></div>
+<div class="bokeh-dot w-16 h-16 -bottom-6 left-36"></div>
+<div class="bokeh-dot w-24 h-24 top-6 right-20 opacity-30"></div>
+<div class="bokeh-dot w-28 h-28 -bottom-8 right-6 opacity-40"></div>
+<!-- Pre-rendered bokeh texture element from dataset -->
+<div class="absolute right-0 top-0 h-full opacity-35 pointer-events-none hidden md:block">
+<img alt="" class="h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD05lim9Yi8o5FzlUQ5fq8z5E4uwxjWYFDkO1J4Ks_wxzzInkhw-pmZ73d0JVilhnaV4A_ykwMpoRNUMQo5mgz5S20KzERCcdUVbDPlWOKDxgV8a8bd0UbJWDWSi9FbfZ_-YegdWcNifoS_dLLdHDNBtFHFVEubDDRecfpMwu8Jox8Z89-eMKZpYdFdaG2Lt5_CeQPlFzEQAFxz3Tf8-tMMtTdCqa6V1giXGM-0YIFjPGw7we-hy1uF_w">
+</div>
+<div class="relative z-10 max-w-4xl mx-auto text-center px-4">
+<h1 class="text-4xl md:text-[42px] font-extrabold text-[#503fb7] tracking-tight mb-2">
+        My Account
+      </h1>
+<p class="text-sm md:text-base font-semibold text-gray-500">
+        Home/ My Account
+      </p>
+</div>
+</section>
+<!-- END: HeroBannerSection -->
+<!-- BEGIN: LogoutContentArea -->
+<main class="flex-1 w-full bg-white py-12 px-6" data-purpose="profile-main-layout">
+  <div class="max-w-[1280px] mx-auto flex flex-col md:flex-row gap-8 items-start">
+    <!-- Sidebar Navigation -->
+    <aside class="w-full md:w-64 shrink-0">
+      <div class="border border-gray-200 rounded-2xl p-4 bg-white flex flex-col gap-3 shadow-sm">
+        <a href="#" class="w-full py-3 px-4 rounded-xl border border-gray-200 text-gray-700 font-semibold text-sm hover:border-[#5842be] hover:text-[#5842be] transition-colors bg-white flex items-center justify-between cursor-pointer group">
+          <span>Personal Information</span>
+          <svg class="w-4 h-4 text-gray-400 group-hover:text-[#5842be] transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+        </a>
+        <a href="#" class="w-full py-3 px-4 rounded-xl border border-gray-200 text-gray-700 font-semibold text-sm hover:border-[#5842be] hover:text-[#5842be] transition-colors bg-white flex items-center justify-between cursor-pointer group">
+          <span>Tawaran Anda</span>
+          <svg class="w-4 h-4 text-gray-400 group-hover:text-[#5842be] transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+        </a>
+        <a href="#" class="w-full py-3 px-4 rounded-xl bg-[#5842be] text-white font-semibold text-sm flex items-center justify-between shadow-sm cursor-pointer">
+          <span>Log Out</span>
+          <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+        </a>
+      </div>
+    </aside>
+    <!-- Right Content: Logout Confirmation -->
+    <section class="flex-1 w-full min-h-[360px] flex flex-col items-center justify-center py-12 px-4 text-center" data-purpose="logout-content">
+      <div class="w-full max-w-md flex flex-col items-center">
+        <h2 class="text-3xl font-bold text-[#503fb7] mb-2 tracking-tight">
+          Logout
+        </h2>
+        <p class="text-gray-400 text-sm mb-6 font-normal">
+          Apakah anda yakin ingin logout?
+        </p>
+        <form action="#" data-purpose="logout-form" method="POST">
+          <button class="bg-[#5842be] hover:bg-[#4835a6] active:bg-[#3d2c8f] text-white text-sm font-semibold px-9 py-2.5 rounded-lg shadow-md transition duration-150 inline-flex items-center justify-center min-w-[140px]" type="submit">
+            Ya, Logout
+          </button>
+        </form>
+      </div>
+    </section>
+  </div>
+</main>
+<!-- END: LogoutContentArea -->
+
+
+<script>Braga.wirePage()</script></body></html>

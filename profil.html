@@ -1,0 +1,274 @@
+<!DOCTYPE html><html lang="id"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Alina Putri - Profil | Braga Preloved Mahasiswa</title>
+<!-- Google Fonts: Plus Jakarta Sans & Inter -->
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<!-- Tailwind CSS v3 with forms and container queries plugins -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              500: '#523FD1',
+              600: '#4332b8',
+              700: '#35259d',
+            }
+          }
+        }
+      }
+    }
+  </script>
+<!-- BEGIN: CustomStyles -->
+<style data-purpose="custom-layout">
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #ffffff;
+      color: #1F2937;
+    }
+    .bg-product-area {
+      background-color: #F8F7FF;
+      min-height: 480px;
+    }
+  </style>
+<!-- END: CustomStyles -->
+<script src="app.js"></script><script>Braga.guard()</script></head>
+<body class="min-h-screen flex flex-col bg-white">
+<!-- BEGIN: MainHeader -->
+<header class="bg-white border-b border-gray-200/80 sticky top-0 z-30">
+<div class="max-w-[1280px] mx-auto px-6 h-[72px] flex items-center justify-between gap-4">
+<!-- Brand Logo: BRAGA PRELOVED MAHASISWA -->
+<a class="flex items-center gap-2.5 shrink-0" data-purpose="brand-logo" href="#">
+<!-- Custom Shopping Cart SVG Logo -->
+<img alt="BRAGA Logo" class="w-10 h-9 object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDY23bvxaXf5rQ5WY5qqOp6iwHuX0DIcqs1jPmhJKxnfFSY0QshTtNUPvPuiQ5_FbmNjGfgH9jjZlj4956jQTQyHIryJIwUPsrx8SOh78plEJf7keYKELmNQ15dxMAdO3Sn2f4KPZUDglmj2cyEo1e_eixWv7qbREV7hwV0Dz9I7r6UH4R8choYPKo95fZMHNwAtPVDLifQBKK7i2vjlRbZazJOaO2kiMTi0vJtF548vLhMrnjcfnXltA">
+<div class="leading-tight">
+<span class="block text-xl font-extrabold tracking-tight text-[#5B45D6]">BRAGA</span>
+<span class="block text-[9px] font-bold tracking-wider text-[#5B45D6] uppercase">PRELOVED MAHASISWA</span>
+</div>
+</a>
+<!-- Search Bar -->
+<div class="flex-1 max-w-[540px] mx-4" data-purpose="search-bar">
+<div class="relative flex items-center">
+<svg class="w-4 h-4 text-gray-400 absolute left-4 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<input class="w-full bg-[#EEF3FA] border-none rounded-full py-2.5 pl-11 pr-4 text-xs text-gray-700 placeholder-gray-500 focus:ring-2 focus:ring-[#5B45D6]/30" placeholder="Cari buku, jas lab, kalkulator, atau meja kosan..." type="text">
+</div>
+</div>
+<!-- Right Navigation Actions & User Profile -->
+<div class="flex items-center gap-4 shrink-0" data-purpose="header-actions">
+<!-- + Jual Barang Button -->
+<a href="#jual-barang" class="bg-[#523FD1] hover:bg-[#4332b0] text-white text-xs font-semibold px-4 py-2 rounded-full flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke-width="2"></circle><path d="M12 8v8m-4-4h8" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg><span>Jual Barang</span></a>
+<!-- Notification & Chat Icons -->
+<div class="flex items-center gap-3 text-gray-700">
+<button aria-label="Notifikasi" class="hover:text-[#523FD1] transition-colors" type="button">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path>
+</svg>
+</button>
+<button aria-label="Pesan" class="hover:text-[#523FD1] transition-colors" type="button">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path>
+</svg>
+</button>
+</div>
+<!-- Vertical Divider -->
+<div class="h-7 w-px bg-gray-200"></div>
+<!-- User Profile: Alina Putri -->
+<div class="flex items-center gap-2.5" data-purpose="user-profile">
+<div class="text-right leading-tight">
+<p class="text-xs font-bold text-gray-800">Alina Putri</p>
+<p class="text-[10px] text-gray-500">Fakultas Teknik</p>
+</div>
+<img alt="Alina Putri" class="w-9 h-9 rounded-full object-cover border border-gray-200" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAxi8Q5b0opu7fJs_a2bmAC1wz94m5kBcLwLf-slkIngVwGbFUuo5MC5oZeIgkW0SXNinYpGRfCN8mn02eLFhyogve9MH33vWJs0YKhQuWS5JMF5X13Q4tqX6jAlbmsxjC9sYH3CSh6b3ELibgp-T7ON9povd4falEZVm3rWw0vkEmYVdzgj5y6LGvT4e7XdluxsmBOPDyVOnsbQYcWeHKl_MKy9y2Pd3ODENeXo4SVID8BAaiLRx8i9w">
+</div>
+</div>
+</div>
+</header>
+<!-- END: MainHeader -->
+<!-- BEGIN: HeroBannerSection -->
+<section class="w-full relative" data-purpose="banner-container">
+<!-- Mountain Panorama Cover Image -->
+<div class="w-full h-56 md:h-72 lg:h-[290px] overflow-hidden bg-slate-900">
+<img alt="Mountain Cover Banner" class="w-full h-full object-cover object-[center_40%]" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCkdHCKzB1iaS8ZtSXJF4Hsa25I34q-mMDXYKAdZ4kQBunk1dalfke-etSkr1iEQNDg_YV2Z_iYadaH188oKflzi-6J01_lauAlJxzqSdkzbMbZIeSzSlr_mDagmrurr--_hyoVczLC32UXbFBD1KVB8pl1PSaYRR7mNJ9ZwG3KSrliHcGxwjJ8QsYtrH_aDOLBPuFTEOHUJepV1I1p_rTX8Bj5QtNKYpbEQtWCfnXtMBMvf3qMTapSeA">
+</div>
+<!-- User Profile Header Summary Bar -->
+<div class="max-w-[1280px] mx-auto px-6 relative">
+<div class="flex flex-col md:flex-row md:items-end justify-between pb-4 pt-2">
+<!-- Left: Overlapping Circle Avatar & User Meta Details -->
+<div class="flex items-end gap-5">
+<!-- Circular Avatar with overlapping negative top margin -->
+<div class="-mt-16 md:-mt-24 relative z-10 shrink-0">
+<div class="w-32 h-32 md:w-44 md:h-44 rounded-full border-[5px] border-white overflow-hidden shadow-sm bg-white">
+<img alt="Alina Putri Avatar" class="w-full h-full object-cover object-top" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBOU-_Hk0mWg-pEtW49qj6ddoo9zpPwa_vi5BZreGApf-tHU1zpVh0dlyWAf_x-7YrUfbJxVQQPztEGYCTLq4WOVfa8DoXgdZdm-_LuB4lGYPdLwx943rsHXRoDeXU32tULHAd5ZoR8soumxiTZ9ChQITeIwQadciUfKW9biAZNY7S_RQuhQF63gdp7kIJ7KiHLMzKcK0IwzBxInB0bMK_8i33E98sP3LZLRJAlPi4Mni_lanbYOSR-2Q">
+</div>
+</div>
+<!-- Name and Rating Stats -->
+<div class="mb-2">
+<h1 class="text-2xl md:text-3xl font-extrabold text-gray-900 tracking-tight leading-tight">
+              Alina Putri
+            </h1>
+<div class="flex items-center gap-3 mt-1.5 text-sm md:text-base font-semibold text-gray-800">
+<div class="flex items-center gap-1">
+<span class="text-amber-500 text-base">★</span>
+<span>4.8 <span class="font-normal text-gray-600">Rating</span></span>
+</div>
+<span class="text-gray-300">•</span>
+<div>
+<span>17 <span class="font-normal text-gray-600">Followers</span></span>
+</div>
+</div>
+</div>
+</div>
+<!-- Right: Edit Profil Action Button -->
+<div class="mt-4 md:mt-0 mb-3 shrink-0">
+<button class="bg-[#E4E3E8] hover:bg-[#d8d6de] text-gray-800 px-5 py-2 rounded-full font-medium flex items-center gap-2 text-sm transition-all" type="button">
+<svg class="w-4 h-4 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span>Edit Profil</span>
+</button>
+</div>
+</div>
+</div>
+</section>
+<!-- END: HeroBannerSection -->
+<!-- BEGIN: ContentTabsNavigation -->
+<section class="w-full border-b border-gray-200 mt-2" data-purpose="profile-navigation-tabs">
+<div class="max-w-[1280px] mx-auto px-6">
+<nav aria-label="Tabs" class="flex space-x-8">
+<!-- PRODUK Tab Button -->
+<button class="border-b-[3px] border-transparent pb-3 text-sm md:text-base font-bold text-gray-500 hover:text-[#523FD1] tracking-wide inline-flex items-center transition-all" id="tab-produk-btn" onclick="switchTab('produk')" type="button">
+          PRODUK
+        </button>
+<!-- ULASAN Tab Button -->
+<button class="border-b-[3px] border-[#523FD1] pb-3 text-sm md:text-base font-bold text-gray-900 tracking-wide inline-flex items-center transition-all" id="tab-ulasan-btn" onclick="switchTab('ulasan')" type="button">
+          ULASAN
+        </button>
+</nav>
+</div>
+</section>
+<!-- END: ContentTabsNavigation -->
+<!-- BEGIN: MainContentArea -->
+<main class="w-full flex-1 bg-product-area py-6">
+<div class="max-w-[1280px] mx-auto px-6">
+<!-- TAB PANE: PRODUK -->
+<div class="hidden" id="pane-produk">
+<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+<!-- Product Card: Stetoskop Littmann Classic II SE Original -->
+<article class="bg-white rounded-lg overflow-hidden border border-gray-100 shadow-[0_2px_8px_rgba(0,0,0,0.04)] flex flex-col justify-between hover:shadow-md transition-shadow group cursor-pointer">
+<div>
+<!-- Product Thumbnail Image -->
+<div class="w-full aspect-[4/3] bg-gray-50 overflow-hidden">
+<img alt="Stetoskop Littmann Classic II SE Original" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCZPRrDVbNAIyEYCs6pHh-RBJvstXDHwCOJnwqzmN-6GiCam0zMMF6WfthYB551gu4PD2lo9bnq0XRdT7ZQBv_GCOX02KkFnQnHn-FLRFGxEQKljskaOHHjCCQQOVWixolMnLdw0KX1XqqhONsYk8qTs_0l7We3Um_sCqElGwj2exeB2tpYsN-yPe9B88U8zV3eXpTJerAvojUOFU7izKC_QeXLgJK1hKElj111moVofmO7ewlaDh_qVg">
+</div>
+<!-- Product Details -->
+<div class="p-2.5">
+<p class="text-sm font-bold text-[#523FD1] leading-snug">Rp. 30.000</p>
+<h3 class="text-xs font-semibold text-gray-900 mt-1 truncate" title="Stetoskop Littmann Classic II SE Original">
+                Stetoskop Littmann..
+              </h3>
+<p class="text-[10px] text-gray-400 mt-0.5">Gedung Isdb FST</p>
+</div>
+</div>
+<!-- Card Footer Action -->
+<div class="px-2.5 pb-2.5 pt-1 text-right">
+<a class="text-[9px] font-medium text-gray-400 hover:text-[#523FD1] transition-colors" href="#">
+              Check Barang &gt;
+            </a>
+</div>
+</article>
+</div>
+</div>
+<!-- TAB PANE: ULASAN -->
+<div class="block" id="pane-ulasan">
+<div class="space-y-4 w-full">
+<!-- Review Card 1 -->
+<div class="bg-white rounded-xl p-5 border border-purple-100/80 shadow-sm flex items-start gap-4">
+<img alt="Wowieq Gillburn" class="w-12 h-12 rounded-full object-cover shrink-0 border border-gray-200" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDhO-gTg1xgNP4voDhum6gZ9dle8n79MQKEsLJoTdP3aJrIsTqLlE9ctZmBD3KpoInqTkY9Yu2pvA_CgXAjCWJLfzgWkPT7wu0TXXOaT-Ny5Kb_WWGkGemRGYdj2sn7PCK9KHe0s_0lhlp2EhsgfHKLVtRLXRT5g4_Zikie1RBql7vIEqI8KLQeDlMrEYT-8FNqYk8oHQK8hS6yctgOSo1WNOEqkbUqpzCj0Q-cMPe8hokC83bxmyY0mg">
+<div class="flex-1 min-w-0">
+<div class="flex items-center justify-between">
+<h4 class="text-sm font-bold text-gray-900">Wowieq Gillburn</h4>
+<span class="text-xs text-gray-400">2 hari yang lalu</span>
+</div>
+<div class="flex items-center gap-1 text-amber-400 text-sm mt-0.5">
+<span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
+<span class="text-xs font-semibold text-gray-700 ml-1">5.0</span>
+</div>
+<p class="text-xs text-gray-600 mt-2 leading-relaxed">
+              Barang sangat bagus dan fast response! Pengambilan barang di Gedung Isdb FST juga tepat waktu sesuai janji temu. Penjual sangat ramah dan terpercaya.
+            </p>
+<div class="mt-2.5 flex items-center gap-2">
+<span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-purple-50 text-[#523FD1]">
+                Membeli: Stetoskop Littmann
+              </span>
+</div>
+</div>
+</div>
+<!-- Review Card 2 -->
+<div class="bg-white rounded-xl p-5 border border-purple-100/80 shadow-sm flex items-start gap-4">
+<div class="w-12 h-12 rounded-full bg-[#E0E2FF] text-[#523FD1] font-bold text-base flex items-center justify-center shrink-0 border border-purple-200">
+              RF
+            </div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center justify-between">
+<h4 class="text-sm font-bold text-gray-900">Rizky Febrian</h4>
+<span class="text-xs text-gray-400">1 minggu yang lalu</span>
+</div>
+<div class="flex items-center gap-1 text-amber-400 text-sm mt-0.5">
+<span>★</span><span>★</span><span>★</span><span>★</span><span class="text-gray-300">★</span>
+<span class="text-xs font-semibold text-gray-700 ml-1">4.5</span>
+</div>
+<p class="text-xs text-gray-600 mt-2 leading-relaxed">
+              Kondisi barang mulus sesuai foto dan deskripsi yang ada di katalog. Rekomended buat mahasiswa yang cari perlengkapan kuliah second berkualitas!
+            </p>
+<div class="mt-2.5 flex items-center gap-2">
+<span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-purple-50 text-[#523FD1]">
+                Membeli: Modul Praktikum Fisika
+              </span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- END: MainContentArea -->
+<script>
+  function switchTab(tab) {
+    const btnProduk = document.getElementById('tab-produk-btn');
+    const btnUlasan = document.getElementById('tab-ulasan-btn');
+    const paneProduk = document.getElementById('pane-produk');
+    const paneUlasan = document.getElementById('pane-ulasan');
+
+    if (tab === 'produk') {
+      paneProduk.classList.remove('hidden');
+      paneProduk.classList.add('block');
+      paneUlasan.classList.remove('block');
+      paneUlasan.classList.add('hidden');
+
+      btnProduk.className = "border-b-[3px] border-[#523FD1] pb-3 text-sm md:text-base font-bold text-gray-900 tracking-wide inline-flex items-center transition-all";
+      btnUlasan.className = "border-b-[3px] border-transparent pb-3 text-sm md:text-base font-bold text-gray-500 hover:text-[#523FD1] tracking-wide inline-flex items-center transition-all";
+    } else {
+      paneUlasan.classList.remove('hidden');
+      paneUlasan.classList.add('block');
+      paneProduk.classList.remove('block');
+      paneProduk.classList.add('hidden');
+
+      btnUlasan.className = "border-b-[3px] border-[#523FD1] pb-3 text-sm md:text-base font-bold text-gray-900 tracking-wide inline-flex items-center transition-all";
+      btnProduk.className = "border-b-[3px] border-transparent pb-3 text-sm md:text-base font-bold text-gray-500 hover:text-[#523FD1] tracking-wide inline-flex items-center transition-all";
+    }
+  }
+</script>
+
+
+
+
+<script>Braga.wirePage()</script></body></html>

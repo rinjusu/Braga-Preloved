@@ -1,0 +1,275 @@
+<!DOCTYPE html><html lang="id"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>BRAGA Chat - Preloved Mahasiswa</title>
+<!-- Tailwind CSS CDN with Forms & Container Queries -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Google Fonts: Inter -->
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet">
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif']
+          },
+          colors: {
+            'braga-purple': '#523FD1',
+            'braga-brand': '#5B45D6',
+            'braga-sidebar': '#523CE4',
+            'chat-purple': '#6253EE',
+            'chat-teal': '#00BFA5',
+            'search-bg': '#EEF3FA',
+            'input-bar': '#EBEBF7'
+          }
+        }
+      }
+    }
+  </script>
+<!-- Custom Styling for subtle scrollbar -->
+<style data-purpose="custom-scroll-and-layout">
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(150, 150, 200, 0.25);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(150, 150, 200, 0.4);
+    }
+</style>
+<script src="app.js"></script><script>Braga.guard()</script></head>
+<body class="bg-[#F0F2F5] min-h-screen text-slate-800 antialiased font-sans select-none">
+<!-- BEGIN: MainContainer matching 1280x832 Figma canvas -->
+<div class="w-full max-w-[1280px] bg-white flex flex-col overflow-hidden relative min-h-screen" data-purpose="chat-application-window">
+<!-- BEGIN: TopNavigationBar (Identical to Beli page SCREEN_19 and Chat Figma) -->
+<header class="bg-white border-b border-gray-200/80 sticky top-0 z-30">
+<div class="max-w-[1280px] mx-auto px-6 h-[72px] flex items-center justify-between gap-4">
+<!-- Brand Logo: BRAGA PRELOVED MAHASISWA -->
+<a class="flex items-center gap-2.5 shrink-0" data-purpose="brand-logo" href="#">
+<!-- Custom Shopping Cart SVG Logo -->
+<img alt="BRAGA Logo" class="w-10 h-9 object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDY23bvxaXf5rQ5WY5qqOp6iwHuX0DIcqs1jPmhJKxnfFSY0QshTtNUPvPuiQ5_FbmNjGfgH9jjZlj4956jQTQyHIryJIwUPsrx8SOh78plEJf7keYKELmNQ15dxMAdO3Sn2f4KPZUDglmj2cyEo1e_eixWv7qbREV7hwV0Dz9I7r6UH4R8choYPKo95fZMHNwAtPVDLifQBKK7i2vjlRbZazJOaO2kiMTi0vJtF548vLhMrnjcfnXltA">
+<div class="leading-tight">
+<span class="block text-xl font-extrabold tracking-tight text-[#5B45D6]">BRAGA</span>
+<span class="block text-[9px] font-bold tracking-wider text-[#5B45D6] uppercase">PRELOVED MAHASISWA</span>
+</div>
+</a>
+<!-- Search Bar -->
+<div class="flex-1 max-w-[540px] mx-4" data-purpose="search-bar">
+<div class="relative flex items-center">
+<svg class="w-4 h-4 text-gray-400 absolute left-4 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<input class="w-full bg-[#EEF3FA] border-none rounded-full py-2.5 pl-11 pr-4 text-xs text-gray-700 placeholder-gray-500 focus:ring-2 focus:ring-[#5B45D6]/30" placeholder="Cari buku, jas lab, kalkulator, atau meja kosan..." type="text">
+</div>
+</div>
+<!-- Right Navigation Actions & User Profile -->
+<div class="flex items-center gap-4 shrink-0" data-purpose="header-actions">
+<!-- + Jual Barang Button -->
+<a href="#jual-barang" class="bg-[#523FD1] hover:bg-[#4332b0] text-white text-xs font-semibold px-4 py-2 rounded-full flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke-width="2"></circle><path d="M12 8v8m-4-4h8" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg><span>Jual Barang</span></a>
+<!-- Notification & Chat Icons -->
+<div class="flex items-center gap-3 text-gray-700">
+<button aria-label="Notifikasi" class="hover:text-[#523FD1] transition-colors" type="button">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path>
+</svg>
+</button>
+<button aria-label="Pesan" class="hover:text-[#523FD1] transition-colors" type="button">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path>
+</svg>
+</button>
+</div>
+<!-- Vertical Divider -->
+<div class="h-7 w-px bg-gray-200"></div>
+<!-- User Profile: Alina Putri -->
+<div class="flex items-center gap-2.5" data-purpose="user-profile">
+<div class="text-right leading-tight">
+<p class="text-xs font-bold text-gray-800">Alina Putri</p>
+<p class="text-[10px] text-gray-500">Fakultas Teknik</p>
+</div>
+<img alt="Alina Putri" class="w-9 h-9 rounded-full object-cover border border-gray-200" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAxi8Q5b0opu7fJs_a2bmAC1wz94m5kBcLwLf-slkIngVwGbFUuo5MC5oZeIgkW0SXNinYpGRfCN8mn02eLFhyogve9MH33vWJs0YKhQuWS5JMF5X13Q4tqX6jAlbmsxjC9sYH3CSh6b3ELibgp-T7ON9povd4falEZVm3rWw0vkEmYVdzgj5y6LGvT4e7XdluxsmBOPDyVOnsbQYcWeHKl_MKy9y2Pd3ODENeXo4SVID8BAaiLRx8i9w">
+</div>
+</div>
+</div>
+</header>
+<!-- END: TopNavigationBar -->
+<!-- BEGIN: MainContentArea -->
+<div class="flex-1 flex overflow-hidden" data-purpose="chat-layout-body">
+<!-- BEGIN: LeftSidebar -->
+<aside class="w-[340px] bg-[#5340EB] flex flex-col shrink-0 p-4 gap-3 overflow-hidden" data-purpose="sidebar-contacts">
+<!-- Search Box Pill -->
+<div class="relative bg-white rounded-xl shadow-sm overflow-hidden flex items-center px-4 py-2.5 shrink-0">
+<input class="w-full text-xs font-bold text-gray-800 placeholder-gray-900 focus:outline-none border-none p-0 focus:ring-0" placeholder="Cari Nama" type="text">
+<svg class="w-4 h-4 text-gray-800 shrink-0 stroke-current ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
+</svg>
+</div>
+<!-- Contacts List Container -->
+<div class="flex-1 overflow-y-auto space-y-2.5 pr-0.5" data-purpose="contact-list">
+<!-- Contact 1: Bayu Matcha -->
+<div class="bg-white rounded-xl p-3 flex items-center gap-3.5 shadow-sm hover:bg-slate-50 transition cursor-pointer">
+<img alt="Bayu Matcha" class="w-10 h-10 rounded-full object-cover shrink-0" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDXJT8BR0sEPi536JAFXv6fHZIcOk5ikddXOP2s8tJ_4jovRTWYa-cwF45XzZUF4jaWRqR5ZZMQ6TqFjFz4sV1wqf9SFgNbKB9mKkuBwaSKW4nIA94T-JKJmXfLQk0bZ8KpCQifzefZOmRmw9iIR_meDrKtx4hHE2Ou6z_fCmidxKw-Lskcv7BhTc1IAWpYXqf0kDY6QxIITLgRsNhD0dOUiHsEiL4Sm7Ur5_zQZ9Ip">
+<div class="flex-1 min-w-0">
+<h4 class="text-xs font-bold text-gray-900 truncate">Bayu Matcha</h4>
+<p class="text-[11px] text-gray-600 truncate font-normal mt-0.5">Barang mulus gannn, dijamin...</p>
+</div>
+</div>
+<!-- Contact 2: Wowieq Gillburn (ACTIVE / SELECTED card with DATA:IMAGE:IMAGE_14) -->
+<div class="bg-[#E4E3FA] rounded-xl p-3 flex items-center gap-3.5 shadow-sm cursor-pointer relative" data-purpose="active-chat-item">
+<img alt="Wowieq Gillburn" class="w-10 h-10 rounded-full object-cover shrink-0 ring-1 ring-purple-300" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDjbW3rSKAsXx_rW00utfuBtrOnu46xXejSbZzhz_9002K0K_SN7bMwjXKDuSU_0f1ISkMckbclCvtEBlOmhzaeDA_REm6LinzfQdCHrBoecBRi9Czuf3ih45kW-m4IHkHPbe84_74kRWjKluQGnyKzvnsXVFAogWRDrraC17yy3yfE_p5NFeSQ4lYbyW8ycHs3pR8DTMFCmSnIgeQXOMwvVk6ayO_x8h9HSSEiQpfVYy1pWm9k_iVkBA">
+<div class="flex-1 min-w-0">
+<h4 class="text-xs font-bold text-gray-900 truncate">Wowieq Gillburn</h4>
+<p class="text-[11px] text-gray-700 truncate font-normal mt-0.5">Anda: Baik gan, terima kasih</p>
+</div>
+</div>
+<!-- Contact 3: Akbar Santoso -->
+<div class="bg-white rounded-xl p-3 flex items-center gap-3.5 shadow-sm hover:bg-slate-50 transition cursor-pointer">
+<img alt="Akbar Santoso" class="w-10 h-10 rounded-full object-cover shrink-0" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBKK4nWuADDyqcEhBNhS-rKNrOTcXKrl3fp5y8z_hnsq0yBMbjoYyycOjKYHIrtzxYBsVlH1jfGb1N9zwtLwXb16fykyqZGuO8YI0y1ciPmDUhP1auBRzQt_7XK37ujEgmw-Hcl5NKGvhI6t2Tugbjv8bKjFqnxxb4mLub56XfgelEC9wfOR1pKgZ4laiXYLkn8QwhiDjJGtqbxS3LhuAZW7JdjiYighJwZiJr__505">
+<div class="flex-1 min-w-0">
+<h4 class="text-xs font-bold text-gray-900 truncate">Akbar Santoso</h4>
+<p class="text-[11px] text-gray-600 truncate font-normal mt-0.5">Barang mulus gannn, dijamin...</p>
+</div>
+</div>
+<!-- Contact 4: Juge Prayitno -->
+<div class="bg-white rounded-xl p-3 flex items-center gap-3.5 shadow-sm hover:bg-slate-50 transition cursor-pointer">
+<img alt="Juge Prayitno" class="w-10 h-10 rounded-full object-cover shrink-0" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCKbhYC9ORi1wSSDkxpLFX80TgCr1-B5wmzcXyk1miMTqv36Ps-nWGMlQLFonTyTrYXUqnlJiKI6ji9KlKk9KfJ3rCAsfghBtwLy6wQdlr1o5uM6-yOZBte0SQxhDINeHNxnwN2DQ4fMaKw151SghO5e7J4BHDMhclOoKEbqepilpjrIWyvLTSm_xsSuu3ZHovEMbf4JLYCCYw-3D4SqWRPedQWvB8zxui0q89MGJc9">
+<div class="flex-1 min-w-0">
+<h4 class="text-xs font-bold text-gray-900 truncate">Juge Prayitno</h4>
+<p class="text-[11px] text-gray-600 truncate font-normal mt-0.5">Barang mulus gannn, dijamin...</p>
+</div>
+</div>
+<!-- Contact 5: Afif IQ167 -->
+<div class="bg-white rounded-xl p-3 flex items-center gap-3.5 shadow-sm hover:bg-slate-50 transition cursor-pointer">
+<img alt="Afif IQ167" class="w-10 h-10 rounded-full object-cover shrink-0" src="https://lh3.googleusercontent.com/aida-public/AB6AXuArpyvroMy2RXjpspG0KN50ynDcTCiKWIf9H9n2oW9bTduA-ZZICCvROWlnfGAyTfL1zjkowpMxe97Uh2Psx5Sq8sOU0BahTEi2CIEUouF6hoOR-Bo1dp-BIs82LyGMFIGU2UkmRW2RXkSS6AKpP-K_hzyM0sX6dpamqcDbFvtQhoTpBDINvuIr_MdwruIyLOaq-PKB2Iap4jGpuN1AwtNNWke6aHqV2Fuy4n9Ohguv">
+<div class="flex-1 min-w-0">
+<h4 class="text-xs font-bold text-gray-900 truncate">Afif IQ167</h4>
+<p class="text-[11px] text-gray-600 truncate font-normal mt-0.5">Barang mulus gannn, dijamin...</p>
+</div>
+</div>
+<!-- Contact 6: Achnaf Sentono -->
+<div class="bg-white rounded-xl p-3 flex items-center gap-3.5 shadow-sm hover:bg-slate-50 transition cursor-pointer">
+<img alt="Achnaf Sentono" class="w-10 h-10 rounded-full object-cover shrink-0" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBrufR85zPGtftXf2XBoX0PEkYX1pM30333S18gMWpHIKDbeiLg87si8gIi5okP2b6Sd0G16KPSY_w4usYgI9c28Ux409QhY2r0iZTwocsG6Lxz82ffobpzajKS3Do1IzlK058ZPXI3mDhlvVbIDiiL-RwSF23fBoRaGgpkgkW6JFoH3PAVoaEksvUi_zfYuVee6Sth6Ft82Qbce7JDyz7M-Rq5jfTjmfj9GKGaWVkE">
+<div class="flex-1 min-w-0">
+<h4 class="text-xs font-bold text-gray-900 truncate">Achnaf Sentono</h4>
+<p class="text-[11px] text-gray-600 truncate font-normal mt-0.5">Barang mulus gannn, dijamin...</p>
+</div>
+</div>
+</div>
+</aside>
+<!-- END: LeftSidebar -->
+<!-- BEGIN: RightChatPane -->
+<main class="flex-1 flex flex-col bg-white overflow-hidden" data-purpose="chat-conversation-area">
+<!-- Conversation Header Bar -->
+<div class="h-[60px] bg-[#EEF2FC] px-6 flex items-center justify-between border-b border-indigo-50/60 shrink-0" data-purpose="chat-header">
+<!-- Active Contact Info -->
+<div class="flex items-center gap-3">
+<img alt="Wowieq Gillburn" class="w-9 h-9 rounded-full object-cover shadow-sm ring-1 ring-white" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDjbW3rSKAsXx_rW00utfuBtrOnu46xXejSbZzhz_9002K0K_SN7bMwjXKDuSU_0f1ISkMckbclCvtEBlOmhzaeDA_REm6LinzfQdCHrBoecBRi9Czuf3ih45kW-m4IHkHPbe84_74kRWjKluQGnyKzvnsXVFAogWRDrraC17yy3yfE_p5NFeSQ4lYbyW8ycHs3pR8DTMFCmSnIgeQXOMwvVk6ayO_x8h9HSSEiQpfVYy1pWm9k_iVkBA">
+<div>
+<h3 class="text-xs font-bold text-gray-900 leading-tight">Wowieq Gillburn</h3>
+<div class="flex items-center gap-1.5 mt-0.5">
+<span class="text-[10px] text-gray-600 font-medium">Buku dan Pena</span>
+<span class="w-1 h-1 bg-gray-400 rounded-full inline-block"></span>
+<span class="text-[9px] text-[#10B981] font-semibold flex items-center gap-1">
+<span class="w-1.5 h-1.5 bg-[#10B981] rounded-full inline-block"></span>
+                Online
+              </span>
+</div>
+</div>
+</div>
+<!-- Action Call, Video, More Icons: using DATA:IMAGE:IMAGE_7, IMAGE_6, IMAGE_3 -->
+<div class="flex items-center gap-5">
+<button class="opacity-80 hover:opacity-100 transition p-1" title="Panggilan Telepon">
+<img alt="Call" class="h-4 w-auto object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBOTdZMnrdKKeq7-933oxrhV7e2Ty-ln45BzE1RtmQtVSZWjzTKchLvWnd1RcaPcEfvyVi4anCEjxBAy2qIfkiUY1anZo79L0uCp0niV93A2GAFaC1FmqIPG4U2QKMDjEdwPyJFLubvCKSeKy8cjFlSK-P4DEHS93CwI1tw7QY6J20S_iwNJK9MBhX7_LELg8Ho7D5Gh24vhD8PdkdiMIdfFI-QFl9OxryaTL3Sw7Bg2-fADQXt-KsWRw">
+</button>
+<button class="opacity-80 hover:opacity-100 transition p-1" title="Panggilan Video">
+<img alt="Video Call" class="h-3.5 w-auto object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDeePbj-nd4r5V4ekAFftGjgd9TAwG3SOk-Krx_ToOhB22OLV35tgGlbf-jWWXBM03-cQgCvBRkQQhn5ge3HypPLqnOITkQmngDGvQ1UTM9AQ6NVnNNJd4ErMLCc9igxKTox1iJD3KMFCVsdwqQqAvd9h7mvfZff6fYirg9GYOTrOHGBnVS8wFdJCBxULCRbu5EMK4wP0carmAeQxNcTof37q20r_HiZl6jnzdq97NLAK_jQ_Xm8wk2aQ">
+</button>
+<button class="opacity-80 hover:opacity-100 transition p-1" title="Menu Opsi">
+<img alt="Menu" class="h-4 w-auto object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAAu-FSkPJlStnZ_kxU4vq09fAgMFuPVpjaWxTUni9b4IIpNQNGToiaaLm5B-nEykeKcGLRLicAbgoC0Wkm_XOTa4sENBA5KmNr9G0YKp4vm403hYC8WpE6GgEofqwScdpK1WVBX_yfJLSpQEU0IjrYRmzP5QQDitiPHUEELkghm33zzJa9FTnwqqAVPkjBpdu9oXLGh_u20-jtQes9i9f-k-LvoQ3FQ6Sn8odAhlPelqmyd9tgqGvy8Q">
+</button>
+</div>
+</div>
+<!-- Chat Conversation Messages Flow -->
+<div class="flex-1 overflow-y-auto px-6 py-4 space-y-4" data-purpose="messages-container">
+<!-- Sent Photo Message (Wowieq Gillburn) -->
+<div class="flex flex-col items-start pl-8">
+<div class="relative rounded-lg overflow-hidden border-[3px] border-[#5340EB] w-[290px] shadow-sm">
+<img alt="Foto pulpen dan buku" class="w-full h-[150px] object-cover block" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAw1CroSGBUhRv3THv52Ed0Dn4GWtQf241osHxBo425E6kNNqxzHHy6wj20noyh0w0BLTfAmhPSnjqiFw30_C-UxebqPMDLANhqHsYFEKxdeZhqhXuDA7Fg0tjl91EwqOB7s5G5pOYRpU1ynzMTWSdLwqVXUkADKqx_zWhHQqtTEMEuPh-yuspWnclW9BkI8r-iQeRMuOXI_Zjm8t2_qpUWADeToDKl4_FkNMLs5Juh1avxiwoAKLq6mg">
+<span class="absolute bottom-1 right-1.5 text-[9px] text-white/90 font-medium bg-black/30 px-1 rounded">19:34</span>
+</div>
+</div>
+<!-- Incoming Message Bubble 1 (Wowieq Gillburn) -->
+<div class="flex items-start gap-2">
+<img alt="Avatar" class="w-6 h-6 rounded-full object-cover shrink-0 mt-0.5" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDjbW3rSKAsXx_rW00utfuBtrOnu46xXejSbZzhz_9002K0K_SN7bMwjXKDuSU_0f1ISkMckbclCvtEBlOmhzaeDA_REm6LinzfQdCHrBoecBRi9Czuf3ih45kW-m4IHkHPbe84_74kRWjKluQGnyKzvnsXVFAogWRDrraC17yy3yfE_p5NFeSQ4lYbyW8ycHs3pR8DTMFCmSnIgeQXOMwvVk6ayO_x8h9HSSEiQpfVYy1pWm9k_iVkBA">
+<div class="bg-[#5D52EE] text-white px-3 py-1.5 rounded-md max-w-[280px] shadow-sm">
+<p class="text-[9px] text-white/70 mb-0.5 leading-none">Wowieq Gillburn, 3:55 pm</p>
+<p class="text-xs font-bold leading-snug">Ini gan fotonya</p>
+</div>
+</div>
+<!-- Outgoing Message Bubble 1 (Alina Putri) -->
+<div class="flex items-start justify-end gap-2">
+<div class="bg-[#00BFA5] text-white px-3 py-1.5 rounded-md max-w-[280px] shadow-sm text-right">
+<p class="text-[9px] text-white/80 mb-0.5 leading-none">Alina putri, 3:55 pm</p>
+<p class="text-xs font-bold leading-snug">Okay gan, kapan bisanya?</p>
+</div>
+<img alt="Alina Putri" class="w-6 h-6 rounded-full object-cover shrink-0 mt-0.5" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC9rCSWGVoRBnKMLhY2JRVp2uont3HnBOGXRt_Pog-8RZJCpZZybdDF0-TAb36YL9BQomG3Gix8EJICgY8AJorxTg2cA1tCjmyJtaEJQY7N5b9PJeglYX2uFmcvuvyxQuTRyPga4i1O_LhXOLmjySTzsBixjxh9LXT3Qq9oaMv-YDPzI7-qkOvOT2id_FSPaZuFYwzwHj8aFflQRbe2hAqhMST0MoQT7PzLSHWGvpMzbDXTeqItYAse9A">
+</div>
+<!-- Incoming Message Bubble 2 & 3 (Wowieq Gillburn) -->
+<div class="flex items-start gap-2">
+<img alt="Avatar" class="w-6 h-6 rounded-full object-cover shrink-0 mt-0.5" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDjbW3rSKAsXx_rW00utfuBtrOnu46xXejSbZzhz_9002K0K_SN7bMwjXKDuSU_0f1ISkMckbclCvtEBlOmhzaeDA_REm6LinzfQdCHrBoecBRi9Czuf3ih45kW-m4IHkHPbe84_74kRWjKluQGnyKzvnsXVFAogWRDrraC17yy3yfE_p5NFeSQ4lYbyW8ycHs3pR8DTMFCmSnIgeQXOMwvVk6ayO_x8h9HSSEiQpfVYy1pWm9k_iVkBA">
+<div class="space-y-1.5">
+<div class="bg-[#5D52EE] text-white px-3 py-1.5 rounded-md max-w-[280px] shadow-sm">
+<p class="text-[9px] text-white/70 mb-0.5 leading-none">Wowieq Gillburn, 3:55 pm</p>
+<p class="text-xs font-bold leading-snug">Besok Bisa gan</p>
+</div>
+<div class="bg-[#5D52EE] text-white px-3 py-1.5 rounded-md max-w-[280px] shadow-sm">
+<p class="text-[9px] text-white/70 mb-0.5 leading-none">Wowieq Gillburn, 3:55 pm</p>
+<p class="text-xs font-bold leading-snug">Sekitar jam 09:00</p>
+</div>
+</div>
+</div>
+<!-- Outgoing Message Bubble 2 (Alina Putri) -->
+<div class="flex items-start justify-end gap-2">
+<div class="bg-[#00BFA5] text-white px-3 py-1.5 rounded-md max-w-[280px] shadow-sm text-right">
+<p class="text-[9px] text-white/80 mb-0.5 leading-none">Alina putri, 3:55 pm</p>
+<p class="text-xs font-bold leading-snug">Baik gan, terima kasih</p>
+</div>
+<img alt="Alina Putri" class="w-6 h-6 rounded-full object-cover shrink-0 mt-0.5" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC9rCSWGVoRBnKMLhY2JRVp2uont3HnBOGXRt_Pog-8RZJCpZZybdDF0-TAb36YL9BQomG3Gix8EJICgY8AJorxTg2cA1tCjmyJtaEJQY7N5b9PJeglYX2uFmcvuvyxQuTRyPga4i1O_LhXOLmjySTzsBixjxh9LXT3Qq9oaMv-YDPzI7-qkOvOT2id_FSPaZuFYwzwHj8aFflQRbe2hAqhMST0MoQT7PzLSHWGvpMzbDXTeqItYAse9A">
+</div>
+</div>
+<!-- Chat Input Bar Footer: using DATA:IMAGE:IMAGE_9, IMAGE_10, IMAGE_8 -->
+<div class="p-4 bg-white shrink-0" data-purpose="chat-input-container">
+<div class="bg-[#EDEDFA] rounded-xl px-4 py-2.5 flex items-center justify-between gap-3">
+<input class="w-full bg-transparent border-none text-xs font-bold text-gray-700 placeholder-[#342D6E]/80 focus:ring-0 focus:outline-none p-0" placeholder="Ketik Pesan" type="text">
+<div class="flex items-center gap-3 shrink-0">
+<button class="hover:opacity-75 transition" title="Emoji" type="button">
+<img alt="Emoji" class="w-4 h-4 object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBPcB7Gy5r3CeP-NwHej_jZ6RBFfLcV0GcT3O6Cluqkp-PDNrWQcDu5mjoyiF166ihippEyxtap8Xz4EQzn3qvvKXLtTiiFC7Cn32BK08drJHRo5R4JhmakqRBw_iBFWVSq9kX5kVH8MzLqqc5yRsu5f_iXBEx8fRl0rRkqWvICKEtaxtZ67RkVAQOpAi9tP8dcf3Mb3UkhijFsgR8ufSB1m0MNTVGK4lFZ-6Nm18a3C9BsHpgp9p8k7Q">
+</button>
+<button class="hover:opacity-75 transition" title="Voice Note" type="button">
+<img alt="Mic" class="w-3.5 h-4 object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCEiP3ZHUpHe1zXH5jYdZNiGmsYsSIlzRW5pRVgiCyacbY3sON5AkBV2KvXQWtaEuwl581yk4SZgAc20PTTvjaBzXXebsgpew9oyIRrrWeERGE3PwGWfJZqWvPJfNaMRptcwpNOqJ0BjocbdXbEpO_5NwWLUZ9Hw6WVEbk_0JCVI9vsFT8M0M_5XWgKJGc2FE8yc39AdYmoP5ao5tMzFOYfcde7Sn3_OdEU2vfWHhFyiyIVK0dge2428A">
+</button>
+<button class="hover:opacity-75 transition" title="Lampiran" type="button">
+<img alt="Attach" class="w-3.5 h-3.5 object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDcyIC-ZLIU-Om4Ygnp5boDrdttRYnrr77pwfFQDNG0decdtp1GQjB_JOEil_MPc_wjYDRIGZigQhR1fmN7ruTcSsq2uHJxchfn4dEpZQ0U44SY3aUQ9kjPfTtsoFLIz5CpySeGLHufJXljwoTVR81zOUjRafHPcRCfBJitd3-DXSZ04yR_YljaLLwfOq0mZ4n1Fxx3Fq8DlgsLGEuzOWi9abBYiitKSMyQ46NN22nWTjveI84vifAF3A">
+</button>
+</div>
+</div>
+</div>
+</main>
+<!-- END: RightChatPane -->
+</div>
+<!-- END: MainContentArea -->
+</div>
+<!-- END: MainContainer -->
+
+
+
+
+<script>Braga.wirePage()</script></body></html>

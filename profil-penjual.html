@@ -1,0 +1,553 @@
+<!DOCTYPE html><html lang="id"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Profile Penjual - Wowieq Gillburn</title>
+<!-- Tailwind CSS CDN -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#f5f3ff',
+              100: '#ede9fe',
+              500: '#5842be',
+              600: '#4e36b3',
+              700: '#432ea0',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+<!-- BEGIN: CustomStyles -->
+<style data-purpose="custom-layout">
+    body {
+      background-color: #faf9ff;
+      color: #1e293b;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      height: 4px;
+      width: 4px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+  </style>
+<!-- END: CustomStyles -->
+<script src="app.js"></script><script>Braga.guard()</script></head>
+<body class="min-h-screen flex flex-col font-sans antialiased text-slate-800">
+<!-- BEGIN: MainHeader -->
+<header class="bg-white border-b border-gray-200/80 sticky top-0 z-30">
+<div class="max-w-[1280px] mx-auto px-6 h-[72px] flex items-center justify-between gap-4">
+<!-- Brand Logo: BRAGA PRELOVED MAHASISWA -->
+<a class="flex items-center gap-2.5 shrink-0" data-purpose="brand-logo" href="#">
+<!-- Custom Shopping Cart SVG Logo -->
+<img alt="BRAGA Logo" class="w-10 h-9 object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDY23bvxaXf5rQ5WY5qqOp6iwHuX0DIcqs1jPmhJKxnfFSY0QshTtNUPvPuiQ5_FbmNjGfgH9jjZlj4956jQTQyHIryJIwUPsrx8SOh78plEJf7keYKELmNQ15dxMAdO3Sn2f4KPZUDglmj2cyEo1e_eixWv7qbREV7hwV0Dz9I7r6UH4R8choYPKo95fZMHNwAtPVDLifQBKK7i2vjlRbZazJOaO2kiMTi0vJtF548vLhMrnjcfnXltA">
+<div class="leading-tight">
+<span class="block text-xl font-extrabold tracking-tight text-[#5B45D6]">BRAGA</span>
+<span class="block text-[9px] font-bold tracking-wider text-[#5B45D6] uppercase">PRELOVED MAHASISWA</span>
+</div>
+</a>
+<!-- Search Bar -->
+<div class="flex-1 max-w-[540px] mx-4" data-purpose="search-bar">
+<div class="relative flex items-center">
+<svg class="w-4 h-4 text-gray-400 absolute left-4 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<input class="w-full bg-[#EEF3FA] border-none rounded-full py-2.5 pl-11 pr-4 text-xs text-gray-700 placeholder-gray-500 focus:ring-2 focus:ring-[#5B45D6]/30" placeholder="Cari buku, jas lab, kalkulator, atau meja kosan..." type="text">
+</div>
+</div>
+<!-- Right Navigation Actions & User Profile -->
+<div class="flex items-center gap-4 shrink-0" data-purpose="header-actions">
+<!-- + Jual Barang Button -->
+<a href="#jual-barang" class="bg-[#523FD1] hover:bg-[#4332b0] text-white text-xs font-semibold px-4 py-2 rounded-full flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke-width="2"></circle><path d="M12 8v8m-4-4h8" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg><span>Jual Barang</span></a>
+<!-- Notification & Chat Icons -->
+<div class="flex items-center gap-3 text-gray-700">
+<button aria-label="Notifikasi" class="hover:text-[#523FD1] transition-colors" type="button">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path>
+</svg>
+</button>
+<button aria-label="Pesan" class="hover:text-[#523FD1] transition-colors" type="button">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path>
+</svg>
+</button>
+</div>
+<!-- Vertical Divider -->
+<div class="h-7 w-px bg-gray-200"></div>
+<!-- User Profile: Alina Putri -->
+<div class="flex items-center gap-2.5" data-purpose="user-profile">
+<div class="text-right leading-tight">
+<p class="text-xs font-bold text-gray-800">Alina Putri</p>
+<p class="text-[10px] text-gray-500">Fakultas Teknik</p>
+</div>
+<img alt="Alina Putri" class="w-9 h-9 rounded-full object-cover border border-gray-200" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAxi8Q5b0opu7fJs_a2bmAC1wz94m5kBcLwLf-slkIngVwGbFUuo5MC5oZeIgkW0SXNinYpGRfCN8mn02eLFhyogve9MH33vWJs0YKhQuWS5JMF5X13Q4tqX6jAlbmsxjC9sYH3CSh6b3ELibgp-T7ON9povd4falEZVm3rWw0vkEmYVdzgj5y6LGvT4e7XdluxsmBOPDyVOnsbQYcWeHKl_MKy9y2Pd3ODENeXo4SVID8BAaiLRx8i9w">
+</div>
+</div>
+</div>
+</header>
+<!-- END: MainHeader -->
+<!-- BEGIN: HeroBannerSection -->
+<section class="relative w-full bg-slate-900 overflow-hidden" data-purpose="seller-hero-banner">
+<div class="w-full h-48 sm:h-64 md:h-72 lg:h-80 relative">
+<img alt="Banner Profil Wowieq Gillburn" class="w-full h-full object-cover object-center" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDKiHOozyT4J8Ymdk06RVGSYIcxxlqIM4XTjPUPdLgqUrf4pMBNt-m32VzaJb-_8hQpJwJe9FcoAqLqb-HWed8oK-l9I9aJ-zyhhKObSyvJbN-qOdMgIwedCJ82hFOF3u44YNm-VoHuH_lwn5RbRIA5MLMiSJXD1beyCU3mLt40dbyNLez6Z-XXx4ERfDRHVlEULm51agDOUFGhF6Q48yM8DxjXsFbgV6zCc2wTVGVSf-UtVo8z7e7Eug">
+<!-- Subtle top & bottom shadow gradient for depth -->
+<div class="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-black/10 pointer-events-none"></div>
+</div>
+</section>
+<!-- END: HeroBannerSection -->
+<!-- BEGIN: SellerProfileDetails -->
+<section class="max-w-[1400px] w-full mx-auto px-4 lg:px-8 -mt-16 sm:-mt-20 md:-mt-24 relative z-10" data-purpose="seller-info">
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4">
+<!-- Avatar and Info -->
+<div class="flex flex-col sm:flex-row items-center sm:items-end gap-4 sm:gap-6 text-center sm:text-left">
+<!-- Big Circular Avatar with overlapping border -->
+<div class="relative shrink-0">
+<img alt="Foto Wowieq Gillburn" class="w-32 h-32 sm:w-40 sm:h-40 md:w-44 md:h-44 rounded-full object-cover border-4 border-white shadow-md bg-white" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDN6MzSjAl4K4xHEmooxg6FqRGvHk9l76O7-A4btoTtxgapBbi0QpMycoOQ4FIRRKtwSALZdIkIU6KRyrj_WUN1yR5qoyb3mfRulUhKbxB37pkoxCjGi_-eylNArh1HCkp6WWtOs_B_mmF37m-lDC5Pw7Z17hHXHErvZAtRL0QYKRSz3PCFmskyiXxrIFJ-AhnbI3iwxPkDktEAvX6aHCOIGjZUnNKlUScJNqpi4A7kd6MDCBOIB1Ss7Q">
+</div>
+<!-- Name & Metrics -->
+<div class="sm:mb-3">
+<h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 tracking-tight">
+            Wowieq Gillburn
+          </h1>
+<div class="flex items-center justify-center sm:justify-start gap-4 mt-1.5 text-sm sm:text-base text-slate-700">
+<!-- Star Rating -->
+<div class="flex items-center gap-1.5 font-bold">
+<svg class="w-4 h-4 text-amber-500 fill-amber-400" viewBox="0 0 20 20">
+<path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path>
+</svg>
+<span>4.8</span>
+<span class="font-normal text-slate-500 text-sm">Rating</span>
+</div>
+<!-- Followers -->
+<div class="flex items-center gap-1">
+<span class="font-bold text-slate-900">67</span>
+<span class="text-slate-500 text-sm">Followers</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Action Button: Follow -->
+<div class="flex justify-center sm:justify-end sm:mb-4">
+<button class="px-8 py-2 bg-[#4e36b3] hover:bg-[#432ea0] text-white text-sm font-semibold rounded-full shadow-sm hover:shadow transition-all active:scale-95 focus:outline-none focus:ring-2 focus:ring-[#5842be] focus:ring-offset-2 cursor-pointer" id="follow-btn" type="button">
+          Follow
+        </button>
+</div>
+</div>
+</section>
+<!-- END: SellerProfileDetails -->
+<!-- BEGIN: MainContentTabsArea -->
+<main class="flex-1 bg-[#f8f9fe] border-t border-slate-200 mt-2">
+<div class="max-w-[1400px] mx-auto px-4 lg:px-8 py-4">
+<!-- Navigation Tabs -->
+<div class="border-b border-slate-200 mb-6 flex gap-8">
+<button class="pb-3 text-sm tracking-wider border-b-2 transition-colors focus:outline-none cursor-pointer text-slate-400 border-transparent font-semibold" id="tab-btn-products" type="button">
+          PRODUK
+        </button>
+<button class="pb-3 text-sm tracking-wider hover:text-slate-600 border-b-2 transition-colors focus:outline-none cursor-pointer text-slate-900 border-[#5842be] font-bold" id="tab-btn-reviews" type="button">
+          ULASAN
+        </button>
+</div>
+<!-- TAB 1: Product Grid Section -->
+<div class="block hidden" id="tab-content-products">
+<!-- Responsive Grid for 8 items per row on large desktop screen -->
+<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-3 sm:gap-4">
+<!-- Product Card 1 (Buku dan Pena) -->
+<article class="bg-white rounded-lg border border-slate-200/90 overflow-hidden shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between group">
+<div class="w-full aspect-[4/3] bg-slate-100 overflow-hidden relative">
+<img alt="Buku dan Pena" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB0IaH4BptODLUq0NzbhPRyGkwtTuQs8Ghgem2kJzGCFcbKkm1PLf9aXICrTod27jg6SeCxK85QCvNf0C8p27nZ-2XE0HQmILxJO7qgw7i0_yjPU1-qhgY287YkVAwgRS_1-Wbu9DmJ9-98YnmuZDhqsikCVlCxEeNV87dNerfCAWJpyGXFSDbS_GiRq3RcjDut5fnMjpdqn3-69wiYLOxbNODgK-ku820F1ydet8nHyr6fGflrQ1wdZw">
+</div>
+<div class="p-2.5 flex flex-col flex-1 justify-between">
+<div>
+<div class="text-sm font-bold text-[#5842be] leading-tight">Rp. 45.000</div>
+<h3 class="text-xs font-semibold text-slate-800 mt-1 line-clamp-1 group-hover:text-[#5842be] transition-colors">Buku dan Pena</h3>
+<p class="text-[10px] text-slate-400 mt-0.5 line-clamp-1">Gedung Isdb FST</p>
+</div>
+<div class="mt-3 text-right">
+<a class="text-[9px] text-slate-400 hover:text-[#5842be] font-medium transition-colors" href="#">Check Barang &gt;</a>
+</div>
+</div>
+</article>
+<!-- Product Cards 2 through 13 (Repeated Buku Novel "A Novel..") -->
+<!-- Card 2 -->
+<article class="bg-white rounded-lg border border-slate-200/90 overflow-hidden shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between group">
+<div class="w-full aspect-[4/3] bg-[#cb9054] overflow-hidden relative">
+<img alt="Buku Novel A Novel.." class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB5AejoXSEC_6lUxQLTbgxwuQn-WllTgHTjbqk30XX9TcCsKJAQfoGLY57Dfnst8Fm6aSdOE6rpKvG0LiIHeHJsfMEII6be5dluUwNtBze6zOBHj8JWaZz0gSzRRBkzFuuxEX3Nq2y0AUc5YjF6MzNw4fJZRjWBwWEJT-R_bBR984wmI13TgmvFxKB4pB6PwSNBsqvnohwrdymXfHs5y-lj6gRgyn25V7H3EC5Z5dohQ9DQcixHBgduyQ">
+</div>
+<div class="p-2.5 flex flex-col flex-1 justify-between">
+<div>
+<div class="text-sm font-bold text-[#5842be] leading-tight">Rp. 30.000</div>
+<h3 class="text-xs font-semibold text-slate-800 mt-1 line-clamp-1 group-hover:text-[#5842be] transition-colors">Buku Novel "A Novel..</h3>
+<p class="text-[10px] text-slate-400 mt-0.5 line-clamp-1">Gedung Isdb FST</p>
+</div>
+<div class="mt-3 text-right">
+<a class="text-[9px] text-slate-400 hover:text-[#5842be] font-medium transition-colors" href="#">Check Barang &gt;</a>
+</div>
+</div>
+</article>
+<!-- Card 3 -->
+<article class="bg-white rounded-lg border border-slate-200/90 overflow-hidden shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between group">
+<div class="w-full aspect-[4/3] bg-[#cb9054] overflow-hidden relative">
+<img alt="Buku Novel A Novel.." class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB5AejoXSEC_6lUxQLTbgxwuQn-WllTgHTjbqk30XX9TcCsKJAQfoGLY57Dfnst8Fm6aSdOE6rpKvG0LiIHeHJsfMEII6be5dluUwNtBze6zOBHj8JWaZz0gSzRRBkzFuuxEX3Nq2y0AUc5YjF6MzNw4fJZRjWBwWEJT-R_bBR984wmI13TgmvFxKB4pB6PwSNBsqvnohwrdymXfHs5y-lj6gRgyn25V7H3EC5Z5dohQ9DQcixHBgduyQ">
+</div>
+<div class="p-2.5 flex flex-col flex-1 justify-between">
+<div>
+<div class="text-sm font-bold text-[#5842be] leading-tight">Rp. 30.000</div>
+<h3 class="text-xs font-semibold text-slate-800 mt-1 line-clamp-1 group-hover:text-[#5842be] transition-colors">Buku Novel "A Novel..</h3>
+<p class="text-[10px] text-slate-400 mt-0.5 line-clamp-1">Gedung Isdb FST</p>
+</div>
+<div class="mt-3 text-right">
+<a class="text-[9px] text-slate-400 hover:text-[#5842be] font-medium transition-colors" href="#">Check Barang &gt;</a>
+</div>
+</div>
+</article>
+<!-- Card 4 -->
+<article class="bg-white rounded-lg border border-slate-200/90 overflow-hidden shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between group">
+<div class="w-full aspect-[4/3] bg-[#cb9054] overflow-hidden relative">
+<img alt="Buku Novel A Novel.." class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB5AejoXSEC_6lUxQLTbgxwuQn-WllTgHTjbqk30XX9TcCsKJAQfoGLY57Dfnst8Fm6aSdOE6rpKvG0LiIHeHJsfMEII6be5dluUwNtBze6zOBHj8JWaZz0gSzRRBkzFuuxEX3Nq2y0AUc5YjF6MzNw4fJZRjWBwWEJT-R_bBR984wmI13TgmvFxKB4pB6PwSNBsqvnohwrdymXfHs5y-lj6gRgyn25V7H3EC5Z5dohQ9DQcixHBgduyQ">
+</div>
+<div class="p-2.5 flex flex-col flex-1 justify-between">
+<div>
+<div class="text-sm font-bold text-[#5842be] leading-tight">Rp. 30.000</div>
+<h3 class="text-xs font-semibold text-slate-800 mt-1 line-clamp-1 group-hover:text-[#5842be] transition-colors">Buku Novel "A Novel..</h3>
+<p class="text-[10px] text-slate-400 mt-0.5 line-clamp-1">Gedung Isdb FST</p>
+</div>
+<div class="mt-3 text-right">
+<a class="text-[9px] text-slate-400 hover:text-[#5842be] font-medium transition-colors" href="#">Check Barang &gt;</a>
+</div>
+</div>
+</article>
+<!-- Card 5 -->
+<article class="bg-white rounded-lg border border-slate-200/90 overflow-hidden shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between group">
+<div class="w-full aspect-[4/3] bg-[#cb9054] overflow-hidden relative">
+<img alt="Buku Novel A Novel.." class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB5AejoXSEC_6lUxQLTbgxwuQn-WllTgHTjbqk30XX9TcCsKJAQfoGLY57Dfnst8Fm6aSdOE6rpKvG0LiIHeHJsfMEII6be5dluUwNtBze6zOBHj8JWaZz0gSzRRBkzFuuxEX3Nq2y0AUc5YjF6MzNw4fJZRjWBwWEJT-R_bBR984wmI13TgmvFxKB4pB6PwSNBsqvnohwrdymXfHs5y-lj6gRgyn25V7H3EC5Z5dohQ9DQcixHBgduyQ">
+</div>
+<div class="p-2.5 flex flex-col flex-1 justify-between">
+<div>
+<div class="text-sm font-bold text-[#5842be] leading-tight">Rp. 30.000</div>
+<h3 class="text-xs font-semibold text-slate-800 mt-1 line-clamp-1 group-hover:text-[#5842be] transition-colors">Buku Novel "A Novel..</h3>
+<p class="text-[10px] text-slate-400 mt-0.5 line-clamp-1">Gedung Isdb FST</p>
+</div>
+<div class="mt-3 text-right">
+<a class="text-[9px] text-slate-400 hover:text-[#5842be] font-medium transition-colors" href="#">Check Barang &gt;</a>
+</div>
+</div>
+</article>
+<!-- Card 6 -->
+<article class="bg-white rounded-lg border border-slate-200/90 overflow-hidden shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between group">
+<div class="w-full aspect-[4/3] bg-[#cb9054] overflow-hidden relative">
+<img alt="Buku Novel A Novel.." class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB5AejoXSEC_6lUxQLTbgxwuQn-WllTgHTjbqk30XX9TcCsKJAQfoGLY57Dfnst8Fm6aSdOE6rpKvG0LiIHeHJsfMEII6be5dluUwNtBze6zOBHj8JWaZz0gSzRRBkzFuuxEX3Nq2y0AUc5YjF6MzNw4fJZRjWBwWEJT-R_bBR984wmI13TgmvFxKB4pB6PwSNBsqvnohwrdymXfHs5y-lj6gRgyn25V7H3EC5Z5dohQ9DQcixHBgduyQ">
+</div>
+<div class="p-2.5 flex flex-col flex-1 justify-between">
+<div>
+<div class="text-sm font-bold text-[#5842be] leading-tight">Rp. 30.000</div>
+<h3 class="text-xs font-semibold text-slate-800 mt-1 line-clamp-1 group-hover:text-[#5842be] transition-colors">Buku Novel "A Novel..</h3>
+<p class="text-[10px] text-slate-400 mt-0.5 line-clamp-1">Gedung Isdb FST</p>
+</div>
+<div class="mt-3 text-right">
+<a class="text-[9px] text-slate-400 hover:text-[#5842be] font-medium transition-colors" href="#">Check Barang &gt;</a>
+</div>
+</div>
+</article>
+<!-- Card 7 -->
+<article class="bg-white rounded-lg border border-slate-200/90 overflow-hidden shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between group">
+<div class="w-full aspect-[4/3] bg-[#cb9054] overflow-hidden relative">
+<img alt="Buku Novel A Novel.." class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB5AejoXSEC_6lUxQLTbgxwuQn-WllTgHTjbqk30XX9TcCsKJAQfoGLY57Dfnst8Fm6aSdOE6rpKvG0LiIHeHJsfMEII6be5dluUwNtBze6zOBHj8JWaZz0gSzRRBkzFuuxEX3Nq2y0AUc5YjF6MzNw4fJZRjWBwWEJT-R_bBR984wmI13TgmvFxKB4pB6PwSNBsqvnohwrdymXfHs5y-lj6gRgyn25V7H3EC5Z5dohQ9DQcixHBgduyQ">
+</div>
+<div class="p-2.5 flex flex-col flex-1 justify-between">
+<div>
+<div class="text-sm font-bold text-[#5842be] leading-tight">Rp. 30.000</div>
+<h3 class="text-xs font-semibold text-slate-800 mt-1 line-clamp-1 group-hover:text-[#5842be] transition-colors">Buku Novel "A Novel..</h3>
+<p class="text-[10px] text-slate-400 mt-0.5 line-clamp-1">Gedung Isdb FST</p>
+</div>
+<div class="mt-3 text-right">
+<a class="text-[9px] text-slate-400 hover:text-[#5842be] font-medium transition-colors" href="#">Check Barang &gt;</a>
+</div>
+</div>
+</article>
+<!-- Card 8 -->
+<article class="bg-white rounded-lg border border-slate-200/90 overflow-hidden shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between group">
+<div class="w-full aspect-[4/3] bg-[#cb9054] overflow-hidden relative">
+<img alt="Buku Novel A Novel.." class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB5AejoXSEC_6lUxQLTbgxwuQn-WllTgHTjbqk30XX9TcCsKJAQfoGLY57Dfnst8Fm6aSdOE6rpKvG0LiIHeHJsfMEII6be5dluUwNtBze6zOBHj8JWaZz0gSzRRBkzFuuxEX3Nq2y0AUc5YjF6MzNw4fJZRjWBwWEJT-R_bBR984wmI13TgmvFxKB4pB6PwSNBsqvnohwrdymXfHs5y-lj6gRgyn25V7H3EC5Z5dohQ9DQcixHBgduyQ">
+</div>
+<div class="p-2.5 flex flex-col flex-1 justify-between">
+<div>
+<div class="text-sm font-bold text-[#5842be] leading-tight">Rp. 30.000</div>
+<h3 class="text-xs font-semibold text-slate-800 mt-1 line-clamp-1 group-hover:text-[#5842be] transition-colors">Buku Novel "A Novel..</h3>
+<p class="text-[10px] text-slate-400 mt-0.5 line-clamp-1">Gedung Isdb FST</p>
+</div>
+<div class="mt-3 text-right">
+<a class="text-[9px] text-slate-400 hover:text-[#5842be] font-medium transition-colors" href="#">Check Barang &gt;</a>
+</div>
+</div>
+</article>
+<!-- Card 9 (Row 2) -->
+<article class="bg-white rounded-lg border border-slate-200/90 overflow-hidden shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between group">
+<div class="w-full aspect-[4/3] bg-[#cb9054] overflow-hidden relative">
+<img alt="Buku Novel A Novel.." class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB5AejoXSEC_6lUxQLTbgxwuQn-WllTgHTjbqk30XX9TcCsKJAQfoGLY57Dfnst8Fm6aSdOE6rpKvG0LiIHeHJsfMEII6be5dluUwNtBze6zOBHj8JWaZz0gSzRRBkzFuuxEX3Nq2y0AUc5YjF6MzNw4fJZRjWBwWEJT-R_bBR984wmI13TgmvFxKB4pB6PwSNBsqvnohwrdymXfHs5y-lj6gRgyn25V7H3EC5Z5dohQ9DQcixHBgduyQ">
+</div>
+<div class="p-2.5 flex flex-col flex-1 justify-between">
+<div>
+<div class="text-sm font-bold text-[#5842be] leading-tight">Rp. 30.000</div>
+<h3 class="text-xs font-semibold text-slate-800 mt-1 line-clamp-1 group-hover:text-[#5842be] transition-colors">Buku Novel "A Novel..</h3>
+<p class="text-[10px] text-slate-400 mt-0.5 line-clamp-1">Gedung Isdb FST</p>
+</div>
+<div class="mt-3 text-right">
+<a class="text-[9px] text-slate-400 hover:text-[#5842be] font-medium transition-colors" href="#">Check Barang &gt;</a>
+</div>
+</div>
+</article>
+<!-- Card 10 -->
+<article class="bg-white rounded-lg border border-slate-200/90 overflow-hidden shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between group">
+<div class="w-full aspect-[4/3] bg-[#cb9054] overflow-hidden relative">
+<img alt="Buku Novel A Novel.." class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB5AejoXSEC_6lUxQLTbgxwuQn-WllTgHTjbqk30XX9TcCsKJAQfoGLY57Dfnst8Fm6aSdOE6rpKvG0LiIHeHJsfMEII6be5dluUwNtBze6zOBHj8JWaZz0gSzRRBkzFuuxEX3Nq2y0AUc5YjF6MzNw4fJZRjWBwWEJT-R_bBR984wmI13TgmvFxKB4pB6PwSNBsqvnohwrdymXfHs5y-lj6gRgyn25V7H3EC5Z5dohQ9DQcixHBgduyQ">
+</div>
+<div class="p-2.5 flex flex-col flex-1 justify-between">
+<div>
+<div class="text-sm font-bold text-[#5842be] leading-tight">Rp. 30.000</div>
+<h3 class="text-xs font-semibold text-slate-800 mt-1 line-clamp-1 group-hover:text-[#5842be] transition-colors">Buku Novel "A Novel..</h3>
+<p class="text-[10px] text-slate-400 mt-0.5 line-clamp-1">Gedung Isdb FST</p>
+</div>
+<div class="mt-3 text-right">
+<a class="text-[9px] text-slate-400 hover:text-[#5842be] font-medium transition-colors" href="#">Check Barang &gt;</a>
+</div>
+</div>
+</article>
+<!-- Card 11 -->
+<article class="bg-white rounded-lg border border-slate-200/90 overflow-hidden shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between group">
+<div class="w-full aspect-[4/3] bg-[#cb9054] overflow-hidden relative">
+<img alt="Buku Novel A Novel.." class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB5AejoXSEC_6lUxQLTbgxwuQn-WllTgHTjbqk30XX9TcCsKJAQfoGLY57Dfnst8Fm6aSdOE6rpKvG0LiIHeHJsfMEII6be5dluUwNtBze6zOBHj8JWaZz0gSzRRBkzFuuxEX3Nq2y0AUc5YjF6MzNw4fJZRjWBwWEJT-R_bBR984wmI13TgmvFxKB4pB6PwSNBsqvnohwrdymXfHs5y-lj6gRgyn25V7H3EC5Z5dohQ9DQcixHBgduyQ">
+</div>
+<div class="p-2.5 flex flex-col flex-1 justify-between">
+<div>
+<div class="text-sm font-bold text-[#5842be] leading-tight">Rp. 30.000</div>
+<h3 class="text-xs font-semibold text-slate-800 mt-1 line-clamp-1 group-hover:text-[#5842be] transition-colors">Buku Novel "A Novel..</h3>
+<p class="text-[10px] text-slate-400 mt-0.5 line-clamp-1">Gedung Isdb FST</p>
+</div>
+<div class="mt-3 text-right">
+<a class="text-[9px] text-slate-400 hover:text-[#5842be] font-medium transition-colors" href="#">Check Barang &gt;</a>
+</div>
+</div>
+</article>
+<!-- Card 12 -->
+<article class="bg-white rounded-lg border border-slate-200/90 overflow-hidden shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between group">
+<div class="w-full aspect-[4/3] bg-[#cb9054] overflow-hidden relative">
+<img alt="Buku Novel A Novel.." class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB5AejoXSEC_6lUxQLTbgxwuQn-WllTgHTjbqk30XX9TcCsKJAQfoGLY57Dfnst8Fm6aSdOE6rpKvG0LiIHeHJsfMEII6be5dluUwNtBze6zOBHj8JWaZz0gSzRRBkzFuuxEX3Nq2y0AUc5YjF6MzNw4fJZRjWBwWEJT-R_bBR984wmI13TgmvFxKB4pB6PwSNBsqvnohwrdymXfHs5y-lj6gRgyn25V7H3EC5Z5dohQ9DQcixHBgduyQ">
+</div>
+<div class="p-2.5 flex flex-col flex-1 justify-between">
+<div>
+<div class="text-sm font-bold text-[#5842be] leading-tight">Rp. 30.000</div>
+<h3 class="text-xs font-semibold text-slate-800 mt-1 line-clamp-1 group-hover:text-[#5842be] transition-colors">Buku Novel "A Novel..</h3>
+<p class="text-[10px] text-slate-400 mt-0.5 line-clamp-1">Gedung Isdb FST</p>
+</div>
+<div class="mt-3 text-right">
+<a class="text-[9px] text-slate-400 hover:text-[#5842be] font-medium transition-colors" href="#">Check Barang &gt;</a>
+</div>
+</div>
+</article>
+<!-- Card 13 -->
+<article class="bg-white rounded-lg border border-slate-200/90 overflow-hidden shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between group">
+<div class="w-full aspect-[4/3] bg-[#cb9054] overflow-hidden relative">
+<img alt="Buku Novel A Novel.." class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB5AejoXSEC_6lUxQLTbgxwuQn-WllTgHTjbqk30XX9TcCsKJAQfoGLY57Dfnst8Fm6aSdOE6rpKvG0LiIHeHJsfMEII6be5dluUwNtBze6zOBHj8JWaZz0gSzRRBkzFuuxEX3Nq2y0AUc5YjF6MzNw4fJZRjWBwWEJT-R_bBR984wmI13TgmvFxKB4pB6PwSNBsqvnohwrdymXfHs5y-lj6gRgyn25V7H3EC5Z5dohQ9DQcixHBgduyQ">
+</div>
+<div class="p-2.5 flex flex-col flex-1 justify-between">
+<div>
+<div class="text-sm font-bold text-[#5842be] leading-tight">Rp. 30.000</div>
+<h3 class="text-xs font-semibold text-slate-800 mt-1 line-clamp-1 group-hover:text-[#5842be] transition-colors">Buku Novel "A Novel..</h3>
+<p class="text-[10px] text-slate-400 mt-0.5 line-clamp-1">Gedung Isdb FST</p>
+</div>
+<div class="mt-3 text-right">
+<a class="text-[9px] text-slate-400 hover:text-[#5842be] font-medium transition-colors" href="#">Check Barang &gt;</a>
+</div>
+</div>
+</article>
+</div>
+</div>
+<!-- TAB 2: Reviews / Ulasan Section (Initially Hidden) -->
+<div id="tab-content-reviews">
+<div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm w-full">
+<div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-6">
+<div>
+<h2 class="text-lg font-bold text-slate-900">Ulasan Pembeli (2)</h2>
+<p class="text-xs text-slate-500">Ulasan terverifikasi dari transaksi mahasiswa Braga</p>
+</div>
+<!-- Add Review Button -->
+<button class="px-4 py-2 bg-[#5842be] hover:bg-[#432ea0] text-white text-xs font-semibold rounded-lg shadow-sm transition-all focus:outline-none" id="btn-open-review-modal" type="button">
+              + Tambah Ulasan
+            </button>
+</div>
+<!-- Review List -->
+<div class="space-y-4" id="reviews-list">
+<!-- Review 1 -->
+<div class="p-4 rounded-lg bg-slate-50 border border-slate-100">
+<div class="flex items-center justify-between mb-2">
+<div class="flex items-center gap-2">
+<div class="w-8 h-8 rounded-full bg-indigo-100 text-[#5842be] font-bold flex items-center justify-center text-xs">
+                    JD
+                  </div>
+<div>
+<h4 class="text-xs font-bold text-slate-800">John Doe</h4>
+<p class="text-[10px] text-slate-400">Teknik Informatika • 2 hari lalu</p>
+</div>
+</div>
+<div class="flex text-amber-400 text-xs">
+<span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
+</div>
+</div>
+<p class="text-xs text-slate-700">"Suka ini keren weh. Barangnya masih mulus seperti baru dibeli dari toko. Penjual juga ramah diajak COD di FST."</p>
+</div>
+<!-- Review 2 -->
+<div class="p-4 rounded-lg bg-slate-50 border border-slate-100">
+<div class="flex items-center justify-between mb-2">
+<div class="flex items-center gap-2">
+<div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 font-bold flex items-center justify-center text-xs">
+                    W
+                  </div>
+<div>
+<h4 class="text-xs font-bold text-slate-800">Wijaya</h4>
+<p class="text-[10px] text-slate-400">Ekonomi Bisnis • 1 minggu lalu</p>
+</div>
+</div>
+<div class="flex text-amber-400 text-xs">
+<span>★</span><span>★</span><span>★</span><span>★</span><span class="text-slate-300">★</span>
+</div>
+</div>
+<p class="text-xs text-slate-700">"Suka barang, tapi agak bau dikit karena kelamaan di lemari. Tapi setelah dijemur aman banget, recommended!"</p>
+</div>
+</div>
+<!-- Add Review Form (Simple toggleable box) -->
+<form class="mt-6 border-t border-slate-100 pt-4 hidden" id="review-form">
+<h3 class="text-xs font-bold text-slate-800 mb-2">Tulis Pengalaman Belanjamu</h3>
+<textarea class="w-full text-xs rounded-lg border-slate-200 focus:border-[#5842be] focus:ring-[#5842be] p-2.5" id="review-text" placeholder="Ceritakan kondisi barang dan keramahan penjual..." required="" rows="3"></textarea>
+<div class="flex justify-end gap-2 mt-3">
+<button class="px-3 py-1.5 text-xs text-slate-600 hover:text-slate-800" id="btn-cancel-review" type="button">
+                Batal
+              </button>
+<button class="px-4 py-1.5 bg-[#5842be] text-white text-xs font-semibold rounded-md shadow-sm hover:bg-[#432ea0]" type="submit">
+                Kirim Ulasan
+              </button>
+</div>
+</form>
+</div>
+</div>
+</div>
+</main>
+<!-- END: MainContentTabsArea -->
+<!-- BEGIN: InteractiveTabAndFollowScript -->
+<script data-purpose="page-interactivity">
+    document.addEventListener('DOMContentLoaded', () => {
+      // Tab references
+      const tabProducts = document.getElementById('tab-btn-products');
+      const tabReviews = document.getElementById('tab-btn-reviews');
+      const contentProducts = document.getElementById('tab-content-products');
+      const contentReviews = document.getElementById('tab-content-reviews');
+
+      // Switch to Products Tab
+      tabProducts.addEventListener('click', () => {
+        tabProducts.classList.add('text-slate-900', 'border-[#5842be]', 'font-bold');
+        tabProducts.classList.remove('text-slate-400', 'border-transparent', 'font-semibold');
+
+        tabReviews.classList.remove('text-slate-900', 'border-[#5842be]', 'font-bold');
+        tabReviews.classList.add('text-slate-400', 'border-transparent', 'font-semibold');
+
+        contentProducts.classList.remove('hidden');
+        contentReviews.classList.add('hidden');
+      });
+
+      // Switch to Reviews Tab
+      tabReviews.addEventListener('click', () => {
+        tabReviews.classList.add('text-slate-900', 'border-[#5842be]', 'font-bold');
+        tabReviews.classList.remove('text-slate-400', 'border-transparent', 'font-semibold');
+
+        tabProducts.classList.remove('text-slate-900', 'border-[#5842be]', 'font-bold');
+        tabProducts.classList.add('text-slate-400', 'border-transparent', 'font-semibold');
+
+        contentReviews.classList.remove('hidden');
+        contentProducts.classList.add('hidden');
+      });
+
+      // Follow Button Toggle Interactivity
+      const followBtn = document.getElementById('follow-btn');
+      let isFollowing = false;
+      followBtn.addEventListener('click', () => {
+        isFollowing = !isFollowing;
+        if (isFollowing) {
+          followBtn.textContent = 'Following';
+          followBtn.classList.remove('bg-[#4e36b3]', 'hover:bg-[#432ea0]', 'text-white');
+          followBtn.classList.add('bg-slate-200', 'text-slate-700', 'hover:bg-slate-300');
+        } else {
+          followBtn.textContent = 'Follow';
+          followBtn.classList.remove('bg-slate-200', 'text-slate-700', 'hover:bg-slate-300');
+          followBtn.classList.add('bg-[#4e36b3]', 'hover:bg-[#432ea0]', 'text-white');
+        }
+      });
+
+      // Review Modal/Form toggling
+      const openReviewBtn = document.getElementById('btn-open-review-modal');
+      const reviewForm = document.getElementById('review-form');
+      const cancelReviewBtn = document.getElementById('btn-cancel-review');
+      const reviewsList = document.getElementById('reviews-list');
+      const reviewText = document.getElementById('review-text');
+
+      openReviewBtn.addEventListener('click', () => {
+        reviewForm.classList.toggle('hidden');
+        if (!reviewForm.classList.contains('hidden')) {
+          reviewText.focus();
+        }
+      });
+
+      cancelReviewBtn.addEventListener('click', () => {
+        reviewForm.classList.add('hidden');
+        reviewText.value = '';
+      });
+
+      reviewForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const content = reviewText.value.trim();
+        if (!content) return;
+
+        // Create new review element dynamically
+        const newCard = document.createElement('div');
+        newCard.className = 'p-4 rounded-lg bg-slate-50 border border-slate-100 transition-all';
+        newCard.innerHTML = `
+          <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center gap-2">
+              <div class="w-8 h-8 rounded-full bg-purple-100 text-[#5842be] font-bold flex items-center justify-center text-xs">
+                AP
+              </div>
+              <div>
+                <h4 class="text-xs font-bold text-slate-800">Alina Putri</h4>
+                <p class="text-[10px] text-slate-400">Fakultas Teknik &bull; Baru saja</p>
+              </div>
+            </div>
+            <div class="flex text-amber-400 text-xs">
+              <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
+            </div>
+          </div>
+          <p class="text-xs text-slate-700">${escapeHtml(content)}</p>
+        `;
+        reviewsList.prepend(newCard);
+        reviewText.value = '';
+        reviewForm.classList.add('hidden');
+      });
+
+      function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+      }
+    });
+  </script>
+<!-- END: InteractiveTabAndFollowScript -->
+
+
+
+
+<script>Braga.wirePage()</script></body></html>

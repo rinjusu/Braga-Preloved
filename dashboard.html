@@ -1,0 +1,414 @@
+<!DOCTYPE html><html lang="id"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beranda – Braga Preloved Mahasiswa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+/* ========== BRAGA – DASHBOARD INTERAKTIF ========== */
+.braga, .braga * { box-sizing: border-box; }
+.braga {
+  --ungu: #4F46E5;
+  --ungu-tua: #4338CA;
+  --ungu-muda: #EEF0FF;
+  --teks: #111827;
+  --teks-abu: #6B7280;
+  --garis: #E5E7EB;
+  --merah: #C81E1E;
+  --hijau-teks: #046C4E;
+  --hijau-bg: #DEF7EC;
+  --latar: #FAFAFF;
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+  color: var(--teks);
+  background: var(--latar);
+  max-width: 1296px;
+  margin: 0 auto;
+  min-height: 100vh;
+  padding-bottom: 48px;
+}
+.braga a { text-decoration: none; color: inherit; }
+.braga img { display: block; max-width: 100%; }
+.braga h1, .braga h2, .braga h3, .braga p { margin: 0; }
+
+/* ---------- Navbar ---------- */
+.nav {
+  display: flex; align-items: center; gap: 24px;
+  height: 72px; padding: 0 24px;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(17,24,39,.06);
+  position: sticky; top: 0; z-index: 50;
+}
+.nav__logo { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.nav__logo img { width: 48px; height: auto; object-fit: contain; }
+.nav__logo-teks { display: flex; flex-direction: column; line-height: 1; }
+.nav__logo-teks b { font-size: 20px; font-weight: 800; color: var(--ungu-tua); letter-spacing: .5px; }
+.nav__logo-teks small { margin-top: 4px; font-size: 10px; font-weight: 600; letter-spacing: .8px; color: #1F2937; }
+.nav__cari {
+  flex: 1; display: flex; align-items: center; gap: 10px;
+  height: 48px; padding: 0 18px;
+  background: var(--ungu-muda); border-radius: 999px;
+}
+.nav__cari svg { flex-shrink: 0; color: #6B7280; }
+.nav__cari input {
+  flex: 1; border: 0; outline: 0; background: transparent;
+  font: 400 14px 'Inter', sans-serif; color: var(--teks);
+}
+.nav__cari input::placeholder { color: #6B7280; }
+.btn-jual {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 38px; padding: 0 18px; border-radius: 999px; border: 0; cursor: pointer;
+  background: var(--ungu); color: #fff; font: 600 13px 'Inter', sans-serif;
+  transition: background 0.15s ease;
+}
+.btn-jual:hover { background: var(--ungu-tua); }
+.nav__ikon { display: flex; gap: 14px; align-items: center; color: #374151; }
+.nav__ikon button { background: none; border: 0; padding: 0; cursor: pointer; color: inherit; display: flex; position: relative; }
+.nav__ikon .dot { position: absolute; top: -2px; right: -1px; width: 7px; height: 7px; border-radius: 50%; background: #E02424; }
+.nav__profil {
+  display: flex; align-items: center; gap: 10px;
+  padding-left: 18px; border-left: 1px solid var(--garis);
+}
+.nav__profil-teks { text-align: right; line-height: 1.2; }
+.nav__profil-teks b { display: block; font-size: 14px; font-weight: 600; }
+.nav__profil-teks small { font-size: 11px; font-weight: 600; color: #374151; }
+.nav__profil img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
+
+/* ---------- Hero ---------- */
+.hero {
+  position: relative; overflow: hidden;
+  margin: 16px 24px 0; min-height: 360px; border-radius: 24px;
+  background: linear-gradient(120deg, #D4C5FA 0%, #C3B0F6 45%, #A98CF0 100%);
+  display: flex; align-items: center;
+}
+.hero__isi { position: relative; z-index: 2; padding: 40px 36px; max-width: 580px; }
+.hero__tag {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 12px; border-radius: 999px; background: #fff;
+  font-size: 11px; font-weight: 700; color: var(--ungu-tua);
+}
+.hero__tag::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--ungu); }
+.hero h1 { margin-top: 18px; font-size: 38px; line-height: 1.18; font-weight: 800; letter-spacing: -.5px; color: #111827; }
+.hero p { margin-top: 14px; font-size: 14px; line-height: 1.6; color: #374151; }
+.hero__aksi { display: flex; align-items: center; gap: 26px; margin-top: 28px; }
+.btn-jelajah {
+  display: inline-flex; align-items: center; gap: 12px;
+  height: 44px; padding: 0 24px; border: 0; border-radius: 12px; cursor: pointer;
+  background: var(--ungu); color: #fff; font: 600 14px 'Inter', sans-serif;
+  box-shadow: 0 6px 16px rgba(79,70,229,.3);
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+.btn-jelajah:hover { background: var(--ungu-tua); transform: translateY(-1px); }
+.hero__stat { display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 600; color: #1F2937; line-height: 1.3; }
+.hero__stat svg { color: #0E9F6E; flex-shrink: 0; }
+.hero__stat span { font-size: 11px; }
+.hero__gambar {
+  position: absolute; z-index: 1; right: 0; bottom: 0;
+  width: 600px; max-width: 54%; height: auto; object-fit: contain; pointer-events: none;
+}
+
+/* ---------- Kategori ---------- */
+.kategori { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 24px 24px 0; }
+.kategori__item {
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  padding: 18px 12px 16px; background: #fff; border-radius: 14px;
+  font-size: 13px; font-weight: 600; text-align: center; cursor: pointer;
+  box-shadow: 0 1px 4px rgba(17,24,39,.05);
+  transition: box-shadow .15s ease, transform .15s ease;
+}
+.kategori__item:hover { box-shadow: 0 6px 16px rgba(79,70,229,.14); transform: translateY(-2px); }
+.kategori__ikon { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; }
+.kategori__ikon img { width: 22px; height: auto; object-fit: contain; }
+.ikon--ungu { background: #E4E3FF; }
+.ikon--biru { background: #DCE8FF; }
+.ikon--oranye { background: #FFE6C7; }
+.ikon--abu { background: #ECEEF6; }
+
+/* ---------- Seksi produk ---------- */
+.seksi { margin: 36px 24px 0; }
+.seksi__kepala { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+.seksi__judul { display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 700; letter-spacing: -.3px; }
+.seksi__judul::before { content: ""; width: 6px; height: 22px; border-radius: 3px; background: var(--ungu); }
+.seksi__semua { font-size: 13px; font-weight: 600; color: var(--ungu); }
+.seksi__semua:hover { text-decoration: underline; }
+
+.baris {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(180px, 1fr));
+  gap: 14px;
+  overflow-x: auto;
+  padding: 4px 4px 16px;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+}
+.card {
+  scroll-snap-align: start;
+  padding: 12px; background: #fff; border-radius: 16px; cursor: pointer;
+  box-shadow: 0 2px 8px rgba(17,24,39,.05);
+  display: flex; flex-direction: column;
+  transition: box-shadow .15s ease, transform .15s ease;
+}
+.card:hover { box-shadow: 0 8px 20px rgba(79,70,229,.15); transform: translateY(-2px); }
+.card__media { position: relative; height: 136px; border-radius: 10px; overflow: hidden; background: #F3F4F6; }
+.card__media img { width: 100%; height: 100%; object-fit: cover; }
+.badge {
+  position: absolute; top: 6px; padding: 2px 8px; border-radius: 4px;
+  font-size: 10px; font-weight: 700; line-height: 1.5; background: #fff;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+.badge--good { left: 6px; color: var(--hijau-teks); background: #E6F8F0; }
+.badge--new  { left: 6px; color: #3730A3; background: #EEF0FF; }
+.badge--ok   { left: 6px; color: #046C4E; background: #DEF7EC; }
+.badge--diskon { right: 6px; background: var(--merah); color: #fff; }
+.card__rating { margin-top: 10px; font-size: 11px; font-weight: 500; color: #4B5563; }
+.card__rating .star { color: #F59E0B; }
+.card__title {
+  margin-top: 6px; min-height: 38px;
+  font-size: 13px; font-weight: 600; line-height: 1.4; color: var(--teks);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.card__price { display: flex; align-items: baseline; gap: 8px; margin-top: 10px; }
+.card__price strong { font-size: 15px; font-weight: 800; color: #111827; letter-spacing: -.3px; }
+.card__price s { font-size: 11px; color: var(--teks-abu); }
+.card__loc { margin-top: 6px; font-size: 11px; color: var(--teks-abu); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 4px; }
+
+/* ---------- Responsif ---------- */
+@media (max-width: 1024px) {
+  .baris { grid-template-columns: repeat(3, minmax(180px, 1fr)); }
+}
+@media (max-width: 900px) {
+  .nav { flex-wrap: wrap; height: auto; padding: 14px 16px; gap: 12px; }
+  .nav__cari { order: 5; flex-basis: 100%; }
+  .nav__profil-teks { display: none; }
+  .hero { margin: 16px 16px 0; height: auto; min-height: unset; flex-direction: column; }
+  .hero__isi { max-width: 100%; padding: 28px 20px; }
+  .hero h1 { font-size: 28px; }
+  .hero__gambar { position: static; max-width: 100%; width: 100%; margin-top: -10px; }
+  .kategori { grid-template-columns: repeat(2, 1fr); margin: 20px 16px 0; }
+  .seksi { margin: 28px 16px 0; }
+  .baris { display: flex; overflow-x: auto; }
+  .card { flex: 0 0 200px; }
+}
+</style>
+<script src="app.js"></script><script>Braga.guard()</script></head>
+<body data-items=".card" style="margin: 0px; background: rgb(250, 250, 255);">
+<div class="braga">
+
+  <!-- ===== NAVBAR ===== -->
+  <header class="nav">
+    <a class="nav__logo" href="dashboard.html">
+      <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuBAl4OsuI_eVcgtenmimayg59GIrE2sbHEEOSNsL13SSGEIqiVurA4khkMuYoaEsAnw9Jm2cCPejsHUl-iBZPu4T86BnB-OkTOii4cSmfWm4xAKp-AAVkctrwH7_kauPME1tIfz2kSSOF5wJZwOszqKjXvIkyx0E-Q6w6f2_ogIJmCnIxW8Ef_esdT0nGQ9S6yaOYr4D2KynFYjFYk5erj7FFbyAPwCUg_vqcRUiU0bPCdKdc4m00vMsw" alt="Logo Braga">
+      <span class="nav__logo-teks"><b>BRAGA</b><small>PRELOVED MAHASISWA</small></span>
+    </a>
+
+    <label class="nav__cari">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+      <input id="navSearch" type="text" placeholder="Cari buku, jas lab, kalkulator, atau meja kosan...">
+    </label>
+
+    <button class="btn-jual" type="button">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v8M8 12h8"></path></svg>
+      Jual Barang
+    </button>
+
+    <div class="nav__ikon">
+      <button type="button" aria-label="Notifikasi">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.7 21a2 2 0 01-3.4 0"></path></svg>
+        <span class="dot"></span>
+      </button>
+      <button type="button" aria-label="Pesan">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"></path><path d="M8 9h8M8 13h5"></path></svg>
+      </button>
+    </div>
+
+    <div class="nav__profil" id="navProfil" style="cursor:pointer">
+      <div class="nav__profil-teks"><b id="uName">Alina Putri</b><small id="uSub">Fakultas Teknik</small></div>
+      <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuCQV-L9IatPfTBj0eKUAbSMcwPuO8u3fl0Gz-2DjbQ4B6tzvhJVKAwe5GJfTnJgzyti1mE9smJZBQ5ooIw3VDsafpjqjdsGhAhfyO8pR5y4hJMuw2TYjiJMKymZFH0_XBCsfvIpCPjdgdAvsf_SGCZ9l6yqYbCuUswH59Ey2eoDcCHVpr7xL6KL23G0kCwLtOfdiOPAq-Km1gyZVEvDqzkJ3QkLzJR70zXfAj7jRJCbkynyZ5bzAkl2rg" alt="Foto profil Alina Putri">
+    </div>
+  </header>
+
+  <!-- ===== HERO ===== -->
+  <section class="hero">
+    <div class="hero__isi">
+      <span class="hero__tag">Preloved Mahasiswa Resmi</span>
+      <h1>Solusi Hemat Kebutuhan Kuliahmu ✨</h1>
+      <p>Dapatkan buku modul, jas lab, gadget, dan furnitur kos layak pakai langsung dari sesama mahasiswa satu almamater. Tanpa ongkir, COD langsung di kampus!</p>
+      <div class="hero__aksi">
+        <button class="btn-jelajah" type="button" onclick="location.href='perlengkapan-kuliah.html'">
+          Jelajahi Barang
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+        </button>
+        <div class="hero__stat">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M8 12l3 3 5-6"></path></svg>
+          <div>1.400+<br><span>Mahasiswa Aktif</span></div>
+        </div>
+      </div>
+    </div>
+    <img class="hero__gambar" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCeNGLoQCn0lLCFJDfQg-0DGWwCqL5utiON10qUrLKaqeMaW492AmnuLaZhHW6V0iV054-5h0PdUgd-DKkGVkxPjXfvtCuLyz8_Dck9X11tc-mszetCPM8M_errltRpImG01yLHZrKEGCzyiRVWRdEI5hWyE1X0Ej3zUO3TDkWpyU3yWnJXpUhVjzc7tx-3wDDM-dL10fpyu6a0obEn8Anh6OdeEjEYpom04WNIvW3QMSmxouE8NHfFGA" alt="Tas, headphone, smartwatch, ponsel, kamera, dan tanaman di atas panggung ungu">
+  </section>
+
+  <!-- ===== KATEGORI ===== -->
+  <nav class="kategori" aria-label="Kategori">
+    <a class="kategori__item" href="perlengkapan-kuliah.html"><span class="kategori__ikon ikon--ungu"><img src="https://lh3.googleusercontent.com/aida-public/AB6AXuAq1bw8_l3lh9EvPmmEqF-XFaKYdlnCaKH7cX5WUlGfsAoj72ikwbP4g3X69ym8HGEUBQqs0QwwC-3qXPhTrRd6qM4uvkWmbV7z9wJHDKBmVm_PfxdXUG32qZtnMKQWI0z_jKb2DBcoF9pFFLd7RY7uiCxVsjxShrSBdUbmZCWoELu_htXUZmHvFppZTbIAhBSp9QQkw7q2Ex9tsBI-Ncn6DJxDUMW1x9bYOP8YJV98oGAwjr1CitlmXg" alt=""></span>Perlengkapan Kuliah</a>
+    <a class="kategori__item" href="elektronik.html"><span class="kategori__ikon ikon--biru"><img src="https://lh3.googleusercontent.com/aida-public/AB6AXuBa1EbWz67TN680lpic4pyzomUZU9e69NXpqfy3IO01wxK2GiEBpBFf-pg_AoA2h8MONmZymXcDLwu27ww4nayFHi-pE00OKchLBAcT4Q-gPVthRCaN9NTEvQRb4UnJUzVrrSn3DhYcEIWiW-YnNulVJxxgjM0mj8W4cxB_kvhvQa6MMLGkCuEKfgMcjoX47FcGix7msSkA8Tovadt4mNbFl3WeM5X2POkEABrB3895vDBcPB9dyY5e1A" alt=""></span>Elektronik</a>
+    <a class="kategori__item" href="perlengkapan-kos.html"><span class="kategori__ikon ikon--oranye"><img src="https://lh3.googleusercontent.com/aida-public/AB6AXuCbSIzF_g4TK8lSk_Vw27PEv_iJc1E3XFDfMPk1D_Ll3EXGJG6l8VE_w13COgK2rw0cCVK96eqk1k_J05KDCypQyhV2-Z1pgB8QVFKFEK16HdvZJOQFf5SWfWiKq-_H9Avkvw4s5rGPhiLfWFv2WDXM8TMBUPpOVHkXJ_qo_qfuJAs9UH-eCyfo4n1YQ-IBMZqn7TZsavkp01yRYeOKGtoCskohUN_hUHmpOMshOqjn531KbNbNW5iX_w" alt=""></span>Perlengkapan Kos</a>
+    <a class="kategori__item" href="#" data-toast="Kategori lainnya segera hadir"><span class="kategori__ikon ikon--abu"><img src="https://lh3.googleusercontent.com/aida-public/AB6AXuCTmUtsx7pPnDq5Y-OzN-Q3dfdslUxYt2F54CHzNbn3E7NmNRgyxcexqTuojPqlrCsh2tsGEd2yESGIiJMcu16lyijiDzJlt9IqvsM6ouv5N8CuR-PlmUS4GBQKv-siEKUEGspiz3EwOK7unaV2n7zF931IwpgaOHDoJz5hYRJlhE7CuM04h0YXY_YkQbvy7yWdS9--QWtfDlt23I3hJ8-vSVaeDS4ua6S82lGMZnoFyqAgLojnB8Hq0Q" alt=""></span>Lainnya</a>
+  </nav>
+
+  <!-- ===== HEMAT BAZAR ===== -->
+  <section class="seksi">
+    <div class="seksi__kepala">
+      <h2 class="seksi__judul">Hemat Bazar</h2>
+      <a class="seksi__semua" href="perlengkapan-kuliah.html">Lihat Semua →</a>
+    </div>
+    <div class="baris">
+        <article class="card">
+          <div class="card__media">
+            <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuCzx_3NZ63axgcX7acfTFPnP3PWxMqka18jZXGtf19GmFo3aXXDO8xvlxinnZA9HPLYZWdzzEfRzpBvqRDrYcRnsrDAN1sJcao8FSxxiFdjP-I78JuhMhPN2m5DF0WxoBkPXJ7stox5YtUs6t0lqTNLrfhCYNyC2Eaz230GM8acJ8GGn1857SFBZsnzyNgUrJhH52CPu0DhH-ZDczN736yeGf1BX3IWnVUCAbWKFrNGny6A0AoV_8TCJg" alt="Buku Kalkulus &amp; Metode Numerik Edisi 3">
+            <span class="badge badge--good">Kondisi 95%</span>
+            
+          </div>
+          <div class="card__rating"><span class="star">★</span> 4.9 (18)</div>
+          <h3 class="card__title">Buku Kalkulus &amp; Metode Numerik Edisi 3</h3>
+          <div class="card__price"><strong>Rp 45.000</strong><s>Rp 85.000</s></div>
+          <div class="card__loc">📍 Teknik / Lab Komputasi</div>
+        </article>
+        <article class="card">
+          <div class="card__media">
+            <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuCU7lLn0HmpCZ-cK33-hgmo9QQWwepsR5S3JIf_ZdJpFQsEEZLaYrVdxD-O2hEaUHPUGNX8ehnuK4Fx2xMa20kSeU-wl15Gf7xQHg1vSAyD9oxkPDYgPLnVUErQrw7ed9hHQD2dgT1c7h85WbT7zQiHeObNpjZKdSo30cDuF-i37620JLFjhOl3ys9-mUZ1L9D_Ii9Smq_9EfUrJ3ZeClwGqojN_WNsDVMWNh-xh-6Xh9BEoI_ziAeozA" alt="Smartwatch Amazfit Bip S – GPS Aktif">
+            <span class="badge badge--new">Mulus Like New</span>
+            
+          </div>
+          <div class="card__rating"><span class="star">★</span> 4.8 (12)</div>
+          <h3 class="card__title">Smartwatch Amazfit Bip S – GPS Aktif</h3>
+          <div class="card__price"><strong>Rp 220.000</strong><s>Rp 350.000</s></div>
+          <div class="card__loc">📍 FISIP / Gedung A</div>
+        </article>
+        <article class="card">
+          <div class="card__media">
+            <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuCWdxYmApH-8FC6SWiLMWUHgk-KtMkS3NMjzDnjTomwZGOU96-GonDxdkeipXedbYWcpFu9btwNu9JPO1FDuWUU6lridsUVzEAnfBIub_ThCjGkCXC2lIKqzgm8vygpFPhnam9xbNCPc0BtvUw5y8_RnhTSLZdpZ-Tk3qYjpYwXoAG0Rv0X0z1fdxgYBOY7xr-mEVywwJDBErtaYDZ9mEVDpFRysTvgKhGTDJjx5piayauTjlTk40cK6Q" alt="Jas Almamater Kampus + 2 Atribut">
+            <span class="badge badge--good">Bersih Siap Pakai</span>
+            
+          </div>
+          <div class="card__rating"><span class="star">★</span> 5.0 (31)</div>
+          <h3 class="card__title">Jas Almamater Kampus + 2 Atribut</h3>
+          <div class="card__price"><strong>Rp 60.000</strong><s>Rp 120.000</s></div>
+          <div class="card__loc">📍 FEBI / Ruang Baca Lt. 2</div>
+        </article>
+        <article class="card">
+          <div class="card__media">
+            <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuAg7pVCIQj_naZNpJBzHU_1Y71Eby-Cb8Zlx3RJxXy_cqt_p5Pncm9bdarYl5FwMC011K6vLiVEnDdXUF52eDfPGE8WKVv-wyPlBiA8mlmJALmjTzZnEPvUNMA_jTi4wxnN7IsKXpqVuxbX0Hf6H875IbPmLO7Hr1iRo66xhdKpKwnOLpcRu1rvcTUnMWEHOUN8irTpmqHSD-8H8PiIZ5Ov3dEspI-rRkJDqKXVz6X1tYwIKm2kvfDm0g" alt="Headphone Noise Cancelling Sony WH">
+            <span class="badge badge--good">Kondisi 90%</span>
+            
+          </div>
+          <div class="card__rating"><span class="star">★</span> 4.9 (9)</div>
+          <h3 class="card__title">Headphone Noise Cancelling Sony WH</h3>
+          <div class="card__price"><strong>Rp 135.000</strong><s>Rp 225.000</s></div>
+          <div class="card__loc">📍 Vokasi / Parkiran Timur</div>
+        </article>
+        <article class="card">
+          <div class="card__media">
+            <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuD2VSBdEjyXCT-ujMQXo_ngY7C5eQPkKKxMi5v7nRVlS0aoDsZSTNQx26OcfQMoQC6zdI55Tgm5MKcv6p2gva55PA0gg96X2PN-NkPBBH_RYgGAYDw18UO8SyD2OGb83utDt3GH0CLExMqVNILh7tqD-8EUVNT-3Frrv4zk04E1mhq33MPSJFDjqZuVF-E7YezqX5L6rmgztT9TRytMbMBF0WbJcMjrIDSoyO8CXLVPEHiuIyHFx8U58g" alt="Jas Laboratorium Praktikum Kampus">
+            <span class="badge badge--new">Mulus Like New</span>
+            
+          </div>
+          <div class="card__rating"><span class="star">★</span> 4.7 (22)</div>
+          <h3 class="card__title">Jas Laboratorium Kimia &amp; Biologi Kampus</h3>
+          <div class="card__price"><strong>Rp 55.000</strong><s>Rp 80.000</s></div>
+          <div class="card__loc">📍 FMIPA / Depan Lab Kimia</div>
+        </article>
+        <article class="card">
+          <div class="card__media">
+            <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuBnz_a1neGD3n3hsluxvUMKPsRguVGnyqq91el1VeE3TW3K9P7I6R7OOCISaW4xfh0c5J4SEsITcblexSrXd5V-DSjIk3d2D1EI33ThFbOWHClJM8NfWxu9SpUHbRqKK0usX0C3t0n7bPnKhjXcLuWjMmVxm2IOs21osxmWWCM5CPPCNLRWBfK1cPW11ezZXNZ2MNjszYKmdYLEkZFpORzUVAZAGUAkHssEQRkuZxIcrUscGdFjEQNK6Q" alt="Meja Lipat Ringan">
+            <span class="badge badge--good">Kondisi 85%</span>
+            
+          </div>
+          <div class="card__rating"><span class="star">★</span> 4.6 (8)</div>
+          <h3 class="card__title">Meja Lipat Kayu Minimalis Kosan</h3>
+          <div class="card__price"><strong>Rp 30.000</strong><s>Rp 55.000</s></div>
+          <div class="card__loc">📍 FT / Gazebo</div>
+        </article>
+    </div>
+  </section>
+
+  <!-- ===== PERLENGKAPAN KOS ===== -->
+  <section class="seksi">
+    <div class="seksi__kepala">
+      <h2 class="seksi__judul">Perlengkapan Kos Layak Pakai</h2>
+      <a class="seksi__semua" href="perlengkapan-kos.html">Lihat Semua →</a>
+    </div>
+    <div class="baris">
+        <article class="card">
+          <div class="card__media">
+            <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuBph1xw5wcb2uqaJxGtjHSMJDMSI30tVeftuUSTdeU7s5-Qw0ervcglBifeMcTsXEB6YxUkH4XfP0LILdDu3i6cjA25bMrmXLPIO82b-BP9AxC72E3_eeuWaqbcsGiCaxcN4suSSsWaIozQHGCVqGq1ZQ7TubXyZzpri11gPAy_u_-11_NDYy_CdlPjAP4VlGz6dA4xpE7-HNpQILl70f7x23BFkDVdPabe-1XGdRoPE7BQcCUIqavnmw" alt="Meja Belajar Lipat + Rak Mini Kos">
+            <span class="badge badge--good">Kondisi 90%</span>
+            
+          </div>
+          <div class="card__rating"><span class="star">★</span> 4.7 (14)</div>
+          <h3 class="card__title">Meja Belajar Lipat + Karpet Duduk</h3>
+          <div class="card__price"><strong>Rp 45.000</strong><s>Rp 100.000</s></div>
+          <div class="card__loc">📍 FT / Gazebo SainTek</div>
+        </article>
+        <article class="card">
+          <div class="card__media">
+            <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuBSHbB5Kiympxa8fzCby1atfb6Hbrm7exu5AckSoChwAJCAn3xShg-mZvHIY5N75tKAVPdQJq6LbEoekGqicRII-yffjVrZ5DG4hIclL1oL8wiRZ2IjVtPflnsNuYzoonaOjmvyPnUgzsWQ5lZ89HAD9lIl3ov_38g9QPgSlMnkHbsd_kJyE992s1yQxi382O-RNYqeBnNbEhkl_XwlxcO3bwIDjQvMwa8Zaj0xKqwFdxltheleujdvJw" alt="Drawing Tool Kit &amp; Jangka Presisi">
+            <span class="badge badge--good">Presisi &amp; Lengkap</span>
+            
+          </div>
+          <div class="card__rating"><span class="star">★</span> 4.9 (11)</div>
+          <h3 class="card__title">Set Alat Gambar Teknik Jangka Presisi</h3>
+          <div class="card__price"><strong>Rp 80.000</strong><s>Rp 200.000</s></div>
+          <div class="card__loc">📍 Teknik Mesin / Lt. 2</div>
+        </article>
+        <article class="card">
+          <div class="card__media">
+            <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuAzV3lj9bMbvsJ2lSMFNxRxy7gkhO3xTFX9Q7hyNK0zjwkUw2ttHV3_CFWVZOuuOzsz7xUDlP0-ygRErSgjJVkxYVzX7SI1WZLdHRAYWGhBTcqAQl38rJPCcxfyUU1C0rH_vx0vQc1-JywopN0fK8aT7HHWtQpKsiq7CyGo2g7jkz8AGqKm75ZQcgnijiM9OWD8d4VawO5DHnrQAhjIhai6BVaonr7fzIYHz2sv6T-UgRr7y9F4OG0Rcg" alt="Magic Com Mini Rice Cooker">
+            <span class="badge badge--new">Mulus Like New</span>
+            
+          </div>
+          <div class="card__rating"><span class="star">★</span> 4.8 (19)</div>
+          <h3 class="card__title">Magic Com Mini 0.8L Rice Cooker Kosan</h3>
+          <div class="card__price"><strong>Rp 75.000</strong><s>Rp 150.000</s></div>
+          <div class="card__loc">📍 FIB / Lorong Asrama Lama</div>
+        </article>
+        <article class="card">
+          <div class="card__media">
+            <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuCOd3tFIn65g2HKZAB4AXEv_I0p5YjuOYYwNdCM53py8ieZ1NETBX6uoZ4BZjHADihRPTnhaXaRa-qx3FSaACmWGmQHm6rfMyeKnDxEJQ5QIYQnD64ty8IBmS4Yk16asErG05utfaffclBPDFm6Tj4Z8o0S8Sqkc2oMSsWUwZiyB3qJHmk9me8Hex1ug1Y8J2r5yhVkIrsioLBiXTbEFwCHyCuXPQmWEH6ho0nkYqco0IK9cOiz3ATLhA" alt="Graphic Tablet &amp; Laptop Stand">
+            <span class="badge badge--ok">Fungsi Normal</span>
+            
+          </div>
+          <div class="card__rating"><span class="star">★</span> 4.6 (7)</div>
+          <h3 class="card__title">Pen Tablet Grafis + Stand Laptop</h3>
+          <div class="card__price"><strong>Rp 185.000</strong><s>Rp 320.000</s></div>
+          <div class="card__loc">📍 DKV / Studio Desain</div>
+        </article>
+        <article class="card">
+          <div class="card__media">
+            <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuCx__9TG31gsrpH4b4bDbXTJHWV-QXLF7urVf-Uii2jmdJMwfpTtX5hYrF5YYnHeVojTq5CuAsIu7H0wd-AQhSKzYJoi8cX-eCTfc6LHBI4U_cJw6xL8w8BtXhv54GGvxHAlag7MIT7EbMiVbF8_zDOvn6t6hGEx6-11-SbWMf069VLZ4vyG04N0R2CJ9a8-kvFnwNX6n-hR7-cKI10i16tSjDEdvYtFF0nWODD1Z831iKGV449wMm2zQ" alt="Jas Praktikum Laboratorium Putih">
+            <span class="badge badge--good">Kondisi 95%</span>
+            
+          </div>
+          <div class="card__rating"><span class="star">★</span> 4.9 (23)</div>
+          <h3 class="card__title">Jas Lab Bersih Size L Siap Pakai</h3>
+          <div class="card__price"><strong>Rp 50.000</strong><s>Rp 85.000</s></div>
+          <div class="card__loc">📍 Farmasi / Lab Terpadu</div>
+        </article>
+        <article class="card">
+          <div class="card__media">
+            <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuC3WdgCbthkEHTTXDd4tJLHQ9qP5AuziZKSN7rzHtt5SwB0R_D9T72S2e_v4J_Ih8PtkDa9hyReHmjGemEwPGSHalr2hnCc7eQS1By-zp-Kz_PW0cHJi2k68O_XnNIa_3lQ72WpDDHHB0P36UtCPGn31l-_lJIHqf7c8-IVcG1K1wjhWknFvsO128T8YHPjrn2CSIZP75qvwWP35zxB-nRfBw-iS3xzH4PzyCkaoVmWUafyhNHS1U0khQ" alt="Buku Referensi Kalkulus">
+            <span class="badge badge--new">Mulus No Coretan</span>
+            
+          </div>
+          <div class="card__rating"><span class="star">★</span> 4.8 (16)</div>
+          <h3 class="card__title">Buku Diktat Kalkulus Lengkap Catatan</h3>
+          <div class="card__price"><strong>Rp 40.000</strong><s>Rp 80.000</s></div>
+          <div class="card__loc">📍 FST / Ruang Baca</div>
+        </article>
+    </div>
+  </section>
+
+</div>
+
+
+
+<script>Braga.wirePage()</script></body></html>

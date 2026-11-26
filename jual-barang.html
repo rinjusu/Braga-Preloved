@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+
+<html lang="id"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Jual Barang</title>
+<!-- Tailwind CSS v3 CDN with forms and container-queries plugins -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Google Fonts: Inter for clean UI typography -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<style data-purpose="typography-and-base">
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #ffffff;
+      color: #111827;
+    }
+  </style>
+<style data-purpose="form-controls">
+    /* Custom lavender input styling matching the design */
+    .lavender-input {
+      background-color: #f3edff;
+      border: none;
+      color: #374151;
+    }
+    .lavender-input::placeholder {
+      color: #9ca3af;
+    }
+    .lavender-input:focus {
+      outline: none;
+      box-shadow: 0 0 0 2px rgba(84, 64, 214, 0.25);
+    }
+    /* Custom select arrow styling */
+    select.lavender-input {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='%239ca3af' viewBox='0 0 20 20'%3E%3Cpath d='M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.75rem center;
+      background-size: 1.1rem 1.1rem;
+    }
+  </style>
+<script src="app.js"></script><script>Braga.guard()</script></head>
+<body class="min-h-screen bg-white">
+<!-- BEGIN: TopHeader -->
+<header class="w-full bg-[#5440D6] px-4 py-2.5" data-purpose="page-header">
+<h1 class="text-white text-lg font-bold tracking-tight">Jual Barang</h1>
+</header>
+<!-- END: TopHeader -->
+<!-- BEGIN: MainContent -->
+<main class="max-w-[900px] mx-auto px-5 py-6" data-purpose="sell-item-container">
+<form class="grid grid-cols-1 md:grid-cols-12 gap-5 items-start" data-purpose="sell-item-form">
+<!-- BEGIN: PhotoUploadColumn -->
+<section class="md:col-span-8" data-purpose="photo-upload-section">
+<!-- Large rounded light-gray photo upload dropzone -->
+<label class="flex flex-col items-center justify-center w-full h-[475px] bg-[#F2F3F5] rounded-2xl cursor-pointer hover:bg-[#EAECEF] transition-colors select-none" data-purpose="photo-dropzone" for="photo-upload-input">
+<!-- Plus icon inside rounded square outline -->
+<div class="w-16 h-16 border-2 border-[#6B7280] rounded-xl flex items-center justify-center mb-3">
+<svg aria-hidden="true" class="w-8 h-8 text-[#6B7280]" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M12 4.5v15m7.5-7.5h-15" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+</div>
+<span class="text-[28px] font-medium text-[#6B7280] leading-tight">Masukkan Foto</span>
+<span class="text-xs text-[#6B7280] mt-1">Anda dapat menambahkan hingga 10 foto</span>
+<input accept="image/*" class="hidden" id="photo-upload-input" multiple="" type="file"/>
+</label>
+</section>
+<!-- END: PhotoUploadColumn -->
+<!-- BEGIN: ItemDetailsColumn -->
+<section class="md:col-span-4 flex flex-col gap-2.5" data-purpose="item-details-section">
+<!-- Judul Field -->
+<div data-purpose="field-judul">
+<label class="block text-xs font-bold text-gray-900 mb-1" for="judul">Judul*</label>
+<input class="lavender-input w-full rounded-lg px-3 py-2 text-xs" id="judul" placeholder="Masukkan Judul" required="" type="text"/>
+</div>
+<!-- Harga Field -->
+<div data-purpose="field-harga">
+<label class="block text-xs font-bold text-gray-900 mb-1" for="harga">Harga*</label>
+<input class="lavender-input w-full rounded-lg px-3 py-2 text-xs" id="harga" placeholder="Rp.-" required="" type="text"/>
+</div>
+<!-- Kondisi Field -->
+<div data-purpose="field-kondisi">
+<label class="block text-xs font-bold text-gray-900 mb-1" for="kondisi">Kondisi*</label>
+<select class="lavender-input w-full rounded-lg px-3 py-2 text-xs text-[#9CA3AF]" id="kondisi" required="">
+<option disabled="" selected="" value="">Pilih Kondisi Barang</option>
+<option value="baru">Baru</option>
+<option value="bekas">Bekas</option>
+</select>
+</div>
+<!-- Kategori Field -->
+<div data-purpose="field-kategori">
+<label class="block text-xs font-bold text-gray-900 mb-1" for="kategori">Kategori*</label>
+<select class="lavender-input w-full rounded-lg px-3 py-2 text-xs text-[#9CA3AF]" id="kategori" required="">
+<option disabled="" selected="" value="">Pilih Kategori Barang</option>
+<option value="elektronik">Elektronik</option>
+<option value="pakaian">Pakaian</option>
+<option value="rumah-tangga">Rumah Tangga</option>
+<option value="lainnya">Lainnya</option>
+</select>
+</div>
+<!-- Deskripsi Field -->
+<div data-purpose="field-deskripsi">
+<label class="block text-xs font-bold text-gray-900 mb-1" for="deskripsi">Deskripsi*</label>
+<textarea class="lavender-input w-full rounded-lg px-3 py-2 text-xs resize-none h-[100px]" id="deskripsi" placeholder="Jelaskan Detail Barang" required="" rows="4"></textarea>
+</div>
+<!-- Lokasi Card -->
+<div data-purpose="field-lokasi">
+<label class="block text-xs font-bold text-gray-900 mb-1">Lokasi</label>
+<div class="bg-[#F3EDFF] rounded-xl p-2 flex flex-col gap-2">
+<!-- Map Preview Image -->
+<div class="w-full h-[112px] rounded-lg overflow-hidden">
+<img alt="Peta Lokasi" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAAgT_EwGWzZZjvyVMAiOvBTjlvOYdyG7VN7elaqtKXVs6WpqETcC-Wp7KCSovOeGxEKhgQYpYVMO3hCzk46DPECOBJHp6TeqtRR-jcgSxmhIk-f8VSF5pgaBmq04FIOk0eW42GjCVPX1kJ9BMLVNIrITgbXlngBF9rESL-StcEykZbPX2lUnSuDy8rGgAXw_u66HWkZ46ZYA6xKcf7lmvm1xraNaj2c__SGlBWAtsxsjGlewxNFp3AfQ"/>
+</div>
+<!-- Location Action Button -->
+<button class="w-full bg-[#5440D6] hover:bg-[#4634B8] text-white text-[11px] font-medium py-1.5 rounded-full transition-colors" data-purpose="set-location-button" type="button">
+              Tentukan Lokasi Anda
+            </button>
+</div>
+</div>
+<!-- Bottom Action Buttons -->
+<div class="grid grid-cols-2 gap-3 pt-1" data-purpose="form-actions">
+<button class="w-full bg-[#5440D6] hover:bg-[#4634B8] text-white text-xs font-bold py-2 rounded-full transition-colors" type="submit">
+            Posting
+          </button>
+<button class="w-full bg-[#D9D9D9] hover:bg-[#CCCCCC] text-[#8C8C8C] text-xs font-bold py-2 rounded-full transition-colors" type="button">
+            Batalkan
+          </button>
+</div>
+</section>
+<!-- END: ItemDetailsColumn -->
+</form>
+</main>
+<!-- END: MainContent -->
+<script>Braga.wirePage()</script></body></html>

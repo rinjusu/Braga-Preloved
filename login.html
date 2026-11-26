@@ -1,0 +1,494 @@
+<!DOCTYPE html><html lang="id"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1" name="viewport">
+<title>Masuk – Braga Preloved Mahasiswa</title>
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+  background-color: #FDFDFE;
+  color: #111827;
+}
+
+.auth-container {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+}
+
+/* LEFT SIDE: HERO (Proportion ~57%) */
+.hero-side {
+  width: 57.5%;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 56px 64px;
+  background-color: #271485;
+}
+
+.hero-side .bg-img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.hero-side .hero-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, rgba(74, 38, 204, 0.72) 0%, rgba(53, 26, 172, 0.84) 40%, rgba(33, 14, 126, 0.94) 100%);
+  mix-blend-mode: multiply;
+}
+
+.hero-side .hero-overlay-tint {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at 80% 30%, rgba(139, 92, 246, 0.35) 0%, rgba(30, 16, 120, 0.82) 80%);
+}
+
+.hero-content {
+  position: relative;
+  z-index: 5;
+  color: #FFFFFF;
+}
+
+.hero-title {
+  font-size: clamp(52px, 5.2vw, 76px);
+  font-weight: 900;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  text-transform: uppercase;
+  margin-bottom: 24px;
+}
+
+.hero-credit {
+  font-size: 13px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.85);
+}
+.hero-credit a {
+  color: #FFFFFF;
+  text-decoration: underline;
+  text-underline-offset: 2.5px;
+}
+
+/* RIGHT SIDE: FORM (Proportion ~42.5%) */
+.form-side {
+  width: 42.5%;
+  height: 100%;
+  background: radial-gradient(circle at top right, rgba(206, 187, 255, 0.65) 0%, rgba(239, 235, 255, 0.45) 35%, #FFFFFF 70%);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 40px 52px;
+  overflow-y: auto;
+  position: relative;
+}
+
+.form-wrapper {
+  width: 100%;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* BRAND LOGO HEADER */
+.brand-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+.brand-header img {
+  width: 48px;
+  height: auto;
+  display: block;
+}
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.05;
+}
+.brand-title {
+  font-size: 22px;
+  font-weight: 900;
+  color: #4F46E5;
+  letter-spacing: 0.5px;
+}
+.brand-subtitle {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  color: #374151;
+}
+
+/* TITLES */
+.auth-title {
+  font-size: 27px;
+  font-weight: 800;
+  color: #111827;
+  letter-spacing: -0.025em;
+  margin-bottom: 20px;
+}
+
+/* FORM ELEMENTS */
+.form-group {
+  margin-bottom: 14px;
+  display: flex;
+  flex-direction: column;
+}
+
+.form-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: #374151;
+  margin-bottom: 6px;
+}
+
+.input-container {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.form-input {
+  width: 100%;
+  height: 48px;
+  background: #ECECF2;
+  border: 1.5px solid transparent;
+  border-radius: 8px;
+  padding: 0 16px;
+  font-size: 14px;
+  font-family: inherit;
+  color: #1F2937;
+  outline: none;
+  transition: all 0.2s ease;
+}
+
+.form-input.focus-border,
+.form-input:focus {
+  background: #FFFFFF;
+  border-color: #818CF8;
+  box-shadow: 0 0 0 3px rgba(129, 140, 248, 0.2);
+}
+
+.form-input::placeholder {
+  color: #8C93A3;
+  font-weight: 400;
+}
+
+.toggle-password {
+  position: absolute;
+  right: 14px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #4B5563;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+}
+
+/* REMEMBER ME & FORGOT ROW */
+.options-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 6px;
+  margin-bottom: 18px;
+}
+
+.toggle-switch-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 36px;
+  height: 20px;
+}
+
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background-color: #E2E8F0;
+  transition: .22s;
+  border-radius: 999px;
+}
+
+.slider:before {
+  position: absolute;
+  content: "";
+  height: 14px;
+  width: 14px;
+  left: 3px;
+  bottom: 3px;
+  background-color: white;
+  transition: .22s;
+  border-radius: 50%;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+}
+
+input:checked + .slider {
+  background-color: #4F46E5;
+}
+
+input:checked + .slider:before {
+  transform: translateX(16px);
+}
+
+.switch-label {
+  font-size: 13px;
+  font-weight: 400;
+  color: #4B5563;
+}
+
+.forgot-link {
+  font-size: 13px;
+  color: #4F46E5;
+  font-weight: 500;
+  text-decoration: none;
+}
+.forgot-link:hover {
+  text-decoration: underline;
+}
+
+/* PRIMARY ACTION BUTTON */
+.btn-primary {
+  width: 100%;
+  height: 48px;
+  background-color: #4F46E5;
+  color: #FFFFFF;
+  border: none;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.18s, transform 0.08s;
+  margin-bottom: 16px;
+}
+
+.btn-primary:hover {
+  background-color: #4338CA;
+}
+.btn-primary:active {
+  transform: scale(0.99);
+}
+
+/* SOCIAL BUTTONS */
+.social-btn {
+  width: 100%;
+  height: 46px;
+  border: none;
+  border-radius: 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition: opacity 0.18s, transform 0.08s;
+  margin-bottom: 10px;
+}
+.social-btn:hover {
+  opacity: 0.92;
+}
+.social-btn:active {
+  transform: scale(0.99);
+}
+
+.btn-google {
+  background-color: #2D2D2D;
+  color: #FFFFFF;
+}
+
+.btn-facebook {
+  background-color: #0084FF;
+  color: #FFFFFF;
+}
+
+/* SWITCH LINK & FOOTER */
+.auth-switch {
+  text-align: center;
+  font-size: 13px;
+  color: #4B5563;
+  margin-top: 14px;
+}
+
+.auth-switch a, .auth-switch button {
+  background: none;
+  border: none;
+  color: #4F46E5;
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+  font-family: inherit;
+  margin-left: 4px;
+}
+
+.auth-switch a:hover, .auth-switch button:hover {
+  text-decoration: underline;
+}
+
+.copyright {
+  text-align: center;
+  font-size: 12px;
+  color: #6B7280;
+  margin-top: 28px;
+}
+
+/* TOAST NOTIFICATION */
+.toast-success {
+  position: fixed;
+  top: 24px;
+  right: 24px;
+  background: #10B981;
+  color: white;
+  padding: 12px 18px;
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(16, 185, 129, 0.35);
+  font-size: 13.5px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  z-index: 100;
+  opacity: 0;
+  transform: translateY(-16px);
+  transition: all 0.28s ease;
+  pointer-events: none;
+}
+.toast-success.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (max-width: 900px) {
+  body { overflow: auto; height: auto; }
+  .auth-container { flex-direction: column; height: auto; }
+  .hero-side { width: 100%; height: 320px; padding: 32px 24px; justify-content: flex-end; }
+  .hero-title { font-size: 40px; margin-bottom: 12px; }
+  .form-side { width: 100%; height: auto; padding: 40px 24px; }
+}
+</style>
+</head>
+<body>
+<div class="auth-container">
+<!-- LEFT SIDE: HERO BANNER (~57.5% width) -->
+<aside class="hero-side">
+<img alt="Pakaian preloved di gantungan baju" class="bg-img" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCCk97tB7oZm2QUxbbpLYwxwvYEF8lYybZJs3Auu3RXlTMghaZ7hQ1hWk-tC2Mnq2j0Pd97E1ewEPUoQsowns1sGgrl9CONfm_AcJFLsfPpsrwpPNwSDxIKj4OQN4am4ta9q9CGW5IXHbrOIzoD7Uopw2xncaRtAVzzPxLh-yOqH6w1aQelFuZgUWR9PTAMgFZ7OcLx1dQh0v07epnEMFBJ_gtFCWeT-45LfOsule97PfszMkAOpcJliA">
+<div class="hero-overlay"></div>
+<div class="hero-overlay-tint"></div>
+<div class="hero-content">
+<h1 class="hero-title">LET’S FIND<br>YOUR<br>TREASURE</h1>
+<p class="hero-credit">Photo by <a href="#" onclick="return false;">arif ubayy</a></p>
+</div>
+</aside>
+<!-- RIGHT SIDE: FORM (~42.5% width) -->
+<main class="form-side">
+<div class="form-wrapper">
+<!-- Brand Logo Header -->
+<header class="brand-header">
+<img alt="Logo Braga Preloved Mahasiswa" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCJOAaBpeR7SJMH5eDLxRmQDZebXhxs0nmJkUPQVSprY6YLk1Ra9xnR5WeaKPLxOqkfvpUQExUc7yOVpZGXY2w85vB16n9JZjGUz5R10gzECGf1dgHBohITCDLDg39nKL4Rc8NjJYO_uvpwUoKIZiCddHDXZ2rEcF_eBeWU-vFLTOPvM211INq6mUXjiSgm_jhlguliBh6pXSo9dHWWgHw_tbCMYlqG0D_jFsSNP4eLBtM9Q5Em4yQsGQ">
+<div class="brand-text">
+<span class="brand-title">BRAGA</span>
+<span class="brand-subtitle">PRELOVED MAHASISWA</span>
+</div>
+</header>
+<!-- SIGN IN VIEW (IMAGE_5 & IMAGE_1) -->
+<section id="signInView" style="display: block;">
+<h2 class="auth-title">Nice to see you again</h2>
+<form id="signInForm" onsubmit="handleSignIn(event)">
+<div class="form-group">
+<label class="form-label" for="loginId">Login</label>
+<div class="input-container">
+<input autocomplete="username" class="form-input focus-border" id="loginId" placeholder="Email or NIM" required="" type="text">
+</div>
+</div>
+<div class="form-group">
+<label class="form-label" for="loginPass">Password</label>
+<div class="input-container">
+<input autocomplete="current-password" class="form-input" id="loginPass" placeholder="Enter password" required="" type="password">
+<button aria-label="Lihat sandi" class="toggle-password" onclick="togglePasswordVisibility('loginPass', this)" type="button">
+<svg fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="17">
+<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+<circle cx="12" cy="12" r="3"></circle>
+</svg>
+</button>
+</div>
+</div>
+<div class="options-row">
+<label class="toggle-switch-wrapper">
+<span class="switch">
+<input id="rememberMe" type="checkbox">
+<span class="slider"></span>
+</span>
+<span class="switch-label">Remember me</span>
+</label>
+<a class="forgot-link" href="#" onclick="handleForgotPassword(event)">Forgot password?</a>
+</div>
+<button class="btn-primary" id="btnSignIn" type="submit">
+<span>Sign in</span>
+</button>
+
+
+<div class="auth-switch">
+<span>Dont have an account?</span>
+<button onclick="location.href='register.html'" type="button">Sign up now</button>
+</div>
+</form>
+</section>
+<!-- SIGN UP VIEW (IMAGE_4: LET'S GET INVOLVE!) -->
+
+<!-- Footer Copyright -->
+<footer class="copyright">
+        © Braga Preloved 2026
+      </footer>
+</div>
+</main>
+</div>
+<!-- Dynamic Feedback Toast -->
+
+<script src="app.js"></script><script>Braga.guard(true);const $=i=>document.getElementById(i);function togglePasswordVisibility(id,b){const i=$(id);i.type=i.type==='password'?'text':'password';b.style.opacity=i.type==='text'?.45:1}
+function handleSignIn(e){e.preventDefault();const r=Braga.login($('loginId').value.trim(),$('loginPass').value);
+if(!r.ok)return Braga.toast(r.msg,'err');const b=$('btnSignIn');b.innerHTML='<span>✓ Berhasil Masuk</span>';b.style.backgroundColor='#10B981';
+Braga.toast('Selamat datang, '+r.user.name+'!');setTimeout(()=>location.href='dashboard.html',900)}
+function handleForgotPassword(e){e.preventDefault();Braga.toast('Instruksi pemulihan dikirim ke '+($('loginId').value.trim()||'email Anda'))}</script></body></html>

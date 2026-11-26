@@ -1,0 +1,237 @@
+<!DOCTYPE html><html lang="id"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Braga Preloved Mahasiswa - Buku dan Pena</title>
+<!-- Tailwind CSS v3 CDN with forms and container-queries plugins -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Google Fonts: Inter for clean UI typography -->
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style data-purpose="typography-and-base">
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #FAF9FE;
+    }
+  </style>
+<script src="app.js"></script><script>Braga.guard()</script></head>
+<body class="min-h-screen text-gray-800 antialiased">
+<!-- BEGIN: MainHeader -->
+<header class="bg-white border-b border-gray-200/80 sticky top-0 z-30">
+<div class="max-w-[1280px] mx-auto px-6 h-[72px] flex items-center justify-between gap-4">
+<!-- Brand Logo: BRAGA PRELOVED MAHASISWA -->
+<a class="flex items-center gap-2.5 shrink-0" data-purpose="brand-logo" href="#">
+<!-- Custom Shopping Cart SVG Logo -->
+<img alt="BRAGA Logo" class="w-10 h-9 object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDY23bvxaXf5rQ5WY5qqOp6iwHuX0DIcqs1jPmhJKxnfFSY0QshTtNUPvPuiQ5_FbmNjGfgH9jjZlj4956jQTQyHIryJIwUPsrx8SOh78plEJf7keYKELmNQ15dxMAdO3Sn2f4KPZUDglmj2cyEo1e_eixWv7qbREV7hwV0Dz9I7r6UH4R8choYPKo95fZMHNwAtPVDLifQBKK7i2vjlRbZazJOaO2kiMTi0vJtF548vLhMrnjcfnXltA">
+<div class="leading-tight">
+<span class="block text-xl font-extrabold tracking-tight text-[#5B45D6]">BRAGA</span>
+<span class="block text-[9px] font-bold tracking-wider text-[#5B45D6] uppercase">PRELOVED MAHASISWA</span>
+</div>
+</a>
+<!-- Search Bar -->
+<div class="flex-1 max-w-[540px] mx-4" data-purpose="search-bar">
+<div class="relative flex items-center">
+<svg class="w-4 h-4 text-gray-400 absolute left-4 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<input class="w-full bg-[#EEF3FA] border-none rounded-full py-2.5 pl-11 pr-4 text-xs text-gray-700 placeholder-gray-500 focus:ring-2 focus:ring-[#5B45D6]/30" placeholder="Cari buku, jas lab, kalkulator, atau meja kosan..." type="text">
+</div>
+</div>
+<!-- Right Navigation Actions & User Profile -->
+<div class="flex items-center gap-4 shrink-0" data-purpose="header-actions">
+<!-- + Jual Barang Button -->
+<a href="#jual-barang" class="bg-[#523FD1] hover:bg-[#4332b0] text-white text-xs font-semibold px-4 py-2 rounded-full flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke-width="2"></circle><path d="M12 8v8m-4-4h8" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg><span>Jual Barang</span></a>
+<!-- Notification & Chat Icons -->
+<div class="flex items-center gap-3 text-gray-700">
+<button aria-label="Notifikasi" class="hover:text-[#523FD1] transition-colors" type="button">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path>
+</svg>
+</button>
+<button aria-label="Pesan" class="hover:text-[#523FD1] transition-colors" type="button">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path>
+</svg>
+</button>
+</div>
+<!-- Vertical Divider -->
+<div class="h-7 w-px bg-gray-200"></div>
+<!-- User Profile: Alina Putri -->
+<div class="flex items-center gap-2.5" data-purpose="user-profile">
+<div class="text-right leading-tight">
+<p class="text-xs font-bold text-gray-800">Alina Putri</p>
+<p class="text-[10px] text-gray-500">Fakultas Teknik</p>
+</div>
+<img alt="Alina Putri" class="w-9 h-9 rounded-full object-cover border border-gray-200" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAxi8Q5b0opu7fJs_a2bmAC1wz94m5kBcLwLf-slkIngVwGbFUuo5MC5oZeIgkW0SXNinYpGRfCN8mn02eLFhyogve9MH33vWJs0YKhQuWS5JMF5X13Q4tqX6jAlbmsxjC9sYH3CSh6b3ELibgp-T7ON9povd4falEZVm3rWw0vkEmYVdzgj5y6LGvT4e7XdluxsmBOPDyVOnsbQYcWeHKl_MKy9y2Pd3ODENeXo4SVID8BAaiLRx8i9w">
+</div>
+</div>
+</div>
+</header>
+<!-- END: MainHeader -->
+<!-- BEGIN: MainContent -->
+<main class="max-w-[1240px] mx-auto px-6 py-7">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+<!-- BEGIN: LeftColumn -->
+<div class="lg:col-span-7 space-y-5">
+<!-- Product Image Gallery -->
+<section data-purpose="product-gallery">
+<!-- Main Product Photo -->
+<div class="w-full rounded-xl overflow-hidden shadow-sm bg-white">
+<img alt="Buku dan Pena" class="w-full h-[360px] object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuClsceYjLI-CBvEMo4TZVkwYjoZn0q0S7xLqpqCTfRUD7Qu1bm3pqwmBwcBBq5DzWFxXu342sYgaibk1-hxKRRLCzBdrcjTZ0L1fsO7xLf5ve9O2zo3o6Ym_XF_Z_pya_dAiomCw8Q7j6m-QSTpPSIhHG0NVc5bBVCqzAlczVwxdNv0z3hO_gjREgZwpjJzRn3HhhmVOipYUl5IcsDQTfLVNUL8BuzviXk1YunNUpQc-MmPvceLlptSWA">
+</div>
+<!-- 4 Thumbnail Images -->
+<div class="flex items-center justify-center gap-4 mt-4">
+<button class="rounded-xl overflow-hidden shadow-sm ring-2 ring-[#523FD1] transition-transform hover:scale-105" type="button">
+<img alt="Thumbnail 1" class="w-24 h-20 object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuClsceYjLI-CBvEMo4TZVkwYjoZn0q0S7xLqpqCTfRUD7Qu1bm3pqwmBwcBBq5DzWFxXu342sYgaibk1-hxKRRLCzBdrcjTZ0L1fsO7xLf5ve9O2zo3o6Ym_XF_Z_pya_dAiomCw8Q7j6m-QSTpPSIhHG0NVc5bBVCqzAlczVwxdNv0z3hO_gjREgZwpjJzRn3HhhmVOipYUl5IcsDQTfLVNUL8BuzviXk1YunNUpQc-MmPvceLlptSWA">
+</button>
+<button class="rounded-xl overflow-hidden shadow-sm opacity-90 hover:opacity-100 transition-transform hover:scale-105" type="button">
+<img alt="Thumbnail 2" class="w-24 h-20 object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCpNfqKkCJO2-3IvKUPjmiMkGyrgP309H61H8B8OxQfwif_G5rDTeX6-kEoLrYVvKBMay4HrLm3eFbt4PRdP0EdJ6ZD1gvW6R6hVmKIWWMoCIqbR5mDEZiqdISDo4zeEL5El2dDtTqp8HklEJ_gg_82Ml-jDcwnyZAJr5xFRC7YT4tntiIPxHRly5dsmYtbl8plv-WDYjxzTmrRy1NFcgGr5dbJ97d3U-MSwlcOCGrRLNCWh9RAt9lILw">
+</button>
+<button class="rounded-xl overflow-hidden shadow-sm opacity-90 hover:opacity-100 transition-transform hover:scale-105" type="button">
+<img alt="Thumbnail 3" class="w-24 h-20 object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCcFeiING-ERhgOSVWddUzD32E417zi5_rSigXFzg9FTiOHQID8JLCGTJ50LUxNimDD9EkBOMmtNZ3DButcZtMZkdWQn11YZ7tFb195bftyKYE5tri700ktA9lTCF6P51pIG_dj0YuPGqli3wI36iQ8bgrV6W0MgqyBRYr7J84GCXFJ8eV1Ni4RGnyu_NXjV4dYqrHo9L5NEsGzBJ6BKa2eQfZe2u5YgxF4AhRiXLqcWsRmLtYR3YvePg">
+</button>
+<button class="rounded-xl overflow-hidden shadow-sm opacity-90 hover:opacity-100 transition-transform hover:scale-105" type="button">
+<img alt="Thumbnail 4" class="w-24 h-20 object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB8t-qNYmqdyI2dzSOS69-EUSc4wy6y_iEWJ3mce9tHtbBSKiVGW5gkrK6gyp6IvIehqcKhj4iLL4WAqh5BMpg0BfUWWNXvsP7bQyvgsxGe_J13iFhy5LfS7Dmz-4byBlbKvkj6bcqzEUnsuA8c_06cZa0XIeZ6zJYvMQCrhoW3c9UYCiSf6fXR78V6J9h4f8PVWeh_UhvejJtj8BJUNVzCMzYpXGmqjjDJnjeV-z3UkLGZ9jiw9c8BOQ">
+</button>
+</div>
+</section>
+<!-- Kondisi & Deskripsi Card -->
+<section class="bg-white rounded-xl p-6 shadow-sm border border-purple-100/70" data-purpose="product-description">
+<div>
+<h2 class="text-base font-bold text-gray-900">Kondisi</h2>
+<p class="text-xs text-gray-700 mt-1">Baru</p>
+</div>
+<hr class="border-gray-200 my-3.5">
+<div>
+<h2 class="text-base font-bold text-gray-900 mb-1.5">Deskripsi</h2>
+<div class="text-xs text-gray-700 space-y-0.5 leading-relaxed">
+<p>Barang masih baru dan bagus</p>
+<p>Barang dari merek terkenal</p>
+<p>Buku tulis ukuran standar berisi 36 lembar</p>
+<p>ukurannya buku B5 atau 25 × 18 cm</p>
+<p>Satu set dengan bolpen</p>
+</div>
+</div>
+</section>
+<!-- Rekomendasi lain Card -->
+<section class="bg-white rounded-xl p-5 shadow-sm border border-purple-100/70" data-purpose="recommendations">
+<h2 class="text-sm font-medium text-gray-800 mb-3.5">Rekomendasi lain</h2>
+<div class="flex gap-4 overflow-x-auto pb-2 scroll-smooth">
+<!-- Recommendation Card 1 -->
+<article class="w-[130px] shrink-0 bg-white rounded-lg border border-gray-100 shadow-sm overflow-hidden flex flex-col">
+<img alt="Buku Novel" class="w-full h-24 object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCwYIhWuwa9lQNTQ4e4GR8UB48HRCpamFReeR_j0agNHUe5v79GSp60OI0SdfiIxKKE_q7xHXYu5zvT8morlFfSOIioa6tGTpJWbYIp953auj8DDaHBfsrafsEvdiloOuLxVOuLz68Xg6WW0b_jiR90cgR9vzrYs2p5jrNJgGMeMxjNCbpZ55uv0rDNxWhELbsrcJFmfizCNAjPnR83e67Ok4jUyr2PnTm5JIc3TAb-AA41pFbjTye14Q">
+<div class="p-2 flex-1 flex flex-col justify-between">
+<div>
+<p class="text-xs font-bold text-[#523FD1]">Rp. 30.000</p>
+<p class="text-[10px] font-medium text-gray-800 truncate mt-0.5">Buku Novel “A Novel...</p>
+<p class="text-[9px] text-gray-400 mt-0.5">Gedung Isdb FST</p>
+</div>
+<a class="text-[8px] text-gray-400 hover:text-[#523FD1] text-right mt-2 block" href="#">Check Barang &gt;</a>
+</div>
+</article>
+<!-- Recommendation Card 2 -->
+<article class="w-[130px] shrink-0 bg-white rounded-lg border border-gray-100 shadow-sm overflow-hidden flex flex-col">
+<img alt="Buku Novel" class="w-full h-24 object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCQmu_pZEMkVFac-ONbsgjUQiv9leXodvBTEhQzRfSxl0l0fz9u4taEnE4mRpwrLkEYBvjsZaWnB7q8GBwCRC3KT1qetnZENkDyCYXUBJnFVjTsDY8HiPvfAYKKJAt1xYqgk6Ujo-S33V5aZPCeiuSQTcL3FE2pkdo_JuBAwN87PxJrvwGHFoyEQybuwbro1gM6sIETpsOMytR6b_kutYYh5FYe0nL4IlmGCvjlmIxAcSioggI_3IXihQ">
+<div class="p-2 flex-1 flex flex-col justify-between">
+<div>
+<p class="text-xs font-bold text-[#523FD1]">Rp. 30.000</p>
+<p class="text-[10px] font-medium text-gray-800 truncate mt-0.5">Buku Novel “A Novel...</p>
+<p class="text-[9px] text-gray-400 mt-0.5">Gedung Isdb FST</p>
+</div>
+<a class="text-[8px] text-gray-400 hover:text-[#523FD1] text-right mt-2 block" href="#">Check Barang &gt;</a>
+</div>
+</article>
+<!-- Recommendation Card 3 -->
+<article class="w-[130px] shrink-0 bg-white rounded-lg border border-gray-100 shadow-sm overflow-hidden flex flex-col">
+<img alt="Buku Novel" class="w-full h-24 object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA4tKRjNZXYP5L8gcn5C_08xGgFE3GwOyde0lO4SoUqAniNEJKyZ4G-STZSJbPnG39tqrCa1uvqIZpUt6dKZcrTQdTwdb9F4YBPLL5GVYQ6VDhzaJ_BbEFJQPwlXEucvfzMS6xDKCuhm3Ud7nO5wQjipf-77gyL5egr7Oz_MbPfGCgZhauiy6tpwKJ-4EhQmwVArZfzsuDFoSgXzfoLDmVN4mrngxnTQpzi-8rvXP5f4ZSVRNiqgLNaYQ">
+<div class="p-2 flex-1 flex flex-col justify-between">
+<div>
+<p class="text-xs font-bold text-[#523FD1]">Rp. 30.000</p>
+<p class="text-[10px] font-medium text-gray-800 truncate mt-0.5">Buku Novel “A Novel...</p>
+<p class="text-[9px] text-gray-400 mt-0.5">Gedung Isdb FST</p>
+</div>
+<a class="text-[8px] text-gray-400 hover:text-[#523FD1] text-right mt-2 block" href="#">Check Barang &gt;</a>
+</div>
+</article>
+<!-- Recommendation Card 4 -->
+<article class="w-[130px] shrink-0 bg-white rounded-lg border border-gray-100 shadow-sm overflow-hidden flex flex-col">
+<img alt="Buku Novel" class="w-full h-24 object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBMeNLj2zsslZVAyOZtwEt6zjS2BX8UqInzbao3LmcHvb7P0n2TPaGfIRcnkAoumsnnNaIN39BF2YoRSvMzgoyx2p2_jx-oNeIRyL7Frvp6womk8BFLDrbLTyumy9h_ykw6k41LMJZWzD6DdlQgxJDDlag_N4je3WBYlWRo-U0vqVoJn2CZAH0W-X9OpSmFkySST34DeSU_9W9FOw-QCuerFkCtNGSUC0E8-lexKB8niwGJwfvhshAlhQ">
+<div class="p-2 flex-1 flex flex-col justify-between">
+<div>
+<p class="text-xs font-bold text-[#523FD1]">Rp. 30.000</p>
+<p class="text-[10px] font-medium text-gray-800 truncate mt-0.5">Buku Novel “A Novel...</p>
+<p class="text-[9px] text-gray-400 mt-0.5">Gedung Isdb FST</p>
+</div>
+<a class="text-[8px] text-gray-400 hover:text-[#523FD1] text-right mt-2 block" href="#">Check Barang &gt;</a>
+</div>
+</article>
+<!-- Recommendation Card 5 -->
+<article class="w-[130px] shrink-0 bg-white rounded-lg border border-gray-100 shadow-sm overflow-hidden flex flex-col">
+<img alt="Buku Novel" class="w-full h-24 object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCWyMvDKVMcSRoL_0EgS6rjAHOF2cbzVEPsE8ckLA3AV8EhV6NCQOt_4diAUbD3wiQBaBpMSzo3nWoPZr4yJsja5dRBBub3MKOgbJE6oWlFF0EzN_q1paldRKIuR4ytHL9Jiq-5iOPaTYrpE27GRHY3ofI6CU4sFaXD-PFegy01ZCi1JjIYKz5zZBMZzcUxLqhetrjmFFnZOAW42Yb9W1RvsrffhdV2U9WaQKsNCCLXgEVihbpLOKkOqw">
+<div class="p-2 flex-1 flex flex-col justify-between">
+<div>
+<p class="text-xs font-bold text-[#523FD1]">Rp. 30.000</p>
+<p class="text-[10px] font-medium text-gray-800 truncate mt-0.5">Buku Novel “A N...</p>
+<p class="text-[9px] text-gray-400 mt-0.5">Gedung Isdb FST</p>
+</div>
+<a class="text-[8px] text-gray-400 hover:text-[#523FD1] text-right mt-2 block" href="#">Check Barang &gt;</a>
+</div>
+</article>
+</div>
+</section>
+</div>
+<!-- END: LeftColumn -->
+<!-- BEGIN: RightColumn -->
+<aside class="lg:col-span-5 space-y-5">
+<!-- Product Summary & Action Card -->
+<section class="bg-[#F3EEFD] rounded-xl p-6 shadow-sm border border-purple-100" data-purpose="product-summary-card">
+<div class="flex items-start justify-between gap-2">
+<h1 class="text-3xl font-bold text-gray-800 tracking-tight">Buku dan Pena</h1>
+<button aria-label="Favorit" class="text-[#C94A4A] hover:scale-110 transition-transform mt-1" type="button">
+<svg class="w-7 h-7 fill-current" viewBox="0 0 24 24">
+<path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"></path>
+</svg>
+</button>
+</div>
+<div class="flex items-baseline gap-2.5 mt-1.5">
+<span class="text-2xl font-extrabold text-[#523FD1]">Rp 45.000</span>
+<span class="text-base font-bold text-gray-500 line-through">Rp85.000</span>
+</div>
+<div class="mt-6 text-sm text-gray-600 leading-snug">
+<p>Lokasi:</p>
+<p class="font-medium text-gray-700">Lab Sistem Komputer</p>
+</div>
+<button class="w-full bg-[#523FD1] hover:bg-[#4332b0] text-white font-medium text-sm py-3 rounded-xl mt-4 flex items-center justify-center gap-2 shadow-sm transition-colors" type="button">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span>Chat dengan Penjual</span>
+</button>
+</section>
+<!-- Seller Profile Card -->
+<section class="bg-[#F3EEFD] rounded-xl p-6 shadow-sm border border-purple-100" data-purpose="seller-profile-card">
+<div class="flex items-center gap-4">
+<img alt="Wowieq Gillburn" class="w-14 h-14 rounded-full object-cover border-2 border-white shadow-sm" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDhO-gTg1xgNP4voDhum6gZ9dle8n79MQKEsLJoTdP3aJrIsTqLlE9ctZmBD3KpoInqTkY9Yu2pvA_CgXAjCWJLfzgWkPT7wu0TXXOaT-Ny5Kb_WWGkGemRGYdj2sn7PCK9KHe0s_0lhlp2EhsgfHKLVtRLXRT5g4_Zikie1RBql7vIEqI8KLQeDlMrEYT-8FNqYk8oHQK8hS6yctgOSo1WNOEqkbUqpzCj0Q-cMPe8hokC83bxmyY0mg">
+<h2 class="text-2xl font-semibold text-gray-800">Wowieq Gillburn</h2>
+</div>
+<button class="w-full bg-[#523FD1] hover:bg-[#4332b0] text-white font-medium text-sm py-3 rounded-xl mt-5 flex items-center justify-center gap-2 shadow-sm transition-colors" type="button">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+<span>Check Profile Penjual</span>
+</button>
+</section>
+<!-- Lokasi Peta Card -->
+<section class="bg-[#F3EEFD] rounded-xl p-5 shadow-sm border border-purple-100" data-purpose="location-map-card">
+<h2 class="text-lg font-semibold text-gray-800 mb-3">Lokasi Peta</h2>
+<div class="rounded-lg overflow-hidden shadow-sm">
+<img alt="Lokasi Peta" class="w-full h-[220px] object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAAgT_EwGWzZZjvyVMAiOvBTjlvOYdyG7VN7elaqtKXVs6WpqETcC-Wp7KCSovOeGxEKhgQYpYVMO3hCzk46DPECOBJHp6TeqtRR-jcgSxmhIk-f8VSF5pgaBmq04FIOk0eW42GjCVPX1kJ9BMLVNIrITgbXlngBF9rESL-StcEykZbPX2lUnSuDy8rGgAXw_u66HWkZ46ZYA6xKcf7lmvm1xraNaj2c__SGlBWAtsxsjGlewxNFp3AfQ">
+</div>
+</section>
+</aside></div>
+<!-- END: RightColumn -->
+</main>
+<!-- END: MainContent -->
+
+
+<script>Braga.wirePage()</script></body></html>
