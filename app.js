@@ -14,7 +14,14 @@ const Braga = (() => {
   const BLANK = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><rect width="400" height="300" fill="#E5E7EB"/></svg>');
   const words = q => q.toLowerCase().split(/\s+/).filter(Boolean);
   const match = (text, q) => words(q).every(w => text.toLowerCase().includes(w));
-  let saveFn = null, ownProduct = false;
+  let saveFn = null, ownProduct = false, chatQ = '', sellerId = '';
+  const here = () => { const p = location.pathname.split('/').pop() || 'index.html'; return p.includes('.') ? p : p + '.html'; };
+  const ini = n => norm(n || '?').split(' ').map(w => w[0]).join('').replace(/[^A-Za-z0-9]/g, '').slice(0, 2).toUpperCase() || '?';
+  const avatar = n => 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96"><rect width="96" height="96" fill="#E4E3FA"/><text x="48" y="62" font-family="Arial,sans-serif" font-size="38" font-weight="700" text-anchor="middle" fill="#5842BE">' + ini(n) + '</text></svg>');
+  const ago = d => { const s = (Date.now() - new Date(d)) / 1000; return s < 3600 ? Math.max(1, Math.round(s / 60)) + ' menit lalu' : s < 86400 ? Math.round(s / 3600) + ' jam lalu' : Math.round(s / 86400) + ' hari lalu'; };
+  const CAT = { 'elektronik.html': 'elektronik', 'perlengkapan-kuliah.html': 'kuliah', 'perlengkapan-kos.html': 'kos' };
+  const CATNAME = { elektronik: 'Elektronik', kuliah: 'Perlengkapan Kuliah', kos: 'Perlengkapan Kos', lainnya: 'Lainnya' };
+  const likeQ = q => '%' + q.replace(/[%,_]/g, ' ').trim() + '%';
 
   function toast(msg, type) {
     let t = $('#bragaToast');
@@ -74,7 +81,8 @@ const Braga = (() => {
     let n = 0;
     document.querySelectorAll(sel).forEach(c => { const ok = match(c.textContent, q); c.style.display = ok ? '' : 'none'; if (ok) n++; });
     document.querySelectorAll('.seksi').forEach(s => { s.style.display = [...s.querySelectorAll('.card')].some(c => c.style.display !== 'none') ? '' : 'none'; });
-    const b = document.createElement('div');
+    const old = $('#qBanner'); if (old) old.remove();
+    const b = document.createElement('div'); b.id = 'qBanner';
     b.style.cssText = 'margin:16px auto 0;max-width:1296px;padding:0 24px;font:600 14px Inter,system-ui,sans-serif;color:#374151';
     b.innerHTML = 'Hasil untuk “' + q.replace(/</g, '&lt;') + '”: ' + n + ' barang · <a href="' + location.pathname.split('/').pop() + '" style="color:#4F46E5">Hapus pencarian</a>';
     $('.nav').after(b);
@@ -105,10 +113,14 @@ const Braga = (() => {
     if (prices[1]) { if (x.o) prices[1].textContent = x.o; else prices[1].remove(); }
     const lk = [...sec.querySelectorAll('p,div')].find(e => !e.children.length && norm(e.textContent) === 'Lokasi:');
     if (lk && x.l && lk.nextElementSibling) lk.nextElementSibling.textContent = x.l;
-    const im = $('main img');
-    if (im && x.i) {
-      im.src = x.i; im.alt = x.t; const g = im.closest('section') || im.parentElement.parentElement;
-      g.querySelectorAll('img').forEach(o => { if (o !== im) (o.closest('button') || o).style.display = 'none'; });
+    const im = $('main img'), ims = x.imgs && x.imgs.length ? x.imgs : (x.i ? [x.i] : []);
+    if (im && ims.length) {
+      im.src = ims[0]; im.alt = x.t; const g = im.closest('section') || im.parentElement.parentElement;
+      const thumbs = [...g.querySelectorAll('img')].filter(o => o !== im), tb = thumbs[0] && (thumbs[0].closest('button') || thumbs[0]);
+      if (ims.length > 1 && tb && !tb.parentElement.contains(im)) {
+        const wrap = tb.parentElement, tpl = tb.cloneNode(true); wrap.innerHTML = '';
+        ims.forEach(u => { const c = tpl.cloneNode(true); (c.tagName === 'IMG' ? c : c.querySelector('img')).src = u; c.style.cursor = 'pointer'; c.addEventListener('click', () => { im.src = u; }); wrap.appendChild(c); });
+      } else thumbs.forEach(o => { (o.closest('button') || o).style.display = 'none'; });
     }
     const h2 = t => [...document.querySelectorAll('h2')].find(e => norm(e.textContent) === t);
     const hk = h2('Kondisi'); if (hk && hk.nextElementSibling) hk.nextElementSibling.textContent = x.k || 'Bekas – layak pakai';
@@ -119,6 +131,7 @@ const Braga = (() => {
       else { box.innerHTML = ''; lines.forEach(s => { const p = document.createElement('p'); p.textContent = s; box.appendChild(p); }); }
     }
     const sc = $('[data-purpose=seller-profile-card] h2, [data-purpose=seller-card] span'); if (sc && x.s) sc.textContent = x.s;
+    const sa = $('[data-purpose=seller-profile-card] img, [data-purpose=seller-card] img'); if (sa && x.s) { sa.src = avatar(x.s); sa.alt = x.s; }
   }
   async function fillProduct(page) {
     const q = new URLSearchParams(location.search), id = q.get('id');
@@ -127,16 +140,19 @@ const Braga = (() => {
       if (!p) return toast('Barang tidak ditemukan', 'err');
       const u = me(), own = !!u && p.seller_id === u.id;
       if (own && page === 'produk.html') { location.replace('produk-saya.html?id=' + id); return; }
-      ownProduct = own;
+      ownProduct = own; sellerId = p.seller_id; chatQ = 'to=' + p.seller_id + '&p=' + p.id;
       const { data: s } = await sb.from('profiles').select('name').eq('id', p.seller_id).maybeSingle();
-      fillAny({ t: p.title, p: rp(p.price), o: '', l: p.location || 'Area kampus', i: p.image_url || BLANK, k: p.condition === 'baru' ? 'Baru' : 'Bekas', d: p.description, s: s && s.name });
+      fillAny({ t: p.title, p: rp(p.price), o: '', l: p.location || 'Area kampus', i: p.image_url || BLANK, imgs: p.images, k: p.condition === 'baru' ? 'Baru' : 'Bekas', d: p.description, s: s && s.name });
       if (own) { const b = [...document.querySelectorAll('button')].find(e => norm(e.textContent) === 'Chat dengan Penjual'); if (b) b.style.display = 'none'; }
     } else if (q.get('t')) fillAny({ t: q.get('t'), p: q.get('p'), o: q.get('o'), l: q.get('l'), i: q.get('i') });
   }
 
   async function dashboardNew() {
     const first = $('.seksi'); if (!first) return;
-    const { data } = await sb.from('products').select('*').order('created_at', { ascending: false }).limit(12);
+    const q = new URLSearchParams(location.search).get('q');
+    let qy = sb.from('products').select('*').order('created_at', { ascending: false }).limit(q ? 24 : 12);
+    if (q) qy = qy.ilike('title', likeQ(q));
+    const { data } = await qy;
     if (!data || !data.length) return;
     const sec = first.cloneNode(true); sec.querySelector('.seksi__judul').textContent = 'Baru Diposting';
     const more = sec.querySelector('.seksi__semua'); if (more) more.remove();
@@ -152,7 +168,7 @@ const Braga = (() => {
       c.addEventListener('click', () => { location.href = 'produk.html?id=' + p.id; });
       row.appendChild(c);
     });
-    first.before(sec);
+    first.before(sec); applyQuery();
   }
 
   async function mine() {
@@ -176,28 +192,24 @@ const Braga = (() => {
     if (!data.length) { const m = document.createElement('p'); m.textContent = 'Belum ada tawaran. Klik "Jual Barang" untuk memposting barang pertama Anda.'; m.style.cssText = 'padding:12px;color:#6B7280'; parent.appendChild(m); }
   }
   async function profilProducts() {
-    const data = await mine(), tpl = $('#pane-produk article'); if (!tpl) return;
-    const parent = tpl.parentElement;
-    data.forEach(p => {
-      const c = tpl.cloneNode(true), im = c.querySelector('img'), ps = c.querySelectorAll('p'), h = c.querySelector('h3');
-      im.src = p.image_url || BLANK; im.alt = p.title; ps[0].textContent = rp(p.price); h.textContent = p.title; h.title = p.title;
-      if (ps[1]) ps[1].textContent = p.location || 'Area kampus';
-      c.addEventListener('click', e => { e.preventDefault(); location.href = 'produk-saya.html?id=' + p.id; });
-      parent.insertBefore(c, tpl);
-    });
-    tpl.remove();
+    const data = await mine(), tpl = $('#pane-produk article'); if (!tpl) return; const parent = tpl.parentElement;
+    data.forEach(p => parent.insertBefore(tile(tpl, p), tpl)); tpl.remove();
+    if (!data.length) { const m = document.createElement('p'); m.textContent = 'Belum ada barang dijual.'; m.style.cssText = 'padding:12px;color:#6B7280'; parent.appendChild(m); }
   }
 
   async function sellForm() {
     const f = $('[data-purpose=sell-item-form]'), v = id => document.getElementById(id).value.trim();
     const inp = document.getElementById('photo-upload-input'), dz = $('[data-purpose=photo-dropzone]');
     const editId = new URLSearchParams(location.search).get('edit'), submit = f.querySelector('[type=submit]'), locBtn = f.querySelector('[data-purpose=set-location-button]');
-    let file = null, oldImg = '', loc = 'Area kampus';
+    let files = [], oldImgs = [], loc = 'Area kampus';
     const preview = src => {
       dz.style.backgroundImage = 'url("' + src + '")'; dz.style.backgroundSize = 'cover'; dz.style.backgroundPosition = 'center';
       [...dz.children].forEach(x => { if (x.tagName !== 'INPUT') x.style.visibility = 'hidden'; });
     };
-    inp.addEventListener('change', () => { file = inp.files[0] || null; if (file) preview(URL.createObjectURL(file)); });
+    inp.addEventListener('change', () => {
+      files = [...inp.files].slice(0, 10);
+      if (files.length) { preview(URL.createObjectURL(files[0])); toast(files.length + ' foto dipilih' + (inp.files.length > 10 ? ' (maksimal 10)' : '')); }
+    });
     locBtn.addEventListener('click', () => { const x = prompt('Lokasi COD (mis. Gedung Isdb FST):', loc); if (x && x.trim()) { loc = x.trim(); locBtn.textContent = '📍 ' + loc; } });
     f.querySelectorAll('[data-purpose=form-actions] button')[1].addEventListener('click', () => { location.href = editId ? 'tawaran.html' : 'dashboard.html'; });
     if (editId) {
@@ -206,7 +218,7 @@ const Braga = (() => {
         document.getElementById('judul').value = p.title; document.getElementById('harga').value = p.price;
         document.getElementById('kondisi').value = p.condition || ''; document.getElementById('kategori').value = p.category || '';
         document.getElementById('deskripsi').value = p.description || ''; loc = p.location || loc; locBtn.textContent = '📍 ' + loc;
-        oldImg = p.image_url || ''; if (oldImg) preview(oldImg);
+        oldImgs = (p.images && p.images.length) ? p.images : (p.image_url ? [p.image_url] : []); if (oldImgs[0]) preview(oldImgs[0]);
         const h = $('h1'); if (h) h.textContent = 'Edit Barang'; submit.textContent = 'Simpan';
       }
     }
@@ -214,14 +226,17 @@ const Braga = (() => {
       e.preventDefault(); const n = v('harga').replace(/\D/g, ''); if (!n) return toast('Isi harga dengan angka', 'err');
       const label = submit.textContent; submit.disabled = true; submit.textContent = 'Menyimpan...';
       const fail = m => { submit.disabled = false; submit.textContent = label; toast(m, 'err'); };
-      let url = oldImg;
-      if (file) {
-        const path = me().id + '/' + Date.now() + '-' + file.name.replace(/[^\w.\-]/g, '_');
-        const { error: ue } = await sb.storage.from('produk').upload(path, file);
-        if (ue) return fail('Gagal upload foto: ' + ue.message);
-        url = sb.storage.from('produk').getPublicUrl(path).data.publicUrl;
+      let imgs = oldImgs;
+      if (files.length) {
+        imgs = [];
+        for (const file of files) {
+          const path = me().id + '/' + Date.now() + '-' + imgs.length + '-' + file.name.replace(/[^\w.\-]/g, '_');
+          const { error: ue } = await sb.storage.from('produk').upload(path, file);
+          if (ue) return fail('Gagal upload foto: ' + ue.message);
+          imgs.push(sb.storage.from('produk').getPublicUrl(path).data.publicUrl);
+        }
       }
-      const row = { title: v('judul'), price: +n, condition: v('kondisi'), category: v('kategori'), description: v('deskripsi'), image_url: url || null, location: loc };
+      const row = { title: v('judul'), price: +n, condition: v('kondisi'), category: v('kategori'), description: v('deskripsi'), image_url: imgs[0] || null, images: imgs, location: loc };
       const res = editId ? await sb.from('products').update(row).eq('id', editId) : await sb.from('products').insert(Object.assign({ seller_id: me().id }, row));
       if (res.error) return fail('Gagal menyimpan: ' + res.error.message);
       toast(editId ? 'Perubahan disimpan!' : 'Barang berhasil diposting!'); setTimeout(() => { location.href = 'tawaran.html'; }, 900);
@@ -229,29 +244,87 @@ const Braga = (() => {
   }
 
   // ---------- Chat & Akun ----------
-  function chat() {
-    const box = $('[data-purpose=messages-container]'), inp = $('[data-purpose=chat-input-container] input');
-    const outs = box.querySelectorAll('.justify-end'), tpl = outs[outs.length - 1];
-    const send = () => {
-      const t = inp.value.trim(); if (!t) return; const c = tpl.cloneNode(true), ps = c.querySelectorAll('p'), d = new Date();
-      ps[0].textContent = (me() ? me().name : 'Anda') + ', ' + d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); ps[1].textContent = t;
-      box.appendChild(c); inp.value = ''; box.scrollTop = box.scrollHeight;
+  async function chat() {
+    const u = me(); if (!u) return;
+    const q = new URLSearchParams(location.search);
+    const box = $('[data-purpose=messages-container]'), list = $('[data-purpose=contact-list]'), inp = $('[data-purpose=chat-input-container] input'), hd = $('[data-purpose=chat-header]');
+    const outs = box.querySelectorAll('.justify-end'), outTpl = outs[outs.length - 1].cloneNode(true);
+    const inEl = [...box.children].find(c => c.classList.contains('items-start') && c.firstElementChild && c.firstElementChild.tagName === 'IMG' && c.children[1] && c.children[1].querySelectorAll(':scope > p').length === 2);
+    const inTpl = inEl.cloneNode(true), ctTpl = list.firstElementChild.cloneNode(true);
+    const hName = hd.querySelector('h3'), hSub = hName.nextElementSibling.querySelector('span'), hImg = hd.querySelector('img');
+    hName.nextElementSibling.querySelectorAll('span').forEach((s, i) => { if (i > 0) s.style.display = 'none'; });
+    let msgs = [], names = {}, prods = {}, peer = q.get('to'), prod = q.get('p');
+    if (peer === u.id) { toast('Ini barang Anda sendiri'); peer = null; }
+    const clock = d => { const t = new Date(d); return t.getHours() + ':' + String(t.getMinutes()).padStart(2, '0'); };
+    const other = m => m.sender_id === u.id ? m.receiver_id : m.sender_id;
+    const have = id => msgs.some(m => m.id === id);
+    const nm = id => names[id] || 'Pengguna';
+    const loadNames = async ids => { const need = ids.filter(i => i && !names[i]); if (!need.length) return; const { data } = await sb.from('profiles').select('id,name').in('id', need); (data || []).forEach(p => { names[p.id] = p.name; }); };
+    const loadProds = async ids => { const need = ids.filter(i => i && !prods[i]); if (!need.length) return; const { data } = await sb.from('products').select('id,title').in('id', need); (data || []).forEach(p => { prods[p.id] = p.title; }); };
+    const bubble = m => {
+      const mine = m.sender_id === u.id, c = (mine ? outTpl : inTpl).cloneNode(true), ps = c.querySelectorAll('p'), who = mine ? u.name : nm(m.sender_id);
+      const im = c.querySelector('img'); im.src = avatar(who); im.alt = who; ps[0].textContent = who + ', ' + clock(m.created_at); ps[1].textContent = m.body; return c;
+    };
+    const renderContacts = () => {
+      list.innerHTML = ''; const ids = [];
+      [...msgs].reverse().forEach(m => { const o = other(m); if (!ids.includes(o)) ids.push(o); });
+      if (peer && !ids.includes(peer)) ids.unshift(peer);
+      if (!ids.length) { list.innerHTML = '<p style="color:#fff;font-size:12px;padding:8px">Belum ada percakapan.</p>'; return; }
+      ids.forEach(id => {
+        const c = ctTpl.cloneNode(true), last = [...msgs].reverse().find(m => other(m) === id), on = id === peer;
+        c.querySelector('img').src = avatar(nm(id)); c.querySelector('h4').textContent = nm(id);
+        c.querySelector('p').textContent = last ? (last.sender_id === u.id ? 'Anda: ' : '') + last.body : 'Mulai percakapan';
+        c.classList.toggle('bg-white', !on); c.classList.toggle('bg-[#E4E3FA]', on);
+        c.addEventListener('click', () => { peer = id; prod = ''; show(); });
+        list.appendChild(c);
+      });
+    };
+    const show = () => {
+      renderContacts(); box.innerHTML = '';
+      if (!peer) { box.innerHTML = '<p style="color:#6B7280;font-size:13px;padding:24px">Belum ada percakapan. Buka sebuah barang lalu klik “Chat dengan Penjual” untuk memulai.</p>'; hName.textContent = '—'; hSub.textContent = ''; inp.disabled = true; return; }
+      inp.disabled = false; hName.textContent = nm(peer); hImg.src = avatar(nm(peer));
+      const conv = msgs.filter(m => other(m) === peer), pid = prod || (conv.length && conv[conv.length - 1].product_id);
+      hSub.textContent = pid && prods[pid] ? prods[pid] : 'Chat COD';
+      conv.forEach(m => box.appendChild(bubble(m))); box.scrollTop = box.scrollHeight;
+    };
+    const send = async () => {
+      const t = inp.value.trim(); if (!t || !peer) return; inp.value = '';
+      const { data, error } = await sb.from('messages').insert({ receiver_id: peer, body: t, product_id: prod ? +prod : null }).select().single();
+      if (error) { inp.value = t; return toast('Gagal mengirim: ' + error.message, 'err'); }
+      if (!have(data.id)) { msgs.push(data); box.appendChild(bubble(data)); box.scrollTop = box.scrollHeight; renderContacts(); }
     };
     inp.addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
     const bt = [...document.querySelectorAll('[data-purpose=chat-input-container] button')].pop(); if (bt) bt.addEventListener('click', send);
-    const hd = $('[data-purpose=chat-header] > div'); hd.style.cursor = 'pointer'; hd.addEventListener('click', () => { location.href = 'profil-penjual.html'; });
-    document.querySelectorAll('[data-purpose=contact-list] > div').forEach(c => c.addEventListener('click', () => { if (!c.dataset.purpose) toast('Percakapan dengan ' + c.querySelector('h4').textContent + ' belum tersedia'); }));
+    const si = $('aside input'); if (si) si.addEventListener('input', () => { [...list.children].forEach(c => { const h = c.querySelector('h4'); c.style.display = !h || h.textContent.toLowerCase().includes(si.value.toLowerCase()) ? '' : 'none'; }); });
+    const info = hd.firstElementChild; info.style.cursor = 'pointer'; info.addEventListener('click', () => { if (peer) location.href = 'profil-penjual.html?id=' + peer; });
+    const { data } = await sb.from('messages').select('*').or('sender_id.eq.' + u.id + ',receiver_id.eq.' + u.id).order('created_at'); msgs = data || [];
+    await loadNames([...new Set(msgs.map(other).concat(peer ? [peer] : []))]);
+    await loadProds([...new Set(msgs.map(m => m.product_id).concat(prod ? [+prod] : []))]);
+    if (!peer && msgs.length) peer = other(msgs[msgs.length - 1]);
+    show();
+    sb.channel('msg-' + u.id).on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: 'receiver_id=eq.' + u.id }, async pl => {
+      const m = pl.new; if (have(m.id)) return; msgs.push(m); await loadNames([m.sender_id]); await loadProds([m.product_id]);
+      if (m.sender_id === peer) { box.appendChild(bubble(m)); box.scrollTop = box.scrollHeight; } else toast('Pesan baru dari ' + nm(m.sender_id));
+      renderContacts();
+    }).subscribe();
   }
   function akun() {
     const u = me(); if (!u) return;
     const inp = k => { const l = [...document.querySelectorAll('label')].find(x => x.textContent.includes(k)); return l && (l.control || l.parentElement.querySelector('input,select')); };
     const f = inp('First Name'), l = inp('Last Name'), e = inp('Email Akademik'), parts = u.name.split(' ');
-    if (f) f.value = parts[0]; if (l) l.value = parts.slice(1).join(' '); if (e) { e.value = u.email; e.readOnly = true; }
+    if (f) f.value = parts[0]; if (l) l.value = parts.slice(1).join(' '); if (e) e.value = u.email;
     saveFn = async () => {
       const name = ((f ? f.value : '') + ' ' + (l ? l.value : '')).trim() || u.name;
       const { error } = await sb.from('profiles').update({ name }).eq('id', u.id);
       if (error) return toast('Gagal menyimpan: ' + error.message, 'err');
-      wr('braga_user', Object.assign({}, u, { name })); toast('Perubahan disimpan'); setTimeout(() => location.reload(), 700);
+      wr('braga_user', Object.assign({}, u, { name })); let msg = 'Perubahan disimpan';
+      const mail = e ? e.value.trim() : u.email;
+      if (mail && mail !== u.email) {
+        const { error: ee } = await sb.auth.updateUser({ email: mail });
+        if (ee) return toast('Nama disimpan, tapi gagal ubah email: ' + ee.message, 'err');
+        msg = 'Nama disimpan. Cek email baru Anda untuk konfirmasi perubahan email.';
+      }
+      toast(msg); setTimeout(() => location.reload(), 1500);
     };
   }
 
@@ -259,11 +332,14 @@ const Braga = (() => {
   function init() {
     document.querySelectorAll('[data-toast]').forEach(el => el.addEventListener('click', e => { e.preventDefault(); toast(el.dataset.toast); }));
     const inp = $('#navSearch');
-    if (inp) inp.addEventListener('keydown', e => {
+    if (inp) inp.addEventListener('keydown', async e => {
       if (e.key !== 'Enter') return;
       const q = inp.value.trim(); if (!q) return;
       let best = null, bn = 0;
       for (const p in INDEX) { const n = INDEX[p].filter(t => match(t, q)).length; if (n > bn) { bn = n; best = p; } }
+      let dbn = 0;
+      try { const { count } = await sb.from('products').select('id', { count: 'exact', head: true }).ilike('title', likeQ(q)); dbn = count || 0; } catch (x) {}
+      if (dbn > 0 && dbn >= bn) { location.href = 'dashboard.html?q=' + encodeURIComponent(q); return; }
       if (!best) return toast('Tidak ada barang untuk "' + q + '"', 'err');
       location.href = best + '?q=' + encodeURIComponent(q);
     });
@@ -272,25 +348,30 @@ const Braga = (() => {
   }
 
   function wirePage() {
-    const page = location.pathname.split('/').pop() || 'index.html', u = me();
-    sb.auth.getSession().then(({ data }) => { if (!data.session) { try { localStorage.removeItem('braga_user'); } catch (e) {} location.replace('login.html'); } });
+    const page = here(), u = me();
+    sb.auth.getSession().then(({ data }) => {
+      if (!data.session) { try { localStorage.removeItem('braga_user'); } catch (e) {} location.replace('login.html'); }
+      else if (u && data.session.user.email !== u.email) wr('braga_user', Object.assign({}, u, { email: data.session.user.email }));
+    });
     const si = $('header input[type=text]'); if (si && !si.id) si.id = 'navSearch';
     const nameEl = [...document.querySelectorAll('header *')].find(e => !e.children.length && e.textContent.trim() === 'Alina Putri');
     if (nameEl) {
       if (u) { nameEl.textContent = u.name; if (nameEl.nextElementSibling) nameEl.nextElementSibling.textContent = u.sub || 'Mahasiswa'; }
       const box = nameEl.closest('[data-purpose=user-profile],.nav__profil') || nameEl.parentElement.parentElement;
       box.style.cursor = 'pointer'; box.addEventListener('click', () => { location.href = 'profil.html'; });
+      const av = u && box.querySelector('img'); if (av) { av.src = avatar(u.name); av.alt = u.name; }
     }
     init();
     if (page === 'dashboard.html') dashboardNew();
     if (page === 'produk.html' || page === 'produk-saya.html') fillProduct(page);
     if (page === 'tawaran.html') renderPosts();
-    if (page === 'profil.html') { if (u) { const h = $('h1'); if (h) h.textContent = u.name; } profilProducts(); }
+    if (page === 'profil.html') ownProfile();
+    if (page === 'profil-penjual.html') sellerPage();
     if (page === 'jual-barang.html') sellForm();
     if (page === 'chat.html') chat();
     if (page === 'akun.html') akun();
     const T = { 'Jual Barang': 'jual-barang.html', 'Personal Information': 'akun.html', 'Tawaran Anda': 'tawaran.html', 'Log Out': 'logout.html', 'Edit Profil': 'akun.html',
-      'Edit Tawaran': 'jual-barang.html', 'Check Profile Anda': 'profil.html', 'Chat dengan Penjual': 'chat.html' };
+      'Edit Tawaran': 'jual-barang.html', 'Check Profile Anda': 'profil.html' };
     const go = (el, url, fn) => {
       const n = el.cloneNode(true); el.replaceWith(n); n.removeAttribute('onclick'); if (n.tagName === 'A') n.setAttribute('href', url || '#');
       n.style.cursor = 'pointer'; n.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); if (fn) fn(); else location.href = url; });
@@ -298,7 +379,8 @@ const Braga = (() => {
     document.querySelectorAll('a,button').forEach(el => {
       const t = norm(el.textContent), lbl = el.getAttribute('aria-label');
       if (/^BRAGA/i.test(t) && el.closest('header')) go(el, 'dashboard.html');
-      else if (t === 'Check Profile Penjual') go(el, '', () => { location.href = ownProduct ? 'profil.html' : 'profil-penjual.html'; });
+      else if (t === 'Check Profile Penjual') go(el, '', () => { location.href = ownProduct ? 'profil.html' : 'profil-penjual.html' + (sellerId ? '?id=' + sellerId : ''); });
+      else if (t === 'Chat dengan Penjual') go(el, '', () => { location.href = 'chat.html' + (chatQ ? '?' + chatQ : ''); });
       else if (T[t]) { if (T[t] !== page) go(el, T[t]); }
       else if (t === 'Ya, Logout' || t === 'Ya, Keluar') go(el, '', logout);
       else if (t === 'Update Changes') go(el, '', () => saveFn && saveFn());
@@ -311,27 +393,142 @@ const Braga = (() => {
   function listPage() {
     wirePage();
     const kat = $('#filter-kategori'), urut = $('#filter-urutkan'), grid = $('[aria-label="Daftar Produk"]');
-    const cards = [...grid.querySelectorAll('article')]; cards.forEach((c, i) => c.dataset.i = i);
+    const getCards = () => [...grid.querySelectorAll('article')], cards0 = getCards(); cards0.forEach((c, i) => c.dataset.i = i);
     const GO = { 'Elektronik': 'elektronik.html', 'Elektronik & Gadget': 'elektronik.html', 'Perlengkapan Kuliah': 'perlengkapan-kuliah.html', 'Perlengkapan Kost': 'perlengkapan-kos.html',
       'Buku & Modul': 'perlengkapan-kuliah.html?kat=buku', 'Alat Medis & Kimia': 'perlengkapan-kuliah.html?kat=medis', 'Peralatan Studio': 'perlengkapan-kuliah.html?kat=studio' };
     const RX = { buku: /buku|binder|calculus|kalkulus/i, medis: /bedah|stetoskop|jas lab|medis|kimia/i, studio: /meja gambar|studio|arsitektur|rotring/i };
     const NAME = { buku: 'Buku & Modul', medis: 'Alat Medis & Kimia', studio: 'Peralatan Studio' };
     const k = new URLSearchParams(location.search).get('kat');
-    if (k && RX[k]) { kat.value = NAME[k]; cards.forEach(c => { if (!RX[k].test(c.textContent)) c.style.display = 'none'; }); }
+    if (k && RX[k]) { kat.value = NAME[k]; cards0.forEach(c => { if (!RX[k].test(c.textContent)) c.style.display = 'none'; }); }
     kat.addEventListener('change', () => { const t = GO[kat.value]; if (t) location.href = t; });
     const price = c => +c.querySelector('.text-xl').textContent.replace(/\D/g, '');
-    const rate = c => parseFloat(c.querySelector('.text-amber-600').textContent.replace('★', ''));
+    const rate = c => parseFloat(c.querySelector('.text-amber-600').textContent.replace('★', '')) || 0;
     urut.addEventListener('change', () => {
-      const v = urut.value;
-      [...cards].sort((a, b) => v === 'Harga Terendah' ? price(a) - price(b) : v === 'Harga Tertinggi' ? price(b) - price(a) : v.startsWith('Rating') ? rate(b) - rate(a) : a.dataset.i - b.dataset.i)
+      const v = urut.value, ord = c => +(c.dataset.i || -1);
+      getCards().sort((a, b) => v === 'Harga Terendah' ? price(a) - price(b) : v === 'Harga Tertinggi' ? price(b) - price(a) : v.startsWith('Rating') ? rate(b) - rate(a) : ord(a) - ord(b))
         .forEach(c => grid.appendChild(c));
     });
-    grid.addEventListener('click', e => {
+    grid.addEventListener('click', async e => {
       const c = e.target.closest('article'); if (!c) return; const b = e.target.closest('button');
       if (!b) return openProduct(c, 'produk.html');
-      const s = (c.querySelector('.font-semibold.text-slate-800') || {}).textContent || 'penjual';
-      if (b.textContent.trim().startsWith('Nego')) toast('Tawaran nego dikirim ke ' + s); else location.href = 'chat.html';
+      const s = (c.querySelector('.font-semibold.text-slate-800') || {}).textContent || 'penjual', nego = b.textContent.trim().startsWith('Nego');
+      if (!c.dataset.seller) { if (nego) toast('Tawaran nego dikirim ke ' + s); else location.href = 'chat.html'; return; }
+      if (c.dataset.seller === (me() || {}).id) return toast('Ini barang Anda sendiri');
+      if (nego) {
+        const { error } = await sb.from('messages').insert({ receiver_id: c.dataset.seller, product_id: +c.dataset.id, body: 'Halo, apakah masih bisa nego untuk "' + c.dataset.title + '"?' });
+        if (error) return toast('Gagal mengirim: ' + error.message, 'err');
+      }
+      location.href = 'chat.html?to=' + c.dataset.seller + '&p=' + c.dataset.id;
     });
+    listDb(here(), cards0, grid);
+  }
+
+  // ---------- Ulasan, follow, profil ----------
+  function renderReviews(box, rows, names) {
+    box.innerHTML = '';
+    if (!rows.length) { const p = document.createElement('p'); p.textContent = 'Belum ada ulasan.'; p.style.cssText = 'padding:12px;color:#6B7280'; box.appendChild(p); return; }
+    rows.forEach(r => {
+      const n = names[r.reviewer_id] || 'Mahasiswa', c = document.createElement('div');
+      c.className = 'p-4 rounded-lg bg-slate-50 border border-slate-100 mb-3';
+      c.innerHTML = '<div class="flex items-center justify-between mb-2"><div class="flex items-center gap-2"><img class="w-8 h-8 rounded-full" alt=""><div><h4 class="text-sm font-bold text-slate-900"></h4><p class="text-xs text-slate-400"></p></div></div><div class="text-amber-400 text-sm"></div></div><p class="text-sm text-slate-700"></p>';
+      const ps = c.querySelectorAll('p'); c.querySelector('img').src = avatar(n); c.querySelector('h4').textContent = n;
+      ps[0].textContent = 'Mahasiswa • ' + ago(r.created_at); c.querySelector('.text-amber-400').textContent = '★'.repeat(r.rating) + '☆'.repeat(5 - r.rating); ps[1].textContent = r.body;
+      box.appendChild(c);
+    });
+  }
+  async function reviewsFor(id) {
+    const { data } = await sb.from('reviews').select('*').eq('seller_id', id).order('created_at', { ascending: false });
+    const rows = data || [], ids = [...new Set(rows.map(r => r.reviewer_id))];
+    const { data: ps } = ids.length ? await sb.from('profiles').select('id,name').in('id', ids) : { data: [] };
+    const names = {}; (ps || []).forEach(p => { names[p.id] = p.name; });
+    return { rows, names, avg: rows.length ? (rows.reduce((a, r) => a + r.rating, 0) / rows.length).toFixed(1) : '–' };
+  }
+  const stat = (label, val) => {
+    const l = [...document.querySelectorAll('span')].find(e => !e.children.length && e.textContent.trim() === label); if (!l) return;
+    const p = l.previousElementSibling; if (p) p.textContent = val; else if (l.parentElement.firstChild.nodeType === 3) l.parentElement.firstChild.textContent = val + ' ';
+  };
+  async function followers(id) { const { count } = await sb.from('follows').select('*', { count: 'exact', head: true }).eq('seller_id', id); return count || 0; }
+  const tile = (tpl, p) => {
+    const c = tpl.cloneNode(true), im = c.querySelector('img'), h = c.querySelector('h3');
+    im.src = p.image_url || BLANK; im.alt = p.title; h.textContent = p.title; h.title = p.title;
+    const leaf = [...c.querySelectorAll('div,p')].filter(e => !e.children.length), pr = leaf.find(e => /^Rp/.test(norm(e.textContent)));
+    if (pr) pr.textContent = rp(p.price);
+    const lc = leaf.find(e => e !== pr && e.tagName === 'P'); if (lc) lc.textContent = p.location || 'Area kampus';
+    c.style.cursor = 'pointer';
+    c.addEventListener('click', e => { e.preventDefault(); location.href = (me() && p.seller_id === me().id ? 'produk-saya.html?id=' : 'produk.html?id=') + p.id; });
+    return c;
+  };
+  async function ownProfile() {
+    const u = me(); if (!u) return;
+    const h = $('h1'); if (h) h.textContent = u.name;
+    const av = $('img[alt="Alina Putri Avatar"]'); if (av) { av.src = avatar(u.name); av.alt = u.name + ' Avatar'; }
+    profilProducts();
+    const rv = await reviewsFor(u.id), pane = $('#pane-ulasan'); if (pane) renderReviews(pane, rv.rows, rv.names);
+    stat('Rating', rv.avg); stat('Followers', await followers(u.id));
+  }
+  async function sellerPage() {
+    const id = new URLSearchParams(location.search).get('id'), u = me(); if (!id || !u) return;
+    if (id === u.id) { location.replace('profil.html'); return; }
+    const fb = $('#follow-btn'), form = $('#review-form'), ta = $('#review-text');
+    let on = false, fc = 0;
+    const paint = () => {
+      fb.textContent = on ? 'Following' : 'Follow';
+      ['bg-slate-200', 'text-slate-700', 'hover:bg-slate-300'].forEach(c => fb.classList.toggle(c, on));
+      ['bg-[#4e36b3]', 'hover:bg-[#432ea0]', 'text-white'].forEach(c => fb.classList.toggle(c, !on));
+    };
+    fb.addEventListener('click', async e => {
+      e.stopImmediatePropagation();
+      const r = on ? await sb.from('follows').delete().eq('seller_id', id).eq('follower_id', u.id) : await sb.from('follows').insert({ seller_id: id, follower_id: u.id });
+      if (r.error) return toast('Gagal: ' + r.error.message, 'err');
+      on = !on; fc += on ? 1 : -1; stat('Followers', fc); paint();
+    }, true);
+    const sel = document.createElement('select'); sel.className = 'w-full rounded-lg border border-slate-200 px-3 py-2 text-sm mb-2';
+    sel.innerHTML = [5, 4, 3, 2, 1].map(n => '<option value="' + n + '">' + '★'.repeat(n) + ' (' + n + ')</option>').join(''); ta.before(sel);
+    form.addEventListener('submit', async e => {
+      e.preventDefault(); e.stopImmediatePropagation(); const body = ta.value.trim(); if (!body) return;
+      const { error } = await sb.from('reviews').insert({ seller_id: id, reviewer_id: u.id, rating: +sel.value, body });
+      if (error) return toast(error.code === '23505' ? 'Anda sudah memberi ulasan untuk penjual ini' : 'Gagal: ' + error.message, 'err');
+      toast('Ulasan terkirim'); setTimeout(() => location.reload(), 600);
+    }, true);
+    const { data: p } = await sb.from('profiles').select('id,name').eq('id', id).maybeSingle();
+    if (!p) { toast('Penjual tidak ditemukan', 'err'); return; }
+    $('h1').textContent = p.name; document.title = 'Profil Penjual - ' + p.name;
+    const av = $('[data-purpose=seller-info] img'); if (av) { av.src = avatar(p.name); av.alt = p.name; }
+    const { data: prods } = await sb.from('products').select('*').eq('seller_id', id).order('created_at', { ascending: false });
+    const wrap = $('#tab-content-products > div'), tpl = wrap.querySelector('article'); wrap.innerHTML = '';
+    (prods || []).forEach(x => wrap.appendChild(tile(tpl, x)));
+    if (!(prods || []).length) wrap.innerHTML = '<p style="padding:12px;color:#6B7280">Belum ada barang dijual.</p>';
+    const rv = await reviewsFor(id); renderReviews($('#reviews-list'), rv.rows, rv.names);
+    const h2 = [...document.querySelectorAll('h2')].find(e => /Ulasan Pembeli/.test(e.textContent)); if (h2) h2.textContent = 'Ulasan Pembeli (' + rv.rows.length + ')';
+    stat('Rating', rv.avg); fc = await followers(id); stat('Followers', fc);
+    const { data: f0 } = await sb.from('follows').select('seller_id').eq('seller_id', id).eq('follower_id', u.id).maybeSingle(); on = !!f0; paint();
+  }
+
+  // Barang dari database di halaman kategori
+  async function listDb(page, cards, grid) {
+    const cat = CAT[page]; if (!cat || !cards.length) return;
+    const q = new URLSearchParams(location.search).get('q');
+    let qy = sb.from('products').select('*').eq('category', cat).order('created_at', { ascending: false }).limit(24);
+    if (q) qy = qy.ilike('title', likeQ(q));
+    const { data } = await qy; if (!data || !data.length) return;
+    const ids = [...new Set(data.map(p => p.seller_id))], { data: ps } = await sb.from('profiles').select('id,name').in('id', ids);
+    const nm = {}; (ps || []).forEach(p => { nm[p.id] = p.name; });
+    const tpl = cards[0];
+    data.slice().reverse().forEach(p => {
+      const c = tpl.cloneNode(true); c.style.display = ''; c.dataset.id = p.id; c.dataset.seller = p.seller_id; c.dataset.title = p.title; delete c.dataset.i;
+      const im = c.querySelector('img'); im.src = p.image_url || BLANK; im.alt = p.title;
+      const h = c.querySelector('h2,h3'); h.textContent = p.title; h.title = p.title;
+      c.querySelector('.text-xl').textContent = rp(p.price);
+      ['.line-through', '.text-rose-500'].forEach(s => { const e = c.querySelector(s); if (e) e.remove(); });
+      const sp = [...c.querySelectorAll('span')].filter(e => !e.children.length && !e.classList.contains('truncate')); if (sp[0]) sp[0].textContent = CATNAME[cat];
+      const cl = c.querySelector('p'); if (cl) cl.textContent = 'Barang Baru';
+      const ds = [...c.querySelectorAll('.truncate')].find(e => !e.closest('.bg-slate-50')); if (ds) ds.textContent = (p.condition === 'baru' ? 'Baru' : 'Bekas') + (p.description ? ' – ' + p.description.split('\n')[0] : '');
+      const sl = c.querySelector('.font-semibold.text-slate-800'); if (sl) sl.textContent = '@' + (nm[p.seller_id] || 'penjual');
+      const rt = c.querySelector('.text-amber-600'); if (rt) rt.textContent = '★ Baru';
+      const lc = c.querySelector('.bg-slate-50 .truncate'); if (lc) lc.textContent = p.location || 'Area kampus';
+      grid.insertBefore(c, grid.firstChild);
+    });
+    applyQuery();
   }
 
   return { toast, login, register, logout, guard, init, wirePage, listPage };
