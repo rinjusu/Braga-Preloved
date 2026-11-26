@@ -1,6 +1,5 @@
 /* Braga Preloved – script bersama (Supabase: auth, database, storage) */
 const Braga = (() => {
-  const INDEX = {"elektronik.html": ["Multimeter Digital Sanwa CD800a...", "Osiloskop Digital Rigol DS1054Z 50MHz", "Soldering Station Quick 936A + Mata Solder", "Arduino Uno R3 Starter Kit + Sensor Pack", "Raspberry Pi 4 Model B (4GB RAM) + Case & Fan", "Power Supply DC Digital LW-K3010D 30V 10A", "ESP32 Development Board + Starter Module", "Graphic Tablet Wacom One Small CTL-472", "Logic Analyzer USB 24MHz 8-Channel", "Monitor LED 24 Inch IPS 75Hz Full HD", "Kalkulator Ilmiah Saintifik Casio fx-991EX ClassWiz", "USB Hub Type-C 7-in-1 Adapter HDMI 4K"], "perlengkapan-kuliah.html": ["Tas Ransel Laptop Anti Air Eiger / Bodypack 20L", "Jas Lab Katun Drill Putih Tebal (Size L) + Kacamata Safety", "Meja Gambar Portable A3 Rotring + Mistar T", "Binder B5 Kokuyo Campus 26 Rings + Loose Leaf Grid", "Kalkulator Ilmiah Saintifik Casio fx-991EX ClassWiz", "Set Alat Bedah Minor / Minor Surgery Set 14 Instrumen", "Stetoskop Littmann Classic II SE Original", "Jangka Sorong Mitutoyo Dial Caliper Presisi", "Helm Proyek Safety MSA SNI + Rompi Scothlite", "Buku Teks Thomas' Calculus 14th Edition Hardcover", "Lampu Belajar LED Meja Jepit Rechargeable USB", "Botol Minum Tumbler Stainless Steel Lock&Lock 800ml"], "perlengkapan-kos.html": ["Blender Kaca Dapur Serbaguna 1.5L + Grinder Bumbu", "Kasur Lipat Busa Single 10cm Inoac", "Kipas Angin Meja 12 Inch Angin Kencang", "Mini Rice Cooker Digital 0.8L Anti Lengket Low Watt", "Panci Listrik Serbaguna 1.5L + Steamer", "Teko Listrik Pemanas Air (Electric Kettle)", "Stand Hanger Gantungan Baju & Rak Tas", "Jemuran Baju Lipat Aluminium", "Meja Lipat Belajar Lesehan Kayu", "Rak Sepatu Susun 4 Tingkat", "Dispenser Air Galon Meja Portable", "Set Sprei & Bed Single Katun Adem"], "dashboard.html": ["Buku Kalkulus & Metode Numerik Edisi 3", "Smartwatch Amazfit Bip S – GPS Aktif", "Jas Almamater Kampus + 2 Atribut", "Headphone Noise Cancelling Sony WH", "Jas Laboratorium Kimia & Biologi Kampus", "Meja Lipat Kayu Minimalis Kosan", "Meja Belajar Lipat + Karpet Duduk", "Set Alat Gambar Teknik Jangka Presisi", "Magic Com Mini 0.8L Rice Cooker Kosan", "Pen Tablet Grafis + Stand Laptop", "Jas Lab Bersih Size L Siap Pakai", "Buku Diktat Kalkulus Lengkap Catatan"]};
   const SB_URL = 'https://bfejikmsafzgafjfvvyv.supabase.co';
   const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJmZWppa21zYWZ6Z2FmamZ2dnl2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1ODk5NzksImV4cCI6MjExMTE2NTk3OX0.936ORnrc8PyqyeSxtUli9FPI0LBBw4wGryoL4Ah8wIw'; // kunci anon (publik), aman selama RLS aktif
   const sb = window.supabase.createClient(SB_URL, SB_KEY);
@@ -27,7 +26,6 @@ const Braga = (() => {
   const ini = n => norm(n || '?').split(' ').map(w => w[0]).join('').replace(/[^A-Za-z0-9]/g, '').slice(0, 2).toUpperCase() || '?';
   const avatar = n => 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96"><rect width="96" height="96" fill="#E4E3FA"/><text x="48" y="62" font-family="Arial,sans-serif" font-size="38" font-weight="700" text-anchor="middle" fill="#5842BE">' + ini(n) + '</text></svg>');
   const ago = d => { const s = (Date.now() - new Date(d)) / 1000; return s < 3600 ? Math.max(1, Math.round(s / 60)) + ' menit lalu' : s < 86400 ? Math.round(s / 3600) + ' jam lalu' : Math.round(s / 86400) + ' hari lalu'; };
-  const CAT = { 'elektronik.html': 'elektronik', 'perlengkapan-kuliah.html': 'kuliah', 'perlengkapan-kos.html': 'kos' };
   const CATNAME = { elektronik: 'Elektronik', kuliah: 'Perlengkapan Kuliah', kos: 'Perlengkapan Kos', lainnya: 'Lainnya' };
   const likeQ = q => '%' + q.replace(/[%,_]/g, ' ').trim() + '%';
 
@@ -108,21 +106,16 @@ const Braga = (() => {
   }
 
   // ---------- Produk ----------
-  function openProduct(c, dest) {
-    if (c.dataset.id) { location.href = 'produk.html?id=' + c.dataset.id; return; }
-    const tx = s => { const e = c.querySelector(s); return e ? norm(e.textContent) : ''; };
-    const img = c.querySelector('img'); let t, p, o = '', l = '';
-    if (c.classList.contains('card')) { t = tx('.card__title'); p = tx('.card__price strong'); o = tx('.card__price s'); l = tx('.card__loc').replace(/^[^\w]+/, ''); }
-    else if (c.querySelector('.text-xl')) { t = tx('h2,h3'); p = tx('.text-xl'); o = tx('.line-through'); l = tx('.bg-slate-50 .truncate'); }
-    else {
-      const h = c.querySelector('h3'); t = (h && h.title) || (img && img.alt) || norm(c.textContent);
-      const m = c.textContent.match(/Rp\.?\s?[\d.]+/); p = m ? m[0] : '';
-      const e = [...c.querySelectorAll('p,div')].find(x => !x.children.length && /Gedung|Lab |Kantin|Perpus/.test(x.textContent)); l = e ? norm(e.textContent) : '';
+  function openProduct(c) {
+    if (c.dataset.id) {
+      location.href = 'marketplace.html?view=detail&id=' + encodeURIComponent(c.dataset.id);
+      return;
     }
-    location.href = 'produk.html?' + new URLSearchParams({ t, p, o, l, i: img ? img.src : '' });
+    const title = c.querySelector('.card__title,h2,h3')?.textContent.trim();
+    location.href = 'marketplace.html?view=kuliah' + (title ? '&q=' + encodeURIComponent(title) : '');
   }
 
-  // Mengisi halaman detail (produk.html & produk-saya.html)
+  // Mengisi detail barang dari Supabase.
   function fillAny(x) {
     const h = $('h1'); if (!h) return;
     h.textContent = x.t; document.title = 'Braga Preloved Mahasiswa - ' + x.t;
@@ -152,7 +145,7 @@ const Braga = (() => {
     const sc = $('[data-purpose=seller-profile-card] h2, [data-purpose=seller-card] span'); if (sc && x.s) sc.textContent = x.s;
     const sa = $('[data-purpose=seller-profile-card] img, [data-purpose=seller-card] img'); if (sa && x.s) { sa.src = avatar(x.s); sa.alt = x.s; }
   }
-  async function fillProduct(page) {
+  async function fillProduct() {
     const q = new URLSearchParams(location.search), id = q.get('id');
     if (id) {
       const detail = $('#product-detail'), empty = $('#product-detail-empty');
@@ -166,7 +159,6 @@ const Braga = (() => {
         return;
       }
       const u = me(), own = !!u && p.seller_id === u.id;
-      if (own && page === 'produk.html') { location.replace('produk-saya.html?id=' + id); return; }
       ownProduct = own; sellerId = p.seller_id; chatQ = 'to=' + p.seller_id + '&p=' + p.id;
       const { data: s, error: sellerError } = await sb.from('profiles').select('name').eq('id', p.seller_id).maybeSingle();
       if (sellerError) toast('Gagal memuat profil penjual: ' + errTxt(sellerError), 'err');
@@ -174,31 +166,60 @@ const Braga = (() => {
       if (empty) empty.hidden = true;
       if (detail) detail.hidden = false;
       if (own) { const b = [...document.querySelectorAll('button')].find(e => norm(e.textContent) === 'Chat dengan Penjual'); if (b) b.style.display = 'none'; }
-    } else if (q.get('t')) fillAny({ t: q.get('t'), p: q.get('p'), o: q.get('o'), l: q.get('l'), i: q.get('i') });
+    }
   }
 
   async function dashboardNew() {
-    const first = $('.seksi'); if (!first) return;
+    const list = $('[data-dashboard-product-list]'); if (!list) return;
     const q = new URLSearchParams(location.search).get('q');
     let qy = sb.from('products').select('*').order('created_at', { ascending: false }).limit(q ? 24 : 12);
     if (q) qy = qy.ilike('title', likeQ(q));
-    const { data } = await qy;
-    if (!data || !data.length) return;
-    const sec = first.cloneNode(true); sec.querySelector('.seksi__judul').textContent = 'Baru Diposting';
-    const more = sec.querySelector('.seksi__semua'); if (more) more.remove();
-    const row = sec.querySelector('.baris'), tpl = row.querySelector('.card'); row.innerHTML = '';
+    const { data, error } = await qy;
+    const status = list.querySelector('.dashboard-list-status');
+    if (error) {
+      if (status) status.textContent = 'Gagal memuat barang: ' + errTxt(error);
+      toast('Gagal memuat barang: ' + errTxt(error), 'err');
+      return;
+    }
+    if (!data || !data.length) {
+      if (status) status.textContent = q ? 'Tidak ada barang yang cocok dengan pencarian.' : 'Belum ada barang di Supabase.';
+      return;
+    }
+    if (status) status.remove();
     data.forEach(p => {
-      const c = tpl.cloneNode(true); c.dataset.id = p.id;
-      const im = c.querySelector('img'); im.src = p.image_url || BLANK; im.alt = p.title;
-      const b = c.querySelector('.badge'); if (b) b.textContent = p.condition === 'baru' ? 'Baru' : 'Bekas';
-      c.querySelector('.card__rating').textContent = 'Barang baru';
-      c.querySelector('.card__title').textContent = p.title;
-      c.querySelector('.card__price').innerHTML = '<strong></strong>'; c.querySelector('.card__price strong').textContent = rp(p.price);
-      c.querySelector('.card__loc').textContent = '📍 ' + (p.location || 'Area kampus');
-      c.addEventListener('click', () => { location.href = 'produk.html?id=' + p.id; });
-      row.appendChild(c);
+      const card = document.createElement('article');
+      card.className = 'card';
+      card.dataset.id = p.id;
+      const media = document.createElement('div');
+      media.className = 'card__media';
+      const image = document.createElement('img');
+      image.src = p.image_url || BLANK;
+      image.alt = p.title;
+      image.loading = 'lazy';
+      media.appendChild(image);
+      const badge = document.createElement('span');
+      badge.className = 'badge badge--new';
+      badge.textContent = p.condition === 'baru' ? 'Baru' : 'Bekas';
+      media.appendChild(badge);
+      card.appendChild(media);
+      const title = document.createElement('h3');
+      title.className = 'card__title';
+      title.textContent = p.title;
+      card.appendChild(title);
+      const price = document.createElement('div');
+      price.className = 'card__price';
+      const amount = document.createElement('strong');
+      amount.textContent = rp(p.price);
+      price.appendChild(amount);
+      card.appendChild(price);
+      const locationText = document.createElement('div');
+      locationText.className = 'card__loc';
+      locationText.textContent = '📍 ' + (p.location || 'Lokasi belum diisi');
+      card.appendChild(locationText);
+      card.addEventListener('click', () => openProduct(card));
+      list.appendChild(card);
     });
-    first.before(sec); applyQuery();
+    applyQuery();
   }
 
   async function mine() {
@@ -212,7 +233,7 @@ const Braga = (() => {
     data.forEach(p => {
       const c = tpl.cloneNode(true); const h = c.querySelector('h3'); h.textContent = p.title; h.style.cursor = 'pointer';
       const im = c.querySelector('img'); im.src = p.image_url || BLANK; im.alt = p.title; im.style.cursor = 'pointer';
-      [h, im].forEach(e => e.addEventListener('click', () => { location.href = 'produk-saya.html?id=' + p.id; }));
+      [h, im].forEach(e => e.addEventListener('click', () => { location.href = 'marketplace.html?view=detail&id=' + encodeURIComponent(p.id); }));
       c.querySelectorAll('div').forEach(d => { if (!d.children.length && /terjual/i.test(d.textContent)) d.textContent = 'Tawaran aktif'; });
       const btn = [...c.querySelectorAll('button')].find(b => /Edit/.test(b.textContent));
       if (btn) btn.addEventListener('click', () => openSell(p.id));
@@ -475,17 +496,21 @@ const Braga = (() => {
   }
 
   // ---------- Init & penyambungan halaman ----------
-  // Pencarian selalu bermuara di halaman Jelajahi: kuliah / elektronik / kos
-  const JEL = ['perlengkapan-kuliah.html', 'elektronik.html', 'perlengkapan-kos.html'];
   async function doSearch(inp) {
     if (!inp) return;
     const q = inp.value.trim(); if (!q) return;
-    const score = {}; JEL.forEach(p => { score[p] = (INDEX[p] || []).filter(x => match(x, q)).length; });
-    try {
-      const { data } = await sb.from('products').select('category').ilike('title', likeQ(q)).limit(300);
-      (data || []).forEach(r => { score[r.category === 'elektronik' ? 'elektronik.html' : r.category === 'kos' ? 'perlengkapan-kos.html' : 'perlengkapan-kuliah.html']++; });
-    } catch (x) {}
-    const best = JEL.slice().sort((a, b) => score[b] - score[a])[0], target = best + '?q=' + encodeURIComponent(q);
+    const { data, error } = await sb.from('products').select('category').ilike('title', likeQ(q)).limit(300);
+    if (error) {
+      toast('Gagal mencari barang: ' + errTxt(error), 'err');
+      return;
+    }
+    const score = { kos: 0, kuliah: 0, elektronik: 0 };
+    (data || []).forEach(row => {
+      const category = row.category === 'kos' || row.category === 'elektronik' ? row.category : 'kuliah';
+      score[category]++;
+    });
+    const view = Object.keys(score).sort((a, b) => score[b] - score[a])[0];
+    const target = 'marketplace.html?view=' + view + '&q=' + encodeURIComponent(q);
     location.href = target; return target;
   }
 
@@ -493,7 +518,7 @@ const Braga = (() => {
     document.querySelectorAll('[data-toast]').forEach(el => el.addEventListener('click', e => { e.preventDefault(); toast(el.dataset.toast); }));
     const inp = $('#navSearch');
     if (inp) inp.addEventListener('keydown', e => { if (e.key === 'Enter') doSearch(inp); });
-    document.querySelectorAll('.card').forEach(c => c.addEventListener('click', () => openProduct(c, 'produk.html')));
+    document.querySelectorAll('.card').forEach(c => c.addEventListener('click', () => openProduct(c)));
     applyQuery();
   }
 
@@ -513,10 +538,9 @@ const Braga = (() => {
     { id: 'profil', label: 'Profil', href: 'profil.html', icon: 'profil' }
   ];
   const ACTIVE = {
-    'dashboard.html': 'beranda', 'elektronik.html': 'beranda', 'marketplace.html': 'beranda', 'perlengkapan-kos.html': 'beranda',
-    'perlengkapan-kuliah.html': 'beranda', 'produk.html': 'beranda', 'tawaran.html': 'tawaran',
+    'dashboard.html': 'beranda', 'marketplace.html': 'beranda', 'tawaran.html': 'tawaran',
     'jual-barang.html': 'jual', 'chat.html': 'chat', 'profil.html': 'profil', 'akun.html': 'profil',
-    'produk-saya.html': 'profil', 'profil-penjual.html': 'profil', 'logout.html': 'profil'
+    'profil-penjual.html': 'profil', 'logout.html': 'profil'
   };
 
   function mobileUI() {
@@ -539,7 +563,9 @@ const Braga = (() => {
     }
 
     const mi = cari && cari.querySelector('input');
-    if (mi && !CAT[here()]) mi.addEventListener('focus', () => { if (window.matchMedia && window.matchMedia('(max-width: 900px)').matches) location.href = 'perlengkapan-kuliah.html?cari=1'; });
+    if (mi && here() !== 'marketplace.html') mi.addEventListener('focus', () => {
+      if (window.matchMedia && window.matchMedia('(max-width: 900px)').matches) location.href = 'marketplace.html?view=kuliah&cari=1';
+    });
 
     // Navigasi bawah gaya Shopee
     if (document.querySelector('.nav-bawah')) return;
@@ -575,7 +601,6 @@ const Braga = (() => {
     if (page !== 'jual-barang.html') window.addEventListener('message', onSellMsg);
     init();
     if (page === 'dashboard.html') dashboardNew();
-    if (page === 'produk.html' || page === 'produk-saya.html') fillProduct(page);
     if (page === 'tawaran.html') renderPosts();
     if (page === 'profil.html') ownProfile();
     if (page === 'profil-penjual.html') sellerPage();
@@ -597,65 +622,18 @@ const Braga = (() => {
       else if (T[t]) { if (T[t] !== page) go(el, T[t]); }
       else if (t === 'Ya, Logout' || t === 'Ya, Keluar') go(el, '', logout);
       else if (t === 'Update Changes') go(el, '', () => saveFn && saveFn());
-      else if (t.startsWith('Check Barang')) { const c = el.closest('article'); go(el, '', () => openProduct(c, 'produk.html')); }
+      else if (t.startsWith('Check Barang')) { const c = el.closest('article'); go(el, '', () => openProduct(c)); }
       else if (lbl === 'Pesan') go(el, 'chat.html');
       else if (lbl === 'Notifikasi') go(el, '', () => toast('Belum ada notifikasi baru'));
     });
   }
 
-  function jelajahiTabs(page) {
-    const main = $('main'); if (!main || $('#jelajahiTabs')) return;
-    const q = new URLSearchParams(location.search).get('q'), qs = q ? '?q=' + encodeURIComponent(q) : '';
-    const bar = document.createElement('nav'); bar.id = 'jelajahiTabs'; bar.setAttribute('aria-label', 'Jelajahi');
-    bar.style.cssText = 'display:flex;align-items:center;gap:8px;overflow-x:auto;padding:2px 0;font-family:Inter,system-ui,sans-serif';
-    const h = document.createElement('strong'); h.textContent = 'Jelajahi'; h.style.cssText = 'font-size:18px;font-weight:800;color:#111827;margin-right:6px;flex-shrink:0'; bar.appendChild(h);
-    [['perlengkapan-kuliah.html', 'Perlengkapan Kuliah'], ['elektronik.html', 'Elektronik'], ['perlengkapan-kos.html', 'Perlengkapan Kos']].forEach(([href, label]) => {
-      const a = document.createElement('a'), on = href === page;
-      a.href = href + qs; a.textContent = label; if (on) a.setAttribute('aria-current', 'page');
-      a.style.cssText = 'flex-shrink:0;padding:8px 16px;border-radius:999px;font-size:13px;font-weight:600;text-decoration:none;white-space:nowrap;' + (on ? 'background:#4F46E5;color:#fff' : 'background:#EEF0FF;color:#4338CA');
-      bar.appendChild(a);
-    });
-    main.prepend(bar);
-  }
-
-  function listPage() {
-    wirePage();
-    jelajahiTabs(here());
-    if (new URLSearchParams(location.search).get('cari') === '1') { const si = $('#navSearch'); if (si) si.focus(); }
-    const kat = $('#filter-kategori'), urut = $('#filter-urutkan'), grid = $('[aria-label="Daftar Produk"]');
-    if (!grid) return;
-    const GO = { 'Elektronik': 'elektronik.html', 'Elektronik & Gadget': 'elektronik.html', 'Perlengkapan Kuliah': 'perlengkapan-kuliah.html', 'Perlengkapan Kost': 'perlengkapan-kos.html',
-      'Buku & Modul': 'perlengkapan-kuliah.html?kat=buku', 'Alat Medis & Kimia': 'perlengkapan-kuliah.html?kat=medis', 'Peralatan Studio': 'perlengkapan-kuliah.html?kat=studio' };
-    if (kat) kat.addEventListener('change', () => { const t = GO[kat.value]; if (t) location.href = t; });
-    if (urut) urut.addEventListener('change', () => {
-      const price = card => +card.querySelector('.text-xl').textContent.replace(/\D/g, '');
-      const newest = card => Date.parse(card.dataset.createdAt) || 0;
-      [...grid.querySelectorAll('article')]
-        .sort((a, b) => urut.value === 'Harga Terendah' ? price(a) - price(b)
-          : urut.value === 'Harga Tertinggi' ? price(b) - price(a)
-            : newest(b) - newest(a))
-        .forEach(card => grid.appendChild(card));
-    });
-    grid.addEventListener('click', async e => {
-      const c = e.target.closest('article'); if (!c) return; const b = e.target.closest('button');
-      if (!b) {
-        if (c.dataset.id) location.href = 'marketplace.html?view=detail&id=' + encodeURIComponent(c.dataset.id);
-        return;
-      }
-      const nego = b.textContent.trim().startsWith('Nego');
-      if (!c.dataset.seller) return;
-      if (c.dataset.seller === (me() || {}).id) return toast('Ini barang Anda sendiri');
-      if (nego) {
-        const { error } = await sb.from('messages').insert({ receiver_id: c.dataset.seller, product_id: +c.dataset.id, body: 'Halo, apakah masih bisa nego untuk "' + c.dataset.title + '"?' });
-        if (error) return toast('Gagal mengirim: ' + errTxt(error), 'err');
-      }
-      location.href = 'chat.html?to=' + c.dataset.seller + '&p=' + c.dataset.id;
-    });
-    listDb(here(), grid);
-  }
-
   function mergedPage() {
     wirePage();
+    if (new URLSearchParams(location.search).get('cari') === '1') {
+      const search = $('#navSearch');
+      if (search) search.focus();
+    }
     const tabs = [...document.querySelectorAll('[data-view]')];
     const panels = [...document.querySelectorAll('[data-merged-panel]')];
     const params = new URLSearchParams(location.search);
@@ -687,7 +665,7 @@ const Braga = (() => {
           empty.hidden = false;
           if (!hasProduct) empty.textContent = 'Pilih barang dari daftar untuk melihat detailnya. Informasi produk hanya ditampilkan dari Supabase.';
         }
-        if (hasProduct) fillProduct('produk-saya.html');
+        if (hasProduct) fillProduct();
       }
     };
     const setView = (view, changes = {}) => {
@@ -718,7 +696,7 @@ const Braga = (() => {
 
     const RX = { buku: /buku|binder|calculus|kalkulus/i, medis: /bedah|stetoskop|jas lab|medis|kimia/i, studio: /meja gambar|studio|arsitektur|rotring/i };
     const NAME = { buku: 'Buku & Modul', medis: 'Alat Medis & Kimia', studio: 'Peralatan Studio' };
-    panels.filter(panel => panel.dataset.mergedPanel === 'kos' || panel.dataset.mergedPanel === 'kuliah').forEach(panel => {
+    panels.filter(panel => ['kos', 'kuliah', 'elektronik'].includes(panel.dataset.mergedPanel)).forEach(panel => {
       const grid = panel.querySelector('[data-listing-grid]');
       const category = panel.querySelector('[id^=filter-kategori]');
       const sort = panel.querySelector('[id^=filter-urutkan]');
@@ -742,12 +720,11 @@ const Braga = (() => {
         const value = category.value;
         if (value === 'Perlengkapan Kost') return setView('kos');
         if (value === 'Perlengkapan Kuliah') return setView('kuliah');
+        if (value === 'Elektronik' || value === 'Elektronik & Gadget') return setView('elektronik');
         const key = Object.keys(NAME).find(name => NAME[name] === value);
         if (key) {
           setView('kuliah', { kat: key });
           applyCategory(key);
-        } else if (value === 'Elektronik' || value === 'Elektronik & Gadget') {
-          location.href = 'elektronik.html';
         }
       });
       if (sort) sort.addEventListener('change', () => {
@@ -786,7 +763,7 @@ const Braga = (() => {
         }
         location.href = 'chat.html?to=' + card.dataset.seller + '&p=' + card.dataset.id;
       });
-      listDb(categoryKey === 'kos' ? 'perlengkapan-kos.html' : 'perlengkapan-kuliah.html', grid)
+      listDb(categoryKey, grid)
         .then(() => { if (categoryKey === 'kuliah' && initialCategory && RX[initialCategory]) applyCategory(initialCategory); });
     });
     activate(validViews.has(params.get('view')) ? params.get('view') : 'kos');
@@ -824,7 +801,7 @@ const Braga = (() => {
     if (pr) pr.textContent = rp(p.price);
     const lc = leaf.find(e => e !== pr && e.tagName === 'P'); if (lc) lc.textContent = p.location || 'Area kampus';
     c.style.cursor = 'pointer';
-    c.addEventListener('click', e => { e.preventDefault(); location.href = (me() && p.seller_id === me().id ? 'produk-saya.html?id=' : 'produk.html?id=') + p.id; });
+    c.addEventListener('click', e => { e.preventDefault(); location.href = 'marketplace.html?view=detail&id=' + encodeURIComponent(p.id); });
     return c;
   };
   async function ownProfile() {
@@ -926,8 +903,8 @@ const Braga = (() => {
     return card;
   }
 
-  async function listDb(page, grid) {
-    const cat = CAT[page]; if (!cat || !grid) return;
+  async function listDb(cat, grid) {
+    if (!CATNAME[cat] || !grid) return;
     const status = grid.querySelector('[data-list-status]');
     if (status) { status.hidden = false; status.textContent = 'Memuat barang dari Supabase...'; }
     const q = new URLSearchParams(location.search).get('q');
@@ -971,5 +948,5 @@ const Braga = (() => {
     if (e.data.braga === 'sell-done') { closeSell(); toast(e.data.edit ? 'Perubahan disimpan!' : 'Barang berhasil diposting!'); setTimeout(() => location.reload(), 900); }
   }
 
-  return { doSearch, toast, openSell, login, register, logout, guard, init, wirePage, listPage, mergedPage };
+  return { doSearch, toast, openSell, login, register, logout, guard, init, wirePage, mergedPage };
 })();
