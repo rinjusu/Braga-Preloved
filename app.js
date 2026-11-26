@@ -10,6 +10,7 @@ const Braga = (() => {
   const me = () => rd('braga_user');
   const $ = s => document.querySelector(s);
   const norm = t => t.replace(/\s+/g, ' ').trim();
+  const errTxt = e => /permission denied/i.test(e.message) ? 'Izin database belum diatur. Jalankan SQL terbaru (supabase-setup.sql) di Supabase.' : e.message;
   const rp = n => 'Rp ' + Number(n).toLocaleString('id-ID');
   const BLANK = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><rect width="400" height="300" fill="#E5E7EB"/></svg>');
   const words = q => q.toLowerCase().split(/\s+/).filter(Boolean);
@@ -274,13 +275,13 @@ const Braga = (() => {
         for (const file of newFiles) {
           const path = me().id + '/' + Date.now() + '-' + imgs.length + '-' + file.name.replace(/[^\w.\-]/g, '_');
           const { error: ue } = await sb.storage.from('produk').upload(path, file);
-          if (ue) return fail('Gagal upload foto: ' + ue.message);
+          if (ue) return fail('Gagal upload foto: ' + errTxt(ue));
           imgs.push(sb.storage.from('produk').getPublicUrl(path).data.publicUrl);
         }
       }
       const row = { title: v('judul'), price: +n, condition: v('kondisi'), category: v('kategori'), description: v('deskripsi'), image_url: imgs[0] || null, images: imgs, location: loc };
       const res = editId ? await sb.from('products').update(row).eq('id', editId) : await sb.from('products').insert(Object.assign({ seller_id: me().id }, row));
-      if (res.error) return fail('Gagal menyimpan: ' + res.error.message);
+      if (res.error) return fail('Gagal menyimpan: ' + errTxt(res.error));
       if (modal) { parent.postMessage({ braga: 'sell-done', edit: !!editId }, location.origin); return; }
       toast(editId ? 'Perubahan disimpan!' : 'Barang berhasil diposting!'); setTimeout(() => { location.href = 'tawaran.html'; }, 900);
     });
@@ -333,15 +334,19 @@ const Braga = (() => {
     const send = async () => {
       const t = inp.value.trim(); if (!t || !peer) return; inp.value = '';
       const { data, error } = await sb.from('messages').insert({ receiver_id: peer, body: t, product_id: prod ? +prod : null }).select().single();
-      if (error) { inp.value = t; return toast('Gagal mengirim: ' + error.message, 'err'); }
+      if (error) { inp.value = t; return toast('Gagal mengirim: ' + errTxt(error), 'err'); }
       if (!have(data.id)) { msgs.push(data); box.appendChild(bubble(data)); box.scrollTop = box.scrollHeight; renderContacts(); }
     };
     inp.addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
-    const bt = [...document.querySelectorAll('[data-purpose=chat-input-container] button')].pop(); if (bt) bt.addEventListener('click', send);
+    document.querySelectorAll('[data-purpose=chat-input-container] button').forEach(b => b.addEventListener('click', () => toast('Fitur ' + (b.title || 'ini') + ' belum tersedia')));
+    const grp = inp.nextElementSibling, sbtn = document.createElement('button');
+    sbtn.type = 'button'; sbtn.title = 'Kirim'; sbtn.setAttribute('aria-label', 'Kirim pesan'); sbtn.textContent = '➤';
+    sbtn.style.cssText = 'color:#5842BE;font-size:16px;line-height:1;padding:4px 6px;cursor:pointer;background:none;border:0'; sbtn.addEventListener('click', send);
+    if (grp) grp.prepend(sbtn);
     const si = $('aside input'); if (si) si.addEventListener('input', () => { [...list.children].forEach(c => { const h = c.querySelector('h4'); c.style.display = !h || h.textContent.toLowerCase().includes(si.value.toLowerCase()) ? '' : 'none'; }); });
     const info = hd.firstElementChild; info.style.cursor = 'pointer'; info.addEventListener('click', () => { if (peer) location.href = 'profil-penjual.html?id=' + peer; });
     const { data, error: merr } = await sb.from('messages').select('*').or('sender_id.eq.' + u.id + ',receiver_id.eq.' + u.id).order('created_at'); msgs = data || [];
-    if (merr) toast('Chat belum siap: ' + merr.message + ' (jalankan SQL upgrade di Supabase)', 'err');
+    if (merr) toast('Chat belum siap: ' + errTxt(merr), 'err');
     await loadNames([...new Set(msgs.map(other).concat(peer ? [peer] : []))]);
     await loadProds([...new Set(msgs.map(m => m.product_id).concat(prod ? [+prod] : []))]);
     if (!peer && msgs.length) peer = other(msgs[msgs.length - 1]);
@@ -360,12 +365,12 @@ const Braga = (() => {
     saveFn = async () => {
       const name = ((f ? f.value : '') + ' ' + (l ? l.value : '')).trim() || u.name;
       const { error } = await sb.from('profiles').update({ name }).eq('id', u.id);
-      if (error) return toast('Gagal menyimpan: ' + error.message, 'err');
+      if (error) return toast('Gagal menyimpan: ' + errTxt(error), 'err');
       wr('braga_user', Object.assign({}, u, { name })); let msg = 'Perubahan disimpan';
       const mail = e ? e.value.trim() : u.email;
       if (mail && mail !== u.email) {
         const { error: ee } = await sb.auth.updateUser({ email: mail });
-        if (ee) return toast('Nama disimpan, tapi gagal ubah email: ' + ee.message, 'err');
+        if (ee) return toast('Nama disimpan, tapi gagal ubah email: ' + errTxt(ee), 'err');
         msg = 'Nama disimpan. Cek email baru Anda untuk konfirmasi perubahan email.';
       }
       toast(msg); setTimeout(() => location.reload(), 1500);
@@ -462,7 +467,7 @@ const Braga = (() => {
       if (c.dataset.seller === (me() || {}).id) return toast('Ini barang Anda sendiri');
       if (nego) {
         const { error } = await sb.from('messages').insert({ receiver_id: c.dataset.seller, product_id: +c.dataset.id, body: 'Halo, apakah masih bisa nego untuk "' + c.dataset.title + '"?' });
-        if (error) return toast('Gagal mengirim: ' + error.message, 'err');
+        if (error) return toast('Gagal mengirim: ' + errTxt(error), 'err');
       }
       location.href = 'chat.html?to=' + c.dataset.seller + '&p=' + c.dataset.id;
     });
@@ -525,7 +530,7 @@ const Braga = (() => {
     fb.addEventListener('click', async e => {
       e.stopImmediatePropagation();
       const r = on ? await sb.from('follows').delete().eq('seller_id', id).eq('follower_id', u.id) : await sb.from('follows').insert({ seller_id: id, follower_id: u.id });
-      if (r.error) return toast('Gagal: ' + r.error.message, 'err');
+      if (r.error) return toast('Gagal: ' + errTxt(r.error), 'err');
       on = !on; fc += on ? 1 : -1; stat('Followers', fc); paint();
     }, true);
     const sel = document.createElement('select'); sel.className = 'w-full rounded-lg border border-slate-200 px-3 py-2 text-sm mb-2';
@@ -533,7 +538,7 @@ const Braga = (() => {
     form.addEventListener('submit', async e => {
       e.preventDefault(); e.stopImmediatePropagation(); const body = ta.value.trim(); if (!body) return;
       const { error } = await sb.from('reviews').insert({ seller_id: id, reviewer_id: u.id, rating: +sel.value, body });
-      if (error) return toast(error.code === '23505' ? 'Anda sudah memberi ulasan untuk penjual ini' : 'Gagal: ' + error.message, 'err');
+      if (error) return toast(error.code === '23505' ? 'Anda sudah memberi ulasan untuk penjual ini' : 'Gagal: ' + errTxt(error), 'err');
       toast('Ulasan terkirim'); setTimeout(() => location.reload(), 600);
     }, true);
     const { data: p } = await sb.from('profiles').select('id,name').eq('id', id).maybeSingle();
