@@ -691,73 +691,91 @@ const Braga = (() => {
       tabs[next].focus();
       setView(tabs[next].dataset.view);
     });
-    const RX = { buku: /buku|binder|calculus|kalkulus/i, medis: /bedah|stetoskop|jas lab|medis|kimia/i, studio: /meja gambar|studio|arsitektur|rotring/i };
-    const NAME = { buku: 'Buku & Modul', medis: 'Alat Medis & Kimia', studio: 'Peralatan Studio', lainnya: 'Lainnya' };
-    const CATEGORIES = { kos: 'Perlengkapan Kost', kuliah: 'Perlengkapan Kuliah', elektronik: 'Elektronik & Gadget' };
-    const applyCategory = (grid, key) => {
-      const expression = RX[key];
+    const SUBCATEGORIES = new Set(['buku', 'medis', 'studio']);
+    const MAIN_CATEGORIES = new Set(['kos', 'kuliah', 'elektronik', 'lainnya']);
+    const setPreference = (key, value) => {
+      const next = new URLSearchParams(location.search);
+      if (value) next.set(key, value);
+      else next.delete(key);
+      history.pushState(null, '', location.pathname + '?' + next.toString());
+    };
+    const applyFilters = (grid, view) => {
+      if (!grid) return;
+      const current = new URLSearchParams(location.search);
+      const selectedCategory = view === 'kuliah' ? current.get('kat') : null;
+      const selectedCondition = current.get('condition') || 'all';
       const cards = [...grid.querySelectorAll('article')];
       cards.forEach(card => {
-        const categoryMatches = card.dataset.category === key;
-        const legacyMatches = card.dataset.category === 'kuliah' && expression && expression.test(card.textContent);
-        card.style.display = !key || categoryMatches || legacyMatches ? '' : 'none';
+        const category = card.dataset.category;
+        const isKuliahItem = category === 'kuliah' || SUBCATEGORIES.has(category);
+        const categoryMatches = !selectedCategory
+          || (selectedCategory === 'kuliah' && isKuliahItem)
+          || (selectedCategory === category)
+          || (SUBCATEGORIES.has(selectedCategory) && category === 'kuliah'
+            && new RegExp(selectedCategory === 'buku' ? 'buku|binder|calculus|kalkulus'
+              : selectedCategory === 'medis' ? 'bedah|stetoskop|jas lab|medis|kimia'
+                : 'meja gambar|studio|arsitektur|rotring', 'i').test(card.textContent));
+        const conditionMatches = selectedCondition === 'all' || card.dataset.condition === selectedCondition;
+        card.style.display = categoryMatches && conditionMatches ? '' : 'none';
       });
       const status = grid.querySelector('[data-list-status]');
       if (status) {
         const visible = cards.some(card => card.style.display !== 'none');
-        status.hidden = visible;
-        if (!visible && !status.textContent.startsWith('Memuat')) {
-          status.textContent = key ? 'Belum ada barang yang sesuai dengan kategori ini.' : 'Belum ada barang di kategori ini.';
+        if (visible) status.hidden = true;
+        else if (!status.textContent.startsWith('Gagal') && !status.textContent.startsWith('Memuat')) {
+          status.hidden = false;
+          status.textContent = 'Tidak ada barang yang sesuai dengan filter ini.';
         }
       }
+      const sort = grid.closest('[data-merged-panel]')?.querySelector('[id^=filter-urutkan]');
+      if (sort) sort.value = current.get('sort') || 'price-asc';
+      const ordered = cards.slice().sort((a, b) => {
+        if (sort?.value === 'price-desc') return Number(b.dataset.price) - Number(a.dataset.price);
+        if (sort?.value === 'newest') return Date.parse(b.dataset.createdAt) - Date.parse(a.dataset.createdAt);
+        return Number(a.dataset.price) - Number(b.dataset.price);
+      });
+      ordered.forEach(card => grid.appendChild(card));
     };
-    const applyActiveCategory = () => {
+    const applyActiveFilters = () => {
       const current = new URLSearchParams(location.search);
-      if (current.get('view') !== 'kuliah') return;
-      const key = current.get('kat');
-      if (!key || (!RX[key] && key !== 'lainnya')) return;
-      const panel = document.querySelector('[data-merged-panel="kuliah"]');
-      const grid = panel && panel.querySelector('[data-listing-grid]');
-      if (grid) applyCategory(grid, key);
-    };
-    const syncCategorySelections = view => {
-      const current = new URLSearchParams(location.search);
-      const key = current.get('kat');
-      const selected = view === 'kuliah' && key && NAME[key] ? NAME[key] : CATEGORIES[view];
-      if (!selected) return;
+      panels.filter(panel => panel.dataset.listingGrid || panel.querySelector('[data-listing-grid]')).forEach(panel => {
+        const view = panel.dataset.mergedPanel;
+        applyFilters(panel.querySelector('[data-listing-grid]'), view);
+      });
+      const categoryValue = current.get('view') === 'kuliah'
+        ? current.get('kat') || 'kuliah'
+        : current.get('view') || 'kos';
       panels.forEach(panel => {
-        const select = panel.querySelector('[id^=filter-kategori]');
-        if (select && [...select.options].some(option => option.textContent.trim() === selected)) select.value = selected;
+        const category = panel.querySelector('[id^=filter-kategori]');
+        const condition = panel.querySelector('[id^=filter-kelayakan]');
+        const sort = panel.querySelector('[id^=filter-urutkan]');
+        if (category) category.value = categoryValue;
+        if (condition) condition.value = current.get('condition') || 'all';
+        if (sort) sort.value = current.get('sort') || 'price-asc';
       });
     };
     const activateView = view => {
       activate(view);
-      syncCategorySelections(new URLSearchParams(location.search).get('view') || view);
-      applyActiveCategory();
+      applyActiveFilters();
     };
-    panels.filter(panel => ['kos', 'kuliah', 'elektronik'].includes(panel.dataset.mergedPanel)).forEach(panel => {
+    panels.filter(panel => ['kos', 'kuliah', 'elektronik', 'lainnya'].includes(panel.dataset.mergedPanel)).forEach(panel => {
       const grid = panel.querySelector('[data-listing-grid]');
       const category = panel.querySelector('[id^=filter-kategori]');
+      const condition = panel.querySelector('[id^=filter-kelayakan]');
       const sort = panel.querySelector('[id^=filter-urutkan]');
       const categoryKey = panel.dataset.mergedPanel;
       if (category) category.addEventListener('change', () => {
         const value = category.value;
-        const key = Object.keys(NAME).find(name => NAME[name] === value);
-        if (key) {
-          setView('kuliah', { kat: key });
-          return;
-        }
-        const view = Object.keys(CATEGORIES).find(name => CATEGORIES[name] === value || (name === 'elektronik' && value === 'Elektronik'));
-        if (view) setView(view);
+        if (SUBCATEGORIES.has(value)) return setView('kuliah', { kat: value });
+        if (MAIN_CATEGORIES.has(value)) return setView(value);
+      });
+      if (condition) condition.addEventListener('change', () => {
+        setPreference('condition', condition.value === 'all' ? '' : condition.value);
+        applyActiveFilters();
       });
       if (sort) sort.addEventListener('change', () => {
-        const price = card => +card.querySelector('.text-xl').textContent.replace(/\D/g, '');
-        const newest = card => Date.parse(card.dataset.createdAt) || 0;
-        [...grid.querySelectorAll('article')]
-          .sort((a, b) => sort.value === 'Harga Terendah' ? price(a) - price(b)
-            : sort.value === 'Harga Tertinggi' ? price(b) - price(a)
-              : newest(b) - newest(a))
-          .forEach(card => grid.appendChild(card));
+        setPreference('sort', sort.value === 'price-asc' ? '' : sort.value);
+        applyActiveFilters();
       });
       grid.addEventListener('click', async e => {
         const card = e.target.closest('article');
@@ -786,7 +804,7 @@ const Braga = (() => {
         }
         location.href = 'chat.html?to=' + card.dataset.seller + '&p=' + card.dataset.id;
       });
-      listDb(categoryKey, grid).then(applyActiveCategory);
+      listDb(categoryKey, grid).then(applyActiveFilters);
     });
     window.addEventListener('popstate', () => {
       const view = new URLSearchParams(location.search).get('view') || 'kos';
@@ -890,6 +908,8 @@ const Braga = (() => {
     card.dataset.title = p.title;
     card.dataset.createdAt = p.created_at || '';
     card.dataset.category = p.category || category;
+    card.dataset.condition = p.condition || '';
+    card.dataset.price = String(p.price || 0);
 
     const content = make('div');
     const imageBox = make('div', 'relative w-full aspect-[4/3] rounded-xl overflow-hidden bg-slate-100 mb-3.5');
@@ -898,13 +918,14 @@ const Braga = (() => {
     image.alt = p.title;
     image.loading = 'lazy';
     imageBox.appendChild(image);
-    const badge = make('span', 'inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-white/95 text-indigo-700 shadow-xs backdrop-blur-xs', CATNAME[category] || 'Lainnya');
+    const categoryLabel = CATNAME[p.category] || p.category || CATNAME[category] || 'Lainnya';
+    const badge = make('span', 'inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-white/95 text-indigo-700 shadow-xs backdrop-blur-xs', categoryLabel);
     const badgeWrap = make('div', 'absolute top-2.5 left-2.5');
     badgeWrap.appendChild(badge);
     imageBox.appendChild(badgeWrap);
     content.appendChild(imageBox);
 
-    content.appendChild(make('p', 'text-[11px] font-bold tracking-wider text-slate-400 uppercase', CATNAME[p.category] || p.category || CATNAME[category] || 'Lainnya'));
+    content.appendChild(make('p', 'text-[11px] font-bold tracking-wider text-slate-400 uppercase', categoryLabel));
     const title = make('h2', 'mt-1 text-base font-bold text-slate-900 leading-snug line-clamp-2', p.title);
     title.title = p.title;
     content.appendChild(title);
@@ -935,8 +956,9 @@ const Braga = (() => {
     const status = grid.querySelector('[data-list-status]');
     if (status) { status.hidden = false; status.textContent = 'Memuat barang dari Supabase...'; }
     const q = new URLSearchParams(location.search).get('q');
+    const includedCategories = cat === 'kuliah' ? ['kuliah', 'buku', 'medis', 'studio'] : [cat];
     let qy = sb.from('products').select('*')
-      .in('category', cat === 'kuliah' ? ['kuliah', 'buku', 'medis', 'studio', 'lainnya'] : [cat])
+      .in('category', includedCategories)
       .order('created_at', { ascending: false }).limit(24);
     if (q) qy = qy.ilike('title', likeQ(q));
     const { data, error } = await qy;

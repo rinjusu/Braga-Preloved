@@ -95,6 +95,7 @@
     <button id="tab-kos" type="button" role="tab" aria-controls="panel-kos" aria-selected="true" data-view="kos">Perlengkapan Kos</button>
     <button id="tab-kuliah" type="button" role="tab" aria-controls="panel-kuliah" aria-selected="false" data-view="kuliah" tabindex="-1">Perlengkapan Kuliah</button>
     <button id="tab-elektronik" type="button" role="tab" aria-controls="panel-elektronik" aria-selected="false" data-view="elektronik" tabindex="-1">Elektronik</button>
+    <button id="tab-lainnya" type="button" role="tab" aria-controls="panel-lainnya" aria-selected="false" data-view="lainnya" tabindex="-1">Lainnya</button>
     <button id="tab-detail" type="button" role="tab" aria-controls="panel-detail" aria-selected="false" data-view="detail" tabindex="-1">Detail Barang</button>
   </nav>
   <section id="panel-kos" role="tabpanel" aria-labelledby="tab-kos" data-merged-panel="kos">
@@ -102,47 +103,25 @@
 <!-- BEGIN: FilterBar -->
 <section aria-label="Filter dan Pengurutan" class="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-xs">
 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-<!-- Filter: Area -->
-<div class="space-y-1.5">
-<label class="block text-[11px] font-bold tracking-wider text-slate-500 uppercase" for="filter-area">
-            Area
-          </label>
-<div class="relative">
-<select class="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-slate-50 py-2.5 pl-3.5 pr-10 text-sm font-medium text-slate-700 transition focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500" id="filter-area">
-<option selected="">Terdekat</option>
-<option>Kampus Barat</option>
-<option>Kampus Timur</option>
-<option>Semua Area</option>
-</select>
-<div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400">
-<svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
-</div>
-</div>
-</div>
 <!-- Filter: Kategori -->
 <div class="space-y-1.5">
 <label class="block text-[11px] font-bold tracking-wider text-slate-500 uppercase" for="filter-kategori">
             Kategori
           </label>
 <div class="relative">
-<select class="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-slate-50 py-2.5 pl-3.5 pr-10 text-sm font-medium text-slate-700 transition focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500" id="filter-kategori"><option selected="">Perlengkapan Kost</option><option>Perlengkapan Kuliah</option><option>Elektronik &amp; Gadget</option><option>Buku &amp; Modul</option><option>Alat Medis &amp; Kimia</option><option>Peralatan Studio</option><option>Lainnya</option></select>
+<select class="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-slate-50 py-2.5 pl-3.5 pr-10 text-sm font-medium text-slate-700 transition focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500" id="filter-kategori"><option value="kuliah">Perlengkapan Kuliah</option><option value="buku">Buku &amp; Modul</option><option value="medis">Alat Medis &amp; Kimia</option><option value="studio">Peralatan Studio</option><option value="elektronik">Elektronik</option><option value="kos" selected>Perlengkapan Kos</option><option value="lainnya">Lainnya</option></select>
 <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400">
 <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
 </div>
 </div>
 </div>
-<!-- Filter: Tingkat Kelayakan -->
+<!-- Filter: Kondisi -->
 <div class="space-y-1.5">
 <label class="block text-[11px] font-bold tracking-wider text-slate-500 uppercase" for="filter-kelayakan">
-            Tingkat Kelayakan
+            Kondisi
           </label>
 <div class="relative">
-<select class="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-slate-50 py-2.5 pl-3.5 pr-10 text-sm font-medium text-slate-700 transition focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500" id="filter-kelayakan">
-<option selected="">Semua Tingkat</option>
-<option>Seperti Baru (Like New)</option>
-<option>Sangat Layak Pakai</option>
-<option>Perlu Perbaikan Kecil</option>
-</select>
+<select class="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-slate-50 py-2.5 pl-3.5 pr-10 text-sm font-medium text-slate-700 transition focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500" id="filter-kelayakan"><option value="all" selected>Semua Kondisi</option><option value="baru">Baru</option><option value="bekas">Bekas</option></select>
 <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400">
 <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
 </div>
@@ -154,12 +133,7 @@
             Urutkan Berdasarkan
           </label>
 <div class="relative">
-<select class="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-slate-50 py-2.5 pl-3.5 pr-10 text-sm font-medium text-slate-700 transition focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500" id="filter-urutkan">
-<option selected="">Harga Terendah</option>
-<option>Harga Tertinggi</option>
-<option>Paling Baru Diupload</option>
-
-</select>
+<select class="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-slate-50 py-2.5 pl-3.5 pr-10 text-sm font-medium text-slate-700 transition focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500" id="filter-urutkan"><option value="price-asc" selected>Harga Terendah</option><option value="price-desc">Harga Tertinggi</option><option value="newest">Paling Baru Diupload</option></select>
 <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400">
 <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
 </div>
@@ -178,47 +152,25 @@
 <!-- BEGIN: FilterBar -->
 <section aria-label="Filter dan Pengurutan" class="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-xs">
 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-<!-- Filter: Area -->
-<div class="space-y-1.5">
-<label class="block text-[11px] font-bold tracking-wider text-slate-500 uppercase" for="filter-area-kuliah">
-            Area
-          </label>
-<div class="relative">
-<select class="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-slate-50 py-2.5 pl-3.5 pr-10 text-sm font-medium text-slate-700 transition focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500" id="filter-area-kuliah">
-<option selected="">Terdekat</option>
-<option>Kampus Barat</option>
-<option>Kampus Timur</option>
-<option>Semua Area</option>
-</select>
-<div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400">
-<svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
-</div>
-</div>
-</div>
 <!-- Filter: Kategori -->
 <div class="space-y-1.5">
 <label class="block text-[11px] font-bold tracking-wider text-slate-500 uppercase" for="filter-kategori-kuliah">
             Kategori
           </label>
 <div class="relative">
-<select class="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-slate-50 py-2.5 pl-3.5 pr-10 text-sm font-medium text-slate-700 transition focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500" id="filter-kategori-kuliah"><option>Perlengkapan Kost</option><option selected="">Perlengkapan Kuliah</option><option>Elektronik &amp; Gadget</option><option>Buku &amp; Modul</option><option>Alat Medis &amp; Kimia</option><option>Peralatan Studio</option><option>Lainnya</option></select>
+<select class="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-slate-50 py-2.5 pl-3.5 pr-10 text-sm font-medium text-slate-700 transition focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500" id="filter-kategori-kuliah"><option value="kuliah" selected>Perlengkapan Kuliah</option><option value="buku">Buku &amp; Modul</option><option value="medis">Alat Medis &amp; Kimia</option><option value="studio">Peralatan Studio</option><option value="elektronik">Elektronik</option><option value="kos">Perlengkapan Kos</option><option value="lainnya">Lainnya</option></select>
 <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400">
 <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
 </div>
 </div>
 </div>
-<!-- Filter: Tingkat Kelayakan -->
+<!-- Filter: Kondisi -->
 <div class="space-y-1.5">
 <label class="block text-[11px] font-bold tracking-wider text-slate-500 uppercase" for="filter-kelayakan-kuliah">
-            Tingkat Kelayakan
+            Kondisi
           </label>
 <div class="relative">
-<select class="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-slate-50 py-2.5 pl-3.5 pr-10 text-sm font-medium text-slate-700 transition focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500" id="filter-kelayakan-kuliah">
-<option selected="">Semua Tingkat</option>
-<option>Seperti Baru (Like New)</option>
-<option>Sangat Layak Pakai</option>
-<option>Perlu Perbaikan Kecil</option>
-</select>
+<select class="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-slate-50 py-2.5 pl-3.5 pr-10 text-sm font-medium text-slate-700 transition focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500" id="filter-kelayakan-kuliah"><option value="all" selected>Semua Kondisi</option><option value="baru">Baru</option><option value="bekas">Bekas</option></select>
 <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400">
 <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
 </div>
@@ -230,12 +182,7 @@
             Urutkan Berdasarkan
           </label>
 <div class="relative">
-<select class="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-slate-50 py-2.5 pl-3.5 pr-10 text-sm font-medium text-slate-700 transition focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500" id="filter-urutkan-kuliah">
-<option selected="">Harga Terendah</option>
-<option>Harga Tertinggi</option>
-<option>Paling Baru Diupload</option>
-
-</select>
+<select class="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-slate-50 py-2.5 pl-3.5 pr-10 text-sm font-medium text-slate-700 transition focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500" id="filter-urutkan-kuliah"><option value="price-asc" selected>Harga Terendah</option><option value="price-desc">Harga Tertinggi</option><option value="newest">Paling Baru Diupload</option></select>
 <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400">
 <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
 </div>
@@ -253,47 +200,25 @@
   <section id="panel-elektronik" role="tabpanel" aria-labelledby="tab-elektronik" data-merged-panel="elektronik" hidden>
 <section aria-label="Filter dan Pengurutan" class="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-xs">
 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-<!-- Filter: Area -->
-<div class="space-y-1.5">
-<label class="block text-[11px] font-bold tracking-wider text-slate-500 uppercase" for="filter-area-elektronik">
-            Area
-          </label>
-<div class="relative">
-<select class="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-slate-50 py-2.5 pl-3.5 pr-10 text-sm font-medium text-slate-700 transition focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500" id="filter-area-elektronik">
-<option selected="">Terdekat</option>
-<option>Kampus Barat</option>
-<option>Kampus Timur</option>
-<option>Semua Area</option>
-</select>
-<div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400">
-<svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
-</div>
-</div>
-</div>
 <!-- Filter: Kategori -->
 <div class="space-y-1.5">
 <label class="block text-[11px] font-bold tracking-wider text-slate-500 uppercase" for="filter-kategori-elektronik">
             Kategori
           </label>
 <div class="relative">
-<select class="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-slate-50 py-2.5 pl-3.5 pr-10 text-sm font-medium text-slate-700 transition focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500" id="filter-kategori-elektronik"><option>Perlengkapan Kost</option><option>Perlengkapan Kuliah</option><option selected="">Elektronik &amp; Gadget</option><option>Buku &amp; Modul</option><option>Alat Medis &amp; Kimia</option><option>Peralatan Studio</option><option>Lainnya</option></select>
+<select class="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-slate-50 py-2.5 pl-3.5 pr-10 text-sm font-medium text-slate-700 transition focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500" id="filter-kategori-elektronik"><option value="kuliah">Perlengkapan Kuliah</option><option value="buku">Buku &amp; Modul</option><option value="medis">Alat Medis &amp; Kimia</option><option value="studio">Peralatan Studio</option><option value="elektronik" selected>Elektronik</option><option value="kos">Perlengkapan Kos</option><option value="lainnya">Lainnya</option></select>
 <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400">
 <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
 </div>
 </div>
 </div>
-<!-- Filter: Tingkat Kelayakan -->
+<!-- Filter: Kondisi -->
 <div class="space-y-1.5">
 <label class="block text-[11px] font-bold tracking-wider text-slate-500 uppercase" for="filter-kelayakan-elektronik">
-            Tingkat Kelayakan
+            Kondisi
           </label>
 <div class="relative">
-<select class="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-slate-50 py-2.5 pl-3.5 pr-10 text-sm font-medium text-slate-700 transition focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500" id="filter-kelayakan-elektronik">
-<option selected="">Semua Tingkat</option>
-<option>Seperti Baru (Like New)</option>
-<option>Sangat Layak Pakai</option>
-<option>Perlu Perbaikan Kecil</option>
-</select>
+<select class="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-slate-50 py-2.5 pl-3.5 pr-10 text-sm font-medium text-slate-700 transition focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500" id="filter-kelayakan-elektronik"><option value="all" selected>Semua Kondisi</option><option value="baru">Baru</option><option value="bekas">Bekas</option></select>
 <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400">
 <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
 </div>
@@ -305,12 +230,7 @@
             Urutkan Berdasarkan
           </label>
 <div class="relative">
-<select class="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-slate-50 py-2.5 pl-3.5 pr-10 text-sm font-medium text-slate-700 transition focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500" id="filter-urutkan-elektronik">
-<option selected="">Harga Terendah</option>
-<option>Harga Tertinggi</option>
-<option>Paling Baru Diupload</option>
-
-</select>
+<select class="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-slate-50 py-2.5 pl-3.5 pr-10 text-sm font-medium text-slate-700 transition focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500" id="filter-urutkan-elektronik"><option value="price-asc" selected>Harga Terendah</option><option value="price-desc">Harga Tertinggi</option><option value="newest">Paling Baru Diupload</option></select>
 <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400">
 <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
 </div>
@@ -319,6 +239,50 @@
 </div>
 </section>
     <section aria-label="Daftar Produk Elektronik" data-listing-grid="elektronik" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"><p class="col-span-full py-8 text-center text-sm text-slate-500" data-list-status>Memuat barang dari Supabase...</p></section>
+  </section>
+
+  <section id="panel-lainnya" role="tabpanel" aria-labelledby="tab-lainnya" data-merged-panel="lainnya" hidden>
+<section aria-label="Filter dan Pengurutan" class="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-xs">
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+<!-- Filter: Kategori -->
+<div class="space-y-1.5">
+<label class="block text-[11px] font-bold tracking-wider text-slate-500 uppercase" for="filter-kategori-lainnya">
+            Kategori
+          </label>
+<div class="relative">
+<select class="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-slate-50 py-2.5 pl-3.5 pr-10 text-sm font-medium text-slate-700 transition focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500" id="filter-kategori-lainnya"><option value="kuliah">Perlengkapan Kuliah</option><option value="buku">Buku &amp; Modul</option><option value="medis">Alat Medis &amp; Kimia</option><option value="studio">Peralatan Studio</option><option value="elektronik">Elektronik</option><option value="kos">Perlengkapan Kos</option><option value="lainnya" selected>Lainnya</option></select>
+<div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400">
+<svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+</div>
+</div>
+</div>
+<!-- Filter: Kondisi -->
+<div class="space-y-1.5">
+<label class="block text-[11px] font-bold tracking-wider text-slate-500 uppercase" for="filter-kelayakan-lainnya">
+            Kondisi
+          </label>
+<div class="relative">
+<select class="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-slate-50 py-2.5 pl-3.5 pr-10 text-sm font-medium text-slate-700 transition focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500" id="filter-kelayakan-lainnya"><option value="all" selected>Semua Kondisi</option><option value="baru">Baru</option><option value="bekas">Bekas</option></select>
+<div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400">
+<svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+</div>
+</div>
+</div>
+<!-- Filter: Urutkan -->
+<div class="space-y-1.5">
+<label class="block text-[11px] font-bold tracking-wider text-slate-500 uppercase" for="filter-urutkan-lainnya">
+            Urutkan Berdasarkan
+          </label>
+<div class="relative">
+<select class="w-full appearance-none rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-slate-50 py-2.5 pl-3.5 pr-10 text-sm font-medium text-slate-700 transition focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500" id="filter-urutkan-lainnya"><option value="price-asc" selected>Harga Terendah</option><option value="price-desc">Harga Tertinggi</option><option value="newest">Paling Baru Diupload</option></select>
+<div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400">
+<svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
+</div>
+</div>
+</div>
+</div>
+</section>
+    <section aria-label="Daftar Produk Lainnya" data-listing-grid="lainnya" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"><p class="col-span-full py-8 text-center text-sm text-slate-500" data-list-status>Memuat barang dari Supabase...</p></section>
   </section>
   <section id="panel-detail" role="tabpanel" aria-labelledby="tab-detail" data-merged-panel="detail" hidden>
     <div id="product-detail-empty" class="rounded-2xl border border-slate-200 bg-slate-50 p-8 text-center text-sm text-slate-600">
