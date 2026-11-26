@@ -26,7 +26,7 @@ const Braga = (() => {
   const ini = n => norm(n || '?').split(' ').map(w => w[0]).join('').replace(/[^A-Za-z0-9]/g, '').slice(0, 2).toUpperCase() || '?';
   const avatar = n => 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96"><rect width="96" height="96" fill="#E4E3FA"/><text x="48" y="62" font-family="Arial,sans-serif" font-size="38" font-weight="700" text-anchor="middle" fill="#5842BE">' + ini(n) + '</text></svg>');
   const ago = d => { const s = (Date.now() - new Date(d)) / 1000; return s < 3600 ? Math.max(1, Math.round(s / 60)) + ' menit lalu' : s < 86400 ? Math.round(s / 3600) + ' jam lalu' : Math.round(s / 86400) + ' hari lalu'; };
-  const CATNAME = { elektronik: 'Elektronik', kuliah: 'Perlengkapan Kuliah', kos: 'Perlengkapan Kos', lainnya: 'Lainnya' };
+  const CATNAME = { elektronik: 'Elektronik', kuliah: 'Perlengkapan Kuliah', kos: 'Perlengkapan Kos', buku: 'Buku & Modul', medis: 'Alat Medis & Kimia', studio: 'Peralatan Studio', lainnya: 'Lainnya' };
   const likeQ = q => '%' + q.replace(/[%,_]/g, ' ').trim() + '%';
 
   function toast(msg, type) {
@@ -644,7 +644,6 @@ const Braga = (() => {
       if (view !== 'detail') {
         ['id', 't', 'p', 'o', 'l', 'i'].forEach(key => next.delete(key));
       }
-      if (view === 'kos') next.delete('kat');
       return next;
     };
     const activate = view => {
@@ -670,14 +669,16 @@ const Braga = (() => {
     };
     const setView = (view, changes = {}) => {
       const next = cleanParams(view);
+      if (view !== 'kuliah' || !changes.kat) next.delete('kat');
       Object.entries(changes).forEach(([key, value]) => {
         if (value === null) next.delete(key);
         else next.set(key, value);
       });
       history.pushState(null, '', location.pathname + '?' + next.toString());
-      if (changes.kat) params.set('kat', changes.kat);
       params.set('view', view);
-      activate(view);
+      if (view === 'kuliah' && changes.kat) params.set('kat', changes.kat);
+      else params.delete('kat');
+      activateView(view);
     };
     tabs.forEach(tab => tab.addEventListener('click', () => setView(tab.dataset.view)));
     document.addEventListener('keydown', e => {
@@ -690,42 +691,64 @@ const Braga = (() => {
       tabs[next].focus();
       setView(tabs[next].dataset.view);
     });
-    window.addEventListener('popstate', () => {
-      activate(new URLSearchParams(location.search).get('view') || 'kos');
-    });
-
     const RX = { buku: /buku|binder|calculus|kalkulus/i, medis: /bedah|stetoskop|jas lab|medis|kimia/i, studio: /meja gambar|studio|arsitektur|rotring/i };
-    const NAME = { buku: 'Buku & Modul', medis: 'Alat Medis & Kimia', studio: 'Peralatan Studio' };
+    const NAME = { buku: 'Buku & Modul', medis: 'Alat Medis & Kimia', studio: 'Peralatan Studio', lainnya: 'Lainnya' };
+    const CATEGORIES = { kos: 'Perlengkapan Kost', kuliah: 'Perlengkapan Kuliah', elektronik: 'Elektronik & Gadget' };
+    const applyCategory = (grid, key) => {
+      const expression = RX[key];
+      const cards = [...grid.querySelectorAll('article')];
+      cards.forEach(card => {
+        const categoryMatches = card.dataset.category === key;
+        const legacyMatches = card.dataset.category === 'kuliah' && expression && expression.test(card.textContent);
+        card.style.display = !key || categoryMatches || legacyMatches ? '' : 'none';
+      });
+      const status = grid.querySelector('[data-list-status]');
+      if (status) {
+        const visible = cards.some(card => card.style.display !== 'none');
+        status.hidden = visible;
+        if (!visible && !status.textContent.startsWith('Memuat')) {
+          status.textContent = key ? 'Belum ada barang yang sesuai dengan kategori ini.' : 'Belum ada barang di kategori ini.';
+        }
+      }
+    };
+    const applyActiveCategory = () => {
+      const current = new URLSearchParams(location.search);
+      if (current.get('view') !== 'kuliah') return;
+      const key = current.get('kat');
+      if (!key || (!RX[key] && key !== 'lainnya')) return;
+      const panel = document.querySelector('[data-merged-panel="kuliah"]');
+      const grid = panel && panel.querySelector('[data-listing-grid]');
+      if (grid) applyCategory(grid, key);
+    };
+    const syncCategorySelections = view => {
+      const current = new URLSearchParams(location.search);
+      const key = current.get('kat');
+      const selected = view === 'kuliah' && key && NAME[key] ? NAME[key] : CATEGORIES[view];
+      if (!selected) return;
+      panels.forEach(panel => {
+        const select = panel.querySelector('[id^=filter-kategori]');
+        if (select && [...select.options].some(option => option.textContent.trim() === selected)) select.value = selected;
+      });
+    };
+    const activateView = view => {
+      activate(view);
+      syncCategorySelections(new URLSearchParams(location.search).get('view') || view);
+      applyActiveCategory();
+    };
     panels.filter(panel => ['kos', 'kuliah', 'elektronik'].includes(panel.dataset.mergedPanel)).forEach(panel => {
       const grid = panel.querySelector('[data-listing-grid]');
       const category = panel.querySelector('[id^=filter-kategori]');
       const sort = panel.querySelector('[id^=filter-urutkan]');
       const categoryKey = panel.dataset.mergedPanel;
-      const applyCategory = key => {
-        const expression = RX[key];
-        [...grid.querySelectorAll('article')].forEach(card => {
-          card.style.display = !expression || expression.test(card.textContent) ? '' : 'none';
-        });
-        const status = grid.querySelector('[data-list-status]');
-        if (status) {
-          const visible = [...grid.querySelectorAll('article')].some(card => card.style.display !== 'none');
-          status.hidden = visible;
-          if (!visible) status.textContent = 'Tidak ada barang yang sesuai dengan kategori ini.';
-        }
-        if (category && NAME[key]) category.value = NAME[key];
-      };
-      const initialCategory = params.get('kat');
-      if (categoryKey === 'kuliah' && initialCategory && RX[initialCategory]) applyCategory(initialCategory);
       if (category) category.addEventListener('change', () => {
         const value = category.value;
-        if (value === 'Perlengkapan Kost') return setView('kos');
-        if (value === 'Perlengkapan Kuliah') return setView('kuliah');
-        if (value === 'Elektronik' || value === 'Elektronik & Gadget') return setView('elektronik');
         const key = Object.keys(NAME).find(name => NAME[name] === value);
         if (key) {
           setView('kuliah', { kat: key });
-          applyCategory(key);
+          return;
         }
+        const view = Object.keys(CATEGORIES).find(name => CATEGORIES[name] === value || (name === 'elektronik' && value === 'Elektronik'));
+        if (view) setView(view);
       });
       if (sort) sort.addEventListener('change', () => {
         const price = card => +card.querySelector('.text-xl').textContent.replace(/\D/g, '');
@@ -763,10 +786,13 @@ const Braga = (() => {
         }
         location.href = 'chat.html?to=' + card.dataset.seller + '&p=' + card.dataset.id;
       });
-      listDb(categoryKey, grid)
-        .then(() => { if (categoryKey === 'kuliah' && initialCategory && RX[initialCategory]) applyCategory(initialCategory); });
+      listDb(categoryKey, grid).then(applyActiveCategory);
     });
-    activate(validViews.has(params.get('view')) ? params.get('view') : 'kos');
+    window.addEventListener('popstate', () => {
+      const view = new URLSearchParams(location.search).get('view') || 'kos';
+      activateView(validViews.has(view) ? view : 'kos');
+    });
+    activateView(validViews.has(params.get('view')) ? params.get('view') : 'kos');
   }
 
   // ---------- Ulasan, follow, profil ----------
@@ -863,6 +889,7 @@ const Braga = (() => {
     card.dataset.seller = p.seller_id;
     card.dataset.title = p.title;
     card.dataset.createdAt = p.created_at || '';
+    card.dataset.category = p.category || category;
 
     const content = make('div');
     const imageBox = make('div', 'relative w-full aspect-[4/3] rounded-xl overflow-hidden bg-slate-100 mb-3.5');
@@ -877,7 +904,7 @@ const Braga = (() => {
     imageBox.appendChild(badgeWrap);
     content.appendChild(imageBox);
 
-    content.appendChild(make('p', 'text-[11px] font-bold tracking-wider text-slate-400 uppercase', p.category || CATNAME[category] || 'Lainnya'));
+    content.appendChild(make('p', 'text-[11px] font-bold tracking-wider text-slate-400 uppercase', CATNAME[p.category] || p.category || CATNAME[category] || 'Lainnya'));
     const title = make('h2', 'mt-1 text-base font-bold text-slate-900 leading-snug line-clamp-2', p.title);
     title.title = p.title;
     content.appendChild(title);
@@ -908,7 +935,9 @@ const Braga = (() => {
     const status = grid.querySelector('[data-list-status]');
     if (status) { status.hidden = false; status.textContent = 'Memuat barang dari Supabase...'; }
     const q = new URLSearchParams(location.search).get('q');
-    let qy = sb.from('products').select('*').or(cat === 'kuliah' ? 'category.eq.kuliah,category.not.in.(elektronik,kos)' : 'category.eq.' + cat).order('created_at', { ascending: false }).limit(24);
+    let qy = sb.from('products').select('*')
+      .in('category', cat === 'kuliah' ? ['kuliah', 'buku', 'medis', 'studio', 'lainnya'] : [cat])
+      .order('created_at', { ascending: false }).limit(24);
     if (q) qy = qy.ilike('title', likeQ(q));
     const { data, error } = await qy;
     if (error) {
