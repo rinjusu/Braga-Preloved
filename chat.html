@@ -53,6 +53,19 @@
         display: none;
       }
     }
+    /* Mobile browsers (Chrome/Safari): 100vh includes the area behind the
+       address bar, which pushes the chat input bar below the visible screen.
+       Use the dynamic viewport height when the browser supports it. */
+    @supports (height: 100dvh) {
+      body,
+      [data-purpose="chat-application-window"] {
+        height: 100dvh !important;
+      }
+    }
+    /* Allow the message list to shrink so the input bar stays pinned at the bottom */
+    [data-purpose="messages-container"] {
+      min-height: 0;
+    }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script><script src="app.js"></script><script>Braga.guard()</script><link rel="stylesheet" href="nav.css"></head>
 <body class="bg-white h-screen overflow-hidden text-slate-800 antialiased font-sans select-none">
