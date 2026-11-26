@@ -1,0 +1,86 @@
+/* Shared navigation bar – matches dashboard.html */
+.nav {
+  --ungu: #4F46E5;
+  --ungu-tua: #4338CA;
+  --ungu-muda: #EEF0FF;
+  --garis: #E5E7EB;
+  --teks: #111827;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  height: 72px;
+  padding: 0 24px;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(17, 24, 39, .06);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  flex-shrink: 0;
+  font-family: Inter, system-ui, sans-serif;
+}
+.nav,
+.nav * { box-sizing: border-box; }
+.nav a { text-decoration: none; color: inherit; }
+.nav img { display: block; max-width: 100%; }
+.nav__logo { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.nav__logo img { width: 48px; height: auto; object-fit: contain; }
+.nav__logo-teks { display: flex; flex-direction: column; line-height: 1; }
+.nav__logo-teks b { font-size: 20px; font-weight: 800; color: var(--ungu-tua); letter-spacing: .5px; }
+.nav__logo-teks small { margin-top: 4px; font-size: 10px; font-weight: 600; letter-spacing: .8px; color: #1F2937; }
+.nav__cari {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 48px;
+  padding: 0 18px;
+  background: var(--ungu-muda);
+  border-radius: 999px;
+}
+.nav__cari svg { flex-shrink: 0; color: #6B7280; }
+.nav__cari input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font: 400 14px 'Inter', sans-serif;
+  color: var(--teks);
+  user-select: text;
+}
+.nav__cari input::placeholder { color: #6B7280; }
+.btn-jual {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 0;
+  cursor: pointer;
+  background: var(--ungu);
+  color: #fff;
+  font: 600 13px 'Inter', sans-serif;
+  transition: background .15s ease;
+}
+.btn-jual:hover { background: var(--ungu-tua); }
+.nav__ikon { display: flex; gap: 14px; align-items: center; color: #374151; }
+.nav__ikon button { background: none; border: 0; padding: 0; cursor: pointer; color: inherit; display: flex; position: relative; }
+.nav__ikon .dot { position: absolute; top: -2px; right: -1px; width: 7px; height: 7px; border-radius: 50%; background: #E02424; }
+.nav__profil {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-left: 18px;
+  border-left: 1px solid var(--garis);
+}
+.nav__profil-teks { text-align: right; line-height: 1.2; }
+.nav__profil-teks b { display: block; font-size: 14px; font-weight: 600; }
+.nav__profil-teks small { font-size: 11px; font-weight: 600; color: #374151; }
+.nav__profil img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
+
+@media (max-width: 900px) {
+  .nav { flex-wrap: wrap; height: auto; padding: 14px 16px; gap: 12px; }
+  .nav__cari { order: 5; flex-basis: 100%; }
+  .nav__profil-teks { display: none; }
+}

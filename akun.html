@@ -50,59 +50,40 @@
       box-shadow: 0 0 0 3px rgba(88, 66, 190, 0.12);
     }
   </style>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script><script src="app.js"></script><script>Braga.guard()</script></head>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script><script src="app.js"></script><script>Braga.guard()</script><link rel="stylesheet" href="nav.css"></head>
 <body class="bg-[#ffffff] font-sans text-gray-800 antialiased min-h-screen flex flex-col">
 <!-- BEGIN: MainHeader -->
-<header class="bg-white border-b border-gray-200/80 sticky top-0 z-30">
-<div class="max-w-[1280px] mx-auto px-6 h-[72px] flex items-center justify-between gap-4">
-<!-- Brand Logo: BRAGA PRELOVED MAHASISWA -->
-<a class="flex items-center gap-2.5 shrink-0" data-purpose="brand-logo" href="#">
-<!-- Custom Shopping Cart SVG Logo -->
-<img alt="BRAGA Logo" class="w-10 h-9 object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDY23bvxaXf5rQ5WY5qqOp6iwHuX0DIcqs1jPmhJKxnfFSY0QshTtNUPvPuiQ5_FbmNjGfgH9jjZlj4956jQTQyHIryJIwUPsrx8SOh78plEJf7keYKELmNQ15dxMAdO3Sn2f4KPZUDglmj2cyEo1e_eixWv7qbREV7hwV0Dz9I7r6UH4R8choYPKo95fZMHNwAtPVDLifQBKK7i2vjlRbZazJOaO2kiMTi0vJtF548vLhMrnjcfnXltA">
-<div class="leading-tight">
-<span class="block text-xl font-extrabold tracking-tight text-[#5B45D6]">BRAGA</span>
-<span class="block text-[9px] font-bold tracking-wider text-[#5B45D6] uppercase">PRELOVED MAHASISWA</span>
-</div>
-</a>
-<!-- Search Bar -->
-<div class="flex-1 max-w-[540px] mx-4" data-purpose="search-bar">
-<div class="relative flex items-center">
-<svg class="w-4 h-4 text-gray-400 absolute left-4 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-<path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
-</svg>
-<input class="w-full bg-[#EEF3FA] border-none rounded-full py-2.5 pl-11 pr-4 text-xs text-gray-700 placeholder-gray-500 focus:ring-2 focus:ring-[#5B45D6]/30" placeholder="Cari buku, jas lab, kalkulator, atau meja kosan..." type="text">
-</div>
-</div>
-<!-- Right Navigation Actions & User Profile -->
-<div class="flex items-center gap-4 shrink-0" data-purpose="header-actions">
-<!-- + Jual Barang Button -->
-<a href="#jual-barang" class="bg-[#523FD1] hover:bg-[#4332b0] text-white text-xs font-semibold px-4 py-2 rounded-full flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke-width="2"></circle><path d="M12 8v8m-4-4h8" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg><span>Jual Barang</span></a>
-<!-- Notification & Chat Icons -->
-<div class="flex items-center gap-3 text-gray-700">
-<button aria-label="Notifikasi" class="hover:text-[#523FD1] transition-colors" type="button">
-<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-<path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path>
-</svg>
-</button>
-<button aria-label="Pesan" class="hover:text-[#523FD1] transition-colors" type="button">
-<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-<path d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"></path>
-</svg>
-</button>
-</div>
-<!-- Vertical Divider -->
-<div class="h-7 w-px bg-gray-200"></div>
-<!-- User Profile: Alina Putri -->
-<div class="flex items-center gap-2.5" data-purpose="user-profile">
-<div class="text-right leading-tight">
-<p class="text-xs font-bold text-gray-800">Alina Putri</p>
-<p class="text-[10px] text-gray-500">Fakultas Teknik</p>
-</div>
-<img alt="Alina Putri" class="w-9 h-9 rounded-full object-cover border border-gray-200" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAxi8Q5b0opu7fJs_a2bmAC1wz94m5kBcLwLf-slkIngVwGbFUuo5MC5oZeIgkW0SXNinYpGRfCN8mn02eLFhyogve9MH33vWJs0YKhQuWS5JMF5X13Q4tqX6jAlbmsxjC9sYH3CSh6b3ELibgp-T7ON9povd4falEZVm3rWw0vkEmYVdzgj5y6LGvT4e7XdluxsmBOPDyVOnsbQYcWeHKl_MKy9y2Pd3ODENeXo4SVID8BAaiLRx8i9w">
-</div>
-</div>
-</div>
-</header>
+<header class="nav">
+    <a class="nav__logo" href="dashboard.html">
+      <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuBAl4OsuI_eVcgtenmimayg59GIrE2sbHEEOSNsL13SSGEIqiVurA4khkMuYoaEsAnw9Jm2cCPejsHUl-iBZPu4T86BnB-OkTOii4cSmfWm4xAKp-AAVkctrwH7_kauPME1tIfz2kSSOF5wJZwOszqKjXvIkyx0E-Q6w6f2_ogIJmCnIxW8Ef_esdT0nGQ9S6yaOYr4D2KynFYjFYk5erj7FFbyAPwCUg_vqcRUiU0bPCdKdc4m00vMsw" alt="Logo Braga">
+      <span class="nav__logo-teks"><b>BRAGA</b><small>PRELOVED MAHASISWA</small></span>
+    </a>
+
+    <label class="nav__cari">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+      <input id="navSearch" type="text" placeholder="Cari buku, jas lab, kalkulator, atau meja kosan...">
+    </label>
+
+    <button class="btn-jual" type="button">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v8M8 12h8"></path></svg>
+      Jual Barang
+    </button>
+
+    <div class="nav__ikon">
+      <button type="button" aria-label="Notifikasi">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.7 21a2 2 0 01-3.4 0"></path></svg>
+        <span class="dot"></span>
+      </button>
+      <button type="button" aria-label="Pesan">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"></path><path d="M8 9h8M8 13h5"></path></svg>
+      </button>
+    </div>
+
+    <div class="nav__profil" id="navProfil" style="cursor:pointer">
+      <div class="nav__profil-teks"><b id="uName">Alina Putri</b><small id="uSub">Fakultas Teknik</small></div>
+      <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuCQV-L9IatPfTBj0eKUAbSMcwPuO8u3fl0Gz-2DjbQ4B6tzvhJVKAwe5GJfTnJgzyti1mE9smJZBQ5ooIw3VDsafpjqjdsGhAhfyO8pR5y4hJMuw2TYjiJMKymZFH0_XBCsfvIpCPjdgdAvsf_SGCZ9l6yqYbCuUswH59Ey2eoDcCHVpr7xL6KL23G0kCwLtOfdiOPAq-Km1gyZVEvDqzkJ3QkLzJR70zXfAj7jRJCbkynyZ5bzAkl2rg" alt="Foto profil Alina Putri">
+    </div>
+  </header>
 <!-- END: MainHeader -->
 <!-- BEGIN: PurpleBanner -->
 <section class="relative w-full bg-[#f4f2ff] overflow-hidden py-14 flex flex-col items-center justify-center" data-purpose="banner-section">

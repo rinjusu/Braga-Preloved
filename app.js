@@ -204,7 +204,7 @@ const Braga = (() => {
     const thumbs = $('[data-purpose=photo-thumbnails]');
     const editId = new URLSearchParams(location.search).get('edit'), submit = f.querySelector('[type=submit]');
     const modal = new URLSearchParams(location.search).get('modal') === '1';
-    if (modal) document.body.style.background = '#fff';
+    if (modal) { document.body.style.background = '#fff'; const nav = $('.nav'); if (nav) nav.style.display = 'none'; }
     let gallery = [], activeIdx = 0, loc = 'Area kampus';
     const locInput = document.getElementById('lokasi');
     const preview = (src, active = 0) => {
@@ -436,7 +436,7 @@ const Braga = (() => {
       if (/^BRAGA/i.test(t) && el.closest('header')) go(el, 'dashboard.html');
       else if (t === 'Check Profile Penjual') go(el, '', () => { location.href = ownProduct ? 'profil.html' : 'profil-penjual.html' + (sellerId ? '?id=' + sellerId : ''); });
       else if (t === 'Chat dengan Penjual') go(el, '', () => { if (!chatQ) return toast('Ini barang contoh dari desain, belum punya penjual terdaftar. Chat tersedia untuk barang yang diposting pengguna.'); location.href = 'chat.html?' + chatQ; });
-      else if (t === 'Jual Barang' || t === 'Edit Tawaran') go(el, '', () => openSell());
+      else if (t === 'Jual Barang' || t === 'Edit Tawaran') { if (page !== 'jual-barang.html') go(el, '', () => openSell()); }
       else if (T[t]) { if (T[t] !== page) go(el, T[t]); }
       else if (t === 'Ya, Logout' || t === 'Ya, Keluar') go(el, '', logout);
       else if (t === 'Update Changes') go(el, '', () => saveFn && saveFn());

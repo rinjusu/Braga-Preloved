@@ -47,15 +47,44 @@
       background-size: 1.1rem 1.1rem;
     }
   </style>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script><script src="app.js"></script><script>Braga.guard()</script></head>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script><script src="app.js"></script><script>Braga.guard()</script><link rel="stylesheet" href="nav.css"></head>
 <body class="min-h-screen bg-white">
 <!-- BEGIN: TopHeader -->
-<header class="w-full bg-[#5440D6] px-4 py-2.5" data-purpose="page-header">
-<h1 class="text-white text-lg font-bold tracking-tight">Jual Barang</h1>
-</header>
+<header class="nav">
+    <a class="nav__logo" href="dashboard.html">
+      <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuBAl4OsuI_eVcgtenmimayg59GIrE2sbHEEOSNsL13SSGEIqiVurA4khkMuYoaEsAnw9Jm2cCPejsHUl-iBZPu4T86BnB-OkTOii4cSmfWm4xAKp-AAVkctrwH7_kauPME1tIfz2kSSOF5wJZwOszqKjXvIkyx0E-Q6w6f2_ogIJmCnIxW8Ef_esdT0nGQ9S6yaOYr4D2KynFYjFYk5erj7FFbyAPwCUg_vqcRUiU0bPCdKdc4m00vMsw" alt="Logo Braga">
+      <span class="nav__logo-teks"><b>BRAGA</b><small>PRELOVED MAHASISWA</small></span>
+    </a>
+
+    <label class="nav__cari">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+      <input id="navSearch" type="text" placeholder="Cari buku, jas lab, kalkulator, atau meja kosan...">
+    </label>
+
+    <button class="btn-jual" type="button">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v8M8 12h8"></path></svg>
+      Jual Barang
+    </button>
+
+    <div class="nav__ikon">
+      <button type="button" aria-label="Notifikasi">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.7 21a2 2 0 01-3.4 0"></path></svg>
+        <span class="dot"></span>
+      </button>
+      <button type="button" aria-label="Pesan">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"></path><path d="M8 9h8M8 13h5"></path></svg>
+      </button>
+    </div>
+
+    <div class="nav__profil" id="navProfil" style="cursor:pointer">
+      <div class="nav__profil-teks"><b id="uName">Alina Putri</b><small id="uSub">Fakultas Teknik</small></div>
+      <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuCQV-L9IatPfTBj0eKUAbSMcwPuO8u3fl0Gz-2DjbQ4B6tzvhJVKAwe5GJfTnJgzyti1mE9smJZBQ5ooIw3VDsafpjqjdsGhAhfyO8pR5y4hJMuw2TYjiJMKymZFH0_XBCsfvIpCPjdgdAvsf_SGCZ9l6yqYbCuUswH59Ey2eoDcCHVpr7xL6KL23G0kCwLtOfdiOPAq-Km1gyZVEvDqzkJ3QkLzJR70zXfAj7jRJCbkynyZ5bzAkl2rg" alt="Foto profil Alina Putri">
+    </div>
+  </header>
 <!-- END: TopHeader -->
 <!-- BEGIN: MainContent -->
 <main class="max-w-[900px] mx-auto px-5 py-6" data-purpose="sell-item-container">
+<h1 class="text-lg font-bold text-gray-900 mb-4">Jual Barang</h1>
 <form class="grid grid-cols-1 md:grid-cols-12 gap-5 items-start" data-purpose="sell-item-form">
 <!-- BEGIN: PhotoUploadColumn -->
 <section class="md:col-span-8" data-purpose="photo-upload-section">
