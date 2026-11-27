@@ -14,6 +14,7 @@ const Braga = (() => {
     if (/permission denied/i.test(s)) return 'Izin database belum diatur. Jalankan SQL terbaru (Supabase.sql) di Supabase.';
     if (/bucket not found/i.test(s)) return 'Bucket penyimpanan belum dibuat. Jalankan SQL terbaru (Supabase.sql).';
     if (/row-level security/i.test(s)) return 'Ditolak kebijakan keamanan (RLS). Jalankan SQL terbaru (Supabase.sql).';
+    if (/notifications/i.test(s)) return 'Notifikasi belum diaktifkan di Supabase. Jalankan SQL terbaru (Supabase.sql).';
     if (/avatar_url|cover_url/i.test(s)) return 'Kolom foto profil belum ada di database. Jalankan SQL terbaru (Supabase.sql).';
     if (/Could not find the .* column|attachment_/i.test(s)) return 'Kolom lampiran belum ada di database. Jalankan SQL terbaru (Supabase.sql).';
     return s;
@@ -22,7 +23,7 @@ const Braga = (() => {
   const BLANK = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><rect width="400" height="300" fill="#E5E7EB"/></svg>');
   const words = q => q.toLowerCase().split(/\s+/).filter(Boolean);
   const match = (text, q) => words(q).every(w => text.toLowerCase().includes(w));
-  let saveFn = null, ownProduct = false, chatQ = '', sellerId = '';
+  let saveFn = null, ownProduct = false, chatQ = '', sellerId = '', notificationPopup = null, notificationTrigger = null, notificationFrame = null, notificationItems = [], notificationLoadError = '', notificationKeyHandler = null, notificationMessageHandler = null;
   const here = () => { const p = location.pathname.split('/').pop() || 'index.html'; return p.includes('.') ? p : p + '.html'; };
   const ini = n => norm(n || '?').split(' ').map(w => w[0]).join('').replace(/[^A-Za-z0-9]/g, '').slice(0, 2).toUpperCase() || '?';
   const avatar = n => 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96"><rect width="96" height="96" fill="#E4E3FA"/><text x="48" y="62" font-family="Arial,sans-serif" font-size="38" font-weight="700" text-anchor="middle" fill="#5842BE">' + ini(n) + '</text></svg>');
@@ -40,6 +41,203 @@ const Braga = (() => {
     t.textContent = msg; t.style.background = type === 'err' ? '#C81E1E' : '#1F2937';
     t.style.opacity = 1; t.style.transform = 'translateX(-50%)';
     clearTimeout(t._h); t._h = setTimeout(() => { t.style.opacity = 0; t.style.transform = 'translateX(-50%) translateY(20px)'; }, 3200);
+  }
+
+  function closeNotifications() {
+    if (!notificationPopup) return;
+    notificationPopup.remove();
+    notificationPopup = null;
+    notificationFrame = null;
+    if (notificationKeyHandler) document.removeEventListener('keydown', notificationKeyHandler);
+    if (notificationMessageHandler) window.removeEventListener('message', notificationMessageHandler);
+    notificationKeyHandler = null;
+    notificationMessageHandler = null;
+    if (notificationTrigger && notificationTrigger.isConnected) {
+      notificationTrigger.setAttribute('aria-expanded', 'false');
+      notificationTrigger.removeAttribute('aria-controls');
+      notificationTrigger.focus();
+    }
+    notificationTrigger = null;
+  }
+
+  const notificationOrigin = () => '*';
+
+  function sendNotificationData() {
+    if (!notificationFrame || !notificationFrame.contentWindow) return;
+    notificationFrame.contentWindow.postMessage({
+      braga: 'notifications-data',
+      items: notificationItems,
+      error: notificationLoadError
+    }, notificationOrigin());
+  }
+
+  async function loadNotifications(user, reportError = false) {
+    const { data: rows, error } = await sb.from('notifications')
+      .select('id,actor_id,type,product_id,message_id,created_at,read_at')
+      .eq('user_id', user.id)
+      .order('created_at', { ascending: false })
+      .limit(30);
+    if (error) {
+      notificationItems = [];
+      notificationLoadError = /notifications/i.test(error.message)
+        ? 'Notifikasi belum diaktifkan di Supabase. Jalankan SQL terbaru di Supabase.sql.'
+        : 'Gagal memuat notifikasi: ' + errTxt(error);
+      if (reportError) toast(notificationLoadError, 'err');
+      updateNotificationBadge();
+      sendNotificationData();
+      return;
+    }
+
+    notificationLoadError = '';
+    const notifications = rows || [];
+    const actorIds = [...new Set(notifications.map(row => row.actor_id).filter(Boolean))];
+    const productIds = [...new Set(notifications.map(row => row.product_id).filter(Boolean))];
+    const messageIds = [...new Set(notifications.map(row => row.message_id).filter(Boolean))];
+    const [profilesResult, productsResult, messagesResult] = await Promise.all([
+      actorIds.length ? sb.from('profiles').select('id,name,avatar_url').in('id', actorIds) : Promise.resolve({ data: [], error: null }),
+      productIds.length ? sb.from('products').select('id,title,image_url').in('id', productIds) : Promise.resolve({ data: [], error: null }),
+      messageIds.length ? sb.from('messages').select('id,body,attachment_name,product_id').in('id', messageIds) : Promise.resolve({ data: [], error: null })
+    ]);
+    const relatedError = profilesResult.error || productsResult.error || messagesResult.error;
+    if (relatedError) {
+      notificationItems = [];
+      notificationLoadError = 'Gagal memuat detail notifikasi: ' + errTxt(relatedError);
+      if (reportError) toast(notificationLoadError, 'err');
+      updateNotificationBadge();
+      sendNotificationData();
+      return;
+    }
+    const profiles = new Map((profilesResult.data || []).map(profile => [profile.id, profile]));
+    const products = new Map((productsResult.data || []).map(product => [product.id, product]));
+    const messages = new Map((messagesResult.data || []).map(message => [message.id, message]));
+    const unique = new Set();
+    notificationItems = notifications.flatMap(row => {
+      const id = String(row.id);
+      if (unique.has(id)) return [];
+      unique.add(id);
+      const actor = profiles.get(row.actor_id);
+      const product = products.get(row.product_id);
+      const message = messages.get(row.message_id);
+      const type = row.type === 'message' ? 'message' : 'new_product';
+      const detail = type === 'message'
+        ? (message && message.body) || (message && message.attachment_name ? 'Mengirim file: ' + message.attachment_name : 'Mengirim lampiran')
+        : product ? 'Barang baru: ' + product.title : 'Barang baru dari akun yang Anda ikuti';
+      const href = type === 'message'
+        ? 'chat.html?to=' + encodeURIComponent(row.actor_id) + (row.product_id ? '&p=' + encodeURIComponent(row.product_id) : '')
+        : row.product_id ? 'marketplace.html?view=detail&id=' + encodeURIComponent(row.product_id) : 'marketplace.html';
+      return [{
+        id,
+        type,
+        actor: actor && actor.name || 'Pengguna',
+        avatar: actor && actor.avatar_url || avatar(actor && actor.name || 'Pengguna'),
+        detail,
+        createdAt: row.created_at,
+        unread: !row.read_at,
+        href
+      }];
+    });
+    updateNotificationBadge();
+    sendNotificationData();
+  }
+
+  function updateNotificationBadge() {
+    const dot = document.querySelector('.nav__ikon [aria-label="Notifikasi"] .dot');
+    const unreadCount = notificationItems.filter(item => item.unread).length;
+    if (dot) {
+      dot.hidden = unreadCount === 0;
+      dot.setAttribute('aria-label', unreadCount ? unreadCount + ' notifikasi belum dibaca' : 'Tidak ada notifikasi baru');
+    }
+  }
+
+  async function markNotificationsRead(user, ids) {
+    const unreadIds = ids.filter(id => notificationItems.some(item => item.id === id && item.unread));
+    if (!unreadIds.length) return;
+    const { error } = await sb.from('notifications')
+      .update({ read_at: new Date().toISOString() })
+      .eq('user_id', user.id)
+      .in('id', unreadIds)
+      .is('read_at', null);
+    if (error) {
+      toast('Gagal menandai notifikasi dibaca: ' + errTxt(error), 'err');
+      return;
+    }
+    notificationItems = notificationItems.map(item => unreadIds.includes(item.id) ? Object.assign({}, item, { unread: false }) : item);
+    updateNotificationBadge();
+    sendNotificationData();
+  }
+
+  function initNotifications(user) {
+    updateNotificationBadge();
+    loadNotifications(user);
+    sb.channel('notifications-' + user.id)
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notifications', filter: 'user_id=eq.' + user.id }, async () => {
+        await loadNotifications(user);
+        if (notificationItems.some(item => item.unread)) toast('Anda memiliki notifikasi baru.');
+      })
+      .subscribe(status => {
+        if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+          notificationLoadError = 'Realtime notifikasi belum aktif. Jalankan SQL terbaru di Supabase.sql.';
+          sendNotificationData();
+          if (notificationPopup) toast(notificationLoadError, 'err');
+        }
+      });
+  }
+
+  async function toggleNotifications(trigger, user) {
+    if (notificationPopup) {
+      closeNotifications();
+      return;
+    }
+    await loadNotifications(user, true);
+    const rect = trigger.getBoundingClientRect();
+    const headerBottom = trigger.closest('header')?.getBoundingClientRect().bottom || rect.bottom;
+    const top = Math.max(8, Math.min(Math.max(rect.bottom + 8, headerBottom + 8), window.innerHeight - 190));
+    const panelWidth = Math.min(440, window.innerWidth - 24);
+    const panelRight = Math.max(panelWidth + 12, Math.min(rect.right, window.innerWidth - 12));
+    const right = window.innerWidth - panelRight;
+    const popup = document.createElement('div');
+    popup.setAttribute('data-purpose', 'notifications-popup');
+    popup.setAttribute('role', 'presentation');
+    popup.id = 'braga-notifications-popup';
+    popup.style.cssText = 'position:fixed;inset:0;z-index:10000;background:rgba(17,24,39,.18)';
+    const panel = document.createElement('section');
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-modal', 'true');
+    panel.setAttribute('aria-label', 'Notifikasi');
+    panel.style.cssText = 'position:absolute;top:' + top + 'px;right:' + right + 'px;width:min(440px,calc(100vw - 24px));height:min(180px,calc(100dvh - ' + (top + 20) + 'px));overflow:hidden;border-radius:22px';
+    const frame = document.createElement('iframe');
+    frame.title = 'Notifikasi';
+    frame.src = 'Notifications.html?popup=1';
+    frame.style.cssText = 'display:block;width:100%;height:100%;border:0;background:transparent;border-radius:22px';
+    panel.appendChild(frame);
+    popup.appendChild(panel);
+    popup.addEventListener('click', e => { if (e.target === popup) closeNotifications(); });
+    notificationKeyHandler = e => { if (e.key === 'Escape') closeNotifications(); };
+    document.addEventListener('keydown', notificationKeyHandler);
+    notificationMessageHandler = event => {
+      if ((event.origin !== location.origin && event.origin !== 'null') || event.source !== frame.contentWindow || !event.data) return;
+      if (event.data.braga === 'notifications-ready') sendNotificationData();
+      if (event.data.braga === 'close-notifications') closeNotifications();
+      if (event.data.braga === 'notifications-size' && Number.isFinite(event.data.height)) {
+        const maxHeight = Math.max(140, window.innerHeight - top - 20);
+        panel.style.height = Math.min(420, maxHeight, Math.max(140, event.data.height)) + 'px';
+      }
+      if (event.data.braga === 'open-notification') {
+        const item = notificationItems.find(entry => entry.id === String(event.data.id));
+        if (!item) return;
+        markNotificationsRead(user, [item.id]).finally(() => { location.href = item.href; });
+      }
+    };
+    window.addEventListener('message', notificationMessageHandler);
+    notificationPopup = popup;
+    notificationTrigger = trigger;
+    notificationFrame = frame;
+    trigger.setAttribute('aria-expanded', 'true');
+    trigger.setAttribute('aria-controls', popup.id);
+    document.body.appendChild(popup);
+    frame.focus();
+    const unreadIds = notificationItems.filter(item => item.unread).map(item => item.id);
+    markNotificationsRead(user, unreadIds);
   }
 
   // ---------- Auth ----------
@@ -370,13 +568,45 @@ const Braga = (() => {
     const fext = name => ((name || '').split('.').pop() || '').toUpperCase().slice(0, 4) || 'FILE';
     const signed = {};
     const urlFor = (m, img) => signed[m.attachment_path] || (signed[m.attachment_path] = sb.storage.from('chat').createSignedUrl(m.attachment_path, 3600, img ? undefined : { download: m.attachment_name }).then(r => r.data && r.data.signedUrl).catch(() => null));
+    const openImageViewer = (src, name) => {
+      const overlay = document.createElement('div');
+      overlay.setAttribute('role', 'presentation');
+      overlay.style.cssText = 'position:fixed;inset:0;z-index:10001;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(15,23,42,.88)';
+      const dialog = document.createElement('div');
+      dialog.setAttribute('role', 'dialog');
+      dialog.setAttribute('aria-modal', 'true');
+      dialog.setAttribute('aria-label', name || 'Pratinjau gambar');
+      dialog.style.cssText = 'position:relative;display:flex;align-items:center;justify-content:center;width:min(1200px,calc(100vw - 48px));max-height:100%';
+      const close = document.createElement('button');
+      close.type = 'button'; close.setAttribute('aria-label', 'Tutup gambar'); close.textContent = '×';
+      close.style.cssText = 'position:absolute;top:-16px;right:-16px;z-index:1;width:40px;height:40px;border:0;border-radius:50%;background:#fff;color:#111827;font-size:28px;line-height:1;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.25)';
+      const image = document.createElement('img');
+      image.src = src; image.alt = name || 'Gambar lampiran';
+      image.style.cssText = 'display:block;max-width:100%;max-height:calc(100dvh - 48px);object-fit:contain;border-radius:8px;box-shadow:0 8px 32px rgba(0,0,0,.35)';
+      const closeViewer = () => { document.removeEventListener('keydown', onKeyDown); overlay.remove(); };
+      const onKeyDown = e => { if (e.key === 'Escape') closeViewer(); };
+      close.addEventListener('click', closeViewer);
+      overlay.addEventListener('click', e => { if (e.target === overlay) closeViewer(); });
+      dialog.append(image, close); overlay.appendChild(dialog);
+      document.addEventListener('keydown', onKeyDown);
+      document.body.appendChild(overlay);
+      close.focus();
+    };
     const attEl = m => {
-      const img = isImg(m.attachment_type, m.attachment_name), a = document.createElement('a');
-      a.target = '_blank'; a.rel = 'noopener'; a.title = m.attachment_name;
+      const img = isImg(m.attachment_type, m.attachment_name);
+      const a = document.createElement(img ? 'button' : 'a');
+      let attachmentUrl = null;
+      a.title = m.attachment_name;
       if (img) {
-        a.style.cssText = 'display:block;margin-top:6px;max-width:240px';
+        a.type = 'button'; a.setAttribute('aria-label', 'Perbesar gambar ' + m.attachment_name);
+        a.style.cssText = 'display:block;margin-top:6px;max-width:240px;padding:0;border:0;background:transparent;text-align:left;cursor:zoom-in';
         const im = document.createElement('img'); im.alt = m.attachment_name; im.style.cssText = 'max-width:100%;max-height:220px;min-height:60px;border-radius:10px;background:rgba(255,255,255,.2);display:block'; a.appendChild(im);
+        a.addEventListener('click', () => {
+          if (attachmentUrl) openImageViewer(attachmentUrl, m.attachment_name);
+          else toast('Gambar belum selesai dimuat. Coba lagi sebentar.', 'err');
+        });
       } else {
+        a.target = '_blank'; a.rel = 'noopener';
         a.style.cssText = 'display:flex;align-items:center;gap:8px;margin-top:6px;max-width:240px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.2);color:#fff;text-decoration:none';
         const ic = document.createElement('span'); ic.textContent = fext(m.attachment_name); ic.style.cssText = 'flex:0 0 auto;font-size:9px;font-weight:800;letter-spacing:.03em;padding:5px 6px;border-radius:6px;background:rgba(255,255,255,.28)';
         const meta = document.createElement('span'); meta.style.cssText = 'min-width:0';
@@ -384,7 +614,7 @@ const Braga = (() => {
         const sz = document.createElement('small'); sz.textContent = fsize(m.attachment_size || 0) + ' · Unduh'; sz.style.cssText = 'opacity:.85;font-size:10px';
         meta.append(nmEl, sz); a.append(ic, meta);
       }
-      urlFor(m, img).then(url => { if (!url) return; a.href = url; if (img) a.firstChild.src = url; });
+      urlFor(m, img).then(url => { if (!url) return; attachmentUrl = url; if (img) a.firstChild.src = url; else a.href = url; });
       return a;
     };
     const bubble = m => {
@@ -660,18 +890,14 @@ const Braga = (() => {
     const nav = document.querySelector('header.nav');
     if (!nav) return;
 
-    // Pencarian gaya Lazada: ikon kamera + tombol "Cari"
+    // Tombol Cari tetap tersedia; pencarian lewat foto belum didukung.
     const cari = nav.querySelector('.nav__cari');
     if (cari && !cari.querySelector('.nav__cari-btn')) {
       const inp = cari.querySelector('input');
-      const cam = document.createElement('button');
-      cam.type = 'button'; cam.className = 'nav__cari-cam'; cam.title = 'Cari dengan foto'; cam.setAttribute('aria-label', 'Cari dengan foto');
-      cam.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.6l1.2-2h7.4l1.2 2h1.6A2.5 2.5 0 0 1 21 8.5v9A2.5 2.5 0 0 1 18.5 20h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="3.4"/></svg>';
-      cam.addEventListener('click', () => toast('Fitur cari dengan foto belum tersedia'));
       const btn = document.createElement('button');
       btn.type = 'button'; btn.className = 'nav__cari-btn'; btn.textContent = 'Cari';
       btn.addEventListener('click', () => doSearch(inp));
-      cari.appendChild(cam); cari.appendChild(btn);
+      cari.appendChild(btn);
     }
 
     const mi = cari && cari.querySelector('input');
@@ -698,6 +924,7 @@ const Braga = (() => {
   function wirePage() {
     const page = here(), u = me();
     mobileUI();
+    if (u) initNotifications(u);
     sb.auth.getSession().then(({ data }) => {
       if (!data.session) { try { localStorage.removeItem('braga_user'); } catch (e) {} location.replace('login.html'); }
       else if (u && data.session.user.email !== u.email) wr('braga_user', Object.assign({}, u, { email: data.session.user.email }));
@@ -738,7 +965,7 @@ const Braga = (() => {
       else if (t === 'Update Changes') go(el, '', () => saveFn && saveFn());
       else if (t.startsWith('Check Barang')) { const c = el.closest('article'); go(el, '', () => openProduct(c)); }
       else if (lbl === 'Pesan') go(el, 'chat.html');
-      else if (lbl === 'Notifikasi') go(el, '', () => toast('Belum ada notifikasi baru'));
+      else if (lbl === 'Notifikasi') go(el, '', () => toggleNotifications(document.querySelector('.nav__ikon [aria-label="Notifikasi"]'), u));
     });
   }
 

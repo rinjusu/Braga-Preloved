@@ -80,7 +80,6 @@
 .nav__profil img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
 
 /* Hidden on desktop, shown on mobile */
-.nav__cari-cam,
 .nav__cari-btn,
 .nav-bawah { display: none; }
 
@@ -116,7 +115,7 @@
   .nav__profil-teks { display: none; }
   .nav__profil img { width: 32px; height: 32px; border: 2px solid rgba(255, 255, 255, .75); }
 
-  /* Lazada-style rectangular search bar with camera + Cari button */
+  /* Compact search bar; the bottom nav already provides Chat */
   .nav__cari {
     order: 5;
     flex-basis: 100%;
@@ -130,22 +129,6 @@
   .nav__cari > svg { color: #6B7280; }
   .nav__cari input { font-size: 13px; color: #111827; min-width: 0; }
   .nav__cari input::placeholder { color: #9CA3AF; }
-  .nav__cari-cam {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 32px;
-    height: 32px;
-    padding: 0;
-    border: 0;
-    border-radius: 8px;
-    background: transparent;
-    color: #6B7280;
-    cursor: pointer;
-    flex-shrink: 0;
-  }
-  .nav__cari-cam svg { width: 18px; height: 18px; }
-  .nav__cari-cam:active { background: #F3F4F6; }
   .nav__cari-btn {
     display: inline-flex;
     align-items: center;
@@ -161,6 +144,7 @@
     flex-shrink: 0;
   }
   .nav__cari-btn:active { background: #4338CA; }
+  .nav__ikon button[aria-label="Pesan"] { display: none; }
 
   /* Shopee-style fixed bottom navigation bar */
   .nav-bawah {
