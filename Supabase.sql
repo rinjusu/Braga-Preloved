@@ -53,6 +53,7 @@ create table if not exists public.products (
   created_at  timestamptz default now()
 );
 alter table public.products add column if not exists location text;
+alter table public.products add column if not exists original_price bigint;
 
 -- 3) KEAMANAN (Row Level Security) -------------------------
 alter table public.profiles enable row level security;
