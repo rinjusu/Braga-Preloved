@@ -11,10 +11,10 @@ const Braga = (() => {
   const norm = t => t.replace(/\s+/g, ' ').trim();
   const errTxt = e => {
     const s = e.message || String(e);
-    if (/permission denied/i.test(s)) return 'Izin database belum diatur. Jalankan SQL terbaru (supabase-setup.sql) di Supabase.';
-    if (/bucket not found/i.test(s)) return 'Bucket penyimpanan belum dibuat. Jalankan SQL terbaru (supabase-setup.sql).';
-    if (/row-level security/i.test(s)) return 'Ditolak kebijakan keamanan (RLS). Jalankan SQL terbaru (supabase-setup.sql).';
-    if (/Could not find the .* column|attachment_/i.test(s)) return 'Kolom lampiran belum ada di database. Jalankan SQL terbaru (supabase-setup.sql).';
+    if (/permission denied/i.test(s)) return 'Izin database belum diatur. Jalankan SQL terbaru (Supabase.sql) di Supabase.';
+    if (/bucket not found/i.test(s)) return 'Bucket penyimpanan belum dibuat. Jalankan SQL terbaru (Supabase.sql).';
+    if (/row-level security/i.test(s)) return 'Ditolak kebijakan keamanan (RLS). Jalankan SQL terbaru (Supabase.sql).';
+    if (/Could not find the .* column|attachment_/i.test(s)) return 'Kolom lampiran belum ada di database. Jalankan SQL terbaru (Supabase.sql).';
     return s;
   };
   const rp = n => 'Rp ' + Number(n).toLocaleString('id-ID');
@@ -366,7 +366,7 @@ const Braga = (() => {
     const loadProds = async ids => { const need = ids.filter(i => i && !prods[i]); if (!need.length) return; const { data } = await sb.from('products').select('id,title').in('id', need); (data || []).forEach(p => { prods[p.id] = p.title; }); };
     const fsize = n => n < 1024 ? n + ' B' : n < 1048576 ? Math.round(n / 1024) + ' KB' : (n / 1048576).toFixed(1) + ' MB';
     const isImg = (type, name) => /^image\//.test(type || '') || /\.(png|jpe?g|gif|webp)$/i.test(name || '');
-    const fico = name => { const e = (name.split('.').pop() || '').toLowerCase(); return e === 'pdf' ? '📕' : /^docx?$/.test(e) ? '📘' : /^(xlsx?|csv)$/.test(e) ? '📗' : /^pptx?$/.test(e) ? '📙' : e === 'zip' ? '🗜️' : e === 'txt' ? '📄' : '📎'; };
+    const fext = name => ((name || '').split('.').pop() || '').toUpperCase().slice(0, 4) || 'FILE';
     const signed = {};
     const urlFor = (m, img) => signed[m.attachment_path] || (signed[m.attachment_path] = sb.storage.from('chat').createSignedUrl(m.attachment_path, 3600, img ? undefined : { download: m.attachment_name }).then(r => r.data && r.data.signedUrl).catch(() => null));
     const attEl = m => {
@@ -377,7 +377,7 @@ const Braga = (() => {
         const im = document.createElement('img'); im.alt = m.attachment_name; im.style.cssText = 'max-width:100%;max-height:220px;min-height:60px;border-radius:10px;background:rgba(255,255,255,.2);display:block'; a.appendChild(im);
       } else {
         a.style.cssText = 'display:flex;align-items:center;gap:8px;margin-top:6px;max-width:240px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.2);color:#fff;text-decoration:none';
-        const ic = document.createElement('span'); ic.textContent = fico(m.attachment_name || ''); ic.style.fontSize = '22px';
+        const ic = document.createElement('span'); ic.textContent = fext(m.attachment_name); ic.style.cssText = 'flex:0 0 auto;font-size:9px;font-weight:800;letter-spacing:.03em;padding:5px 6px;border-radius:6px;background:rgba(255,255,255,.28)';
         const meta = document.createElement('span'); meta.style.cssText = 'min-width:0';
         const nmEl = document.createElement('b'); nmEl.textContent = m.attachment_name; nmEl.style.cssText = 'display:block;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
         const sz = document.createElement('small'); sz.textContent = fsize(m.attachment_size || 0) + ' · Unduh'; sz.style.cssText = 'opacity:.85;font-size:10px';
@@ -401,7 +401,7 @@ const Braga = (() => {
       ids.forEach(id => {
         const c = ctTpl.cloneNode(true), last = [...msgs].reverse().find(m => other(m) === id), on = id === peer;
         c.querySelector('img').src = avatar(nm(id)); c.querySelector('h4').textContent = nm(id);
-        c.querySelector('p').textContent = last ? (last.sender_id === u.id ? 'Anda: ' : '') + (last.body || '📎 ' + (last.attachment_name || 'Lampiran')) : 'Mulai percakapan';
+        c.querySelector('p').textContent = last ? (last.sender_id === u.id ? 'Anda: ' : '') + (last.body || (isImg(last.attachment_type, last.attachment_name) ? 'Foto' : 'Dokumen: ' + (last.attachment_name || 'Lampiran'))) : 'Mulai percakapan';
         c.classList.toggle('bg-white', !on); c.classList.toggle('bg-[#E4E3FA]', on);
         c.addEventListener('click', () => { peer = id; prod = ''; show(); });
         list.appendChild(c);
@@ -432,7 +432,7 @@ const Braga = (() => {
       inp.value = ''; unstage(); done();
       if (!have(data.id)) { msgs.push(data); box.appendChild(bubble(data)); box.scrollTop = box.scrollHeight; renderContacts(); }
     };
-    // --- lampiran: pilih file, pratinjau, lalu kirim dengan tombol ➤ ---
+    // --- lampiran: pilih file, pratinjau, lalu kirim dengan tombol kirim ---
     const EXT = /\.(jpe?g|png|gif|webp|pdf|docx?|xlsx?|pptx?|txt|csv|zip)$/i, MAXB = 10 * 1024 * 1024;
     const inbox = $('[data-purpose=chat-input-container]'), bar = document.createElement('div'), fileIn = document.createElement('input');
     fileIn.type = 'file'; fileIn.hidden = true; fileIn.accept = '.jpg,.jpeg,.png,.gif,.webp,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.zip';
@@ -445,20 +445,23 @@ const Braga = (() => {
       if (!peer) return toast('Pilih percakapan dulu sebelum melampirkan file', 'err');
       staged = f; bar.innerHTML = ''; bar.style.display = 'flex';
       const th = document.createElement(isImg(f.type, f.name) ? 'img' : 'span');
-      if (th.tagName === 'IMG') { th.src = URL.createObjectURL(f); th.alt = ''; th.style.cssText = 'width:40px;height:40px;object-fit:cover;border-radius:8px'; } else { th.textContent = fico(f.name); th.style.fontSize = '26px'; }
+      if (th.tagName === 'IMG') { th.src = URL.createObjectURL(f); th.alt = ''; th.style.cssText = 'width:40px;height:40px;object-fit:cover;border-radius:8px'; } else { th.textContent = fext(f.name); th.style.cssText = 'flex:0 0 auto;font-size:9px;font-weight:800;letter-spacing:.03em;padding:7px 8px;border-radius:6px;background:#EDEDFA;color:#5842BE'; }
       const meta = document.createElement('div'); meta.style.cssText = 'flex:1;min-width:0';
       const n1 = document.createElement('div'); n1.textContent = f.name; n1.style.cssText = 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
-      const n2 = document.createElement('div'); n2.textContent = fsize(f.size) + ' · tekan ➤ untuk mengirim'; n2.style.cssText = 'font-weight:500;color:#6B7280;font-size:11px';
+      const n2 = document.createElement('div'); n2.textContent = fsize(f.size) + ' · siap dikirim'; n2.style.cssText = 'font-weight:500;color:#6B7280;font-size:11px';
       meta.append(n1, n2);
       const x = document.createElement('button'); x.type = 'button'; x.textContent = '✕'; x.setAttribute('aria-label', 'Batalkan lampiran'); x.style.cssText = 'border:0;background:none;cursor:pointer;font-size:16px;color:#6B7280'; x.addEventListener('click', unstage);
       bar.append(th, meta, x);
     };
     fileIn.addEventListener('change', () => { if (fileIn.files[0]) stage(fileIn.files[0]); });
     inp.addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
-    document.querySelectorAll('[data-purpose=chat-input-container] button').forEach(b => b.addEventListener('click', () => { if (b.title === 'Lampiran') fileIn.click(); else toast('Fitur ' + (b.title || 'ini') + ' belum tersedia'); }));
+    const attachBtn = $('[data-purpose=chat-attach]');
+    if (attachBtn) attachBtn.addEventListener('click', () => fileIn.click());
     const grp = inp.nextElementSibling, sbtn = document.createElement('button');
-    sbtn.type = 'button'; sbtn.title = 'Kirim'; sbtn.setAttribute('aria-label', 'Kirim pesan'); sbtn.textContent = '➤';
-    sbtn.style.cssText = 'color:#5842BE;font-size:16px;line-height:1;padding:4px 6px;cursor:pointer;background:none;border:0'; sbtn.addEventListener('click', send);
+    sbtn.type = 'button'; sbtn.title = 'Kirim'; sbtn.setAttribute('aria-label', 'Kirim pesan');
+    sbtn.style.cssText = 'display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:#5842BE;color:#fff;cursor:pointer;border:0;flex:0 0 auto';
+    sbtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"></path><path d="M22 2l-7 20-4-9-9-4 20-7z"></path></svg>';
+    sbtn.addEventListener('click', send);
     if (grp) grp.prepend(sbtn);
     const si = $('aside input'); if (si) si.addEventListener('input', () => { [...list.children].forEach(c => { const h = c.querySelector('h4'); c.style.display = !h || h.textContent.toLowerCase().includes(si.value.toLowerCase()) ? '' : 'none'; }); });
     const info = $('[data-purpose=chat-contact-info]') || hd.firstElementChild; info.style.cursor = 'pointer'; info.addEventListener('click', () => { if (peer) location.href = 'profil-penjual.html?id=' + peer; });
@@ -525,20 +528,20 @@ const Braga = (() => {
   // ---------- Navigasi mobile (gaya Shopee + pencarian gaya Lazada) ----------
   const IC = {
     beranda: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.8V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.8"/></svg>',
-    tawaran: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg>',
+    jelajahi: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>',
     jual: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
     chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg>',
     profil: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>'
   };
   const TABS = [
     { id: 'beranda', label: 'Beranda', href: 'dashboard.html', icon: 'beranda' },
-    { id: 'tawaran', label: 'Tawaran', href: 'tawaran.html', icon: 'tawaran' },
+    { id: 'jelajahi', label: 'Jelajahi', href: 'marketplace.html', icon: 'jelajahi' },
     { id: 'jual', label: 'Jual', href: 'jual-barang.html', icon: 'jual' },
     { id: 'chat', label: 'Chat', href: 'chat.html', icon: 'chat' },
     { id: 'profil', label: 'Profil', href: 'profil.html', icon: 'profil' }
   ];
   const ACTIVE = {
-    'dashboard.html': 'beranda', 'marketplace.html': 'beranda', 'tawaran.html': 'tawaran',
+    'dashboard.html': 'beranda', 'marketplace.html': 'jelajahi',
     'jual-barang.html': 'jual', 'chat.html': 'chat', 'profil.html': 'profil', 'akun.html': 'profil',
     'profil-penjual.html': 'profil', 'logout.html': 'profil'
   };

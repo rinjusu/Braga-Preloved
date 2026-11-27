@@ -100,6 +100,10 @@ create table if not exists public.messages (
   created_at  timestamptz default now()
 );
 alter table public.messages enable row level security;
+alter table public.messages add column if not exists attachment_path text;
+alter table public.messages add column if not exists attachment_name text;
+alter table public.messages add column if not exists attachment_type text;
+alter table public.messages add column if not exists attachment_size bigint;
 drop policy if exists "baca pesan sendiri" on public.messages;
 create policy "baca pesan sendiri" on public.messages for select to authenticated
   using (auth.uid() = sender_id or auth.uid() = receiver_id);
@@ -113,6 +117,23 @@ do $$ begin
     alter publication supabase_realtime add table public.messages;
   end if;
 end $$;
+
+-- Lampiran chat (foto & dokumen) ----------------------------
+insert into storage.buckets (id, name, public)
+values ('chat', 'chat', false)
+on conflict (id) do nothing;
+
+drop policy if exists "lihat lampiran chat" on storage.objects;
+create policy "lihat lampiran chat" on storage.objects for select to authenticated
+  using (bucket_id = 'chat' and ((storage.foldername(name))[1] = auth.uid()::text or (storage.foldername(name))[2] = auth.uid()::text));
+
+drop policy if exists "upload lampiran chat" on storage.objects;
+create policy "upload lampiran chat" on storage.objects for insert to authenticated
+  with check (bucket_id = 'chat' and (storage.foldername(name))[1] = auth.uid()::text);
+
+drop policy if exists "hapus lampiran chat sendiri" on storage.objects;
+create policy "hapus lampiran chat sendiri" on storage.objects for delete to authenticated
+  using (bucket_id = 'chat' and (storage.foldername(name))[1] = auth.uid()::text);
 
 -- ULASAN -----------------------------------------------------
 create table if not exists public.reviews (
