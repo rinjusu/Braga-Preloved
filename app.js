@@ -1675,6 +1675,7 @@ const Braga = (() => {
       const categoryKey = panel.dataset.mergedPanel;
       if (category) category.addEventListener('change', () => {
         const value = category.value;
+        if (value === 'semua') return setView(panel.dataset.mergedPanel);
         if (SUBCATEGORIES.has(value)) return setView('kuliah', { kat: value });
         if (MAIN_CATEGORIES.has(value)) return setView(value);
       });
