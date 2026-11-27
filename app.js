@@ -23,7 +23,7 @@ const Braga = (() => {
   const BLANK = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><rect width="400" height="300" fill="#E5E7EB"/></svg>');
   const words = q => q.toLowerCase().split(/\s+/).filter(Boolean);
   const match = (text, q) => words(q).every(w => text.toLowerCase().includes(w));
-  let saveFn = null, ownProduct = false, chatQ = '', sellerId = '', notificationPopup = null, notificationTrigger = null, notificationFrame = null, notificationItems = [], notificationLoadError = '', notificationKeyHandler = null, notificationMessageHandler = null;
+  let saveFn = null, ownProduct = false, chatQ = '', sellerId = '', notificationPopup = null, notificationTrigger = null, notificationItems = [], notificationLoadError = '', notificationLoading = false, notificationKeyHandler = null, notificationOutsideHandler = null, notificationPositionHandler = null, searchPopup = null, searchDebounce = null, searchSeq = 0, searchKeyHandler = null, searchOutsideHandler = null, searchPositionHandler = null, searchedUsersCount = null;
   const here = () => { const p = location.pathname.split('/').pop() || 'index.html'; return p.includes('.') ? p : p + '.html'; };
   const ini = n => norm(n || '?').split(' ').map(w => w[0]).join('').replace(/[^A-Za-z0-9]/g, '').slice(0, 2).toUpperCase() || '?';
   const avatar = n => 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96"><rect width="96" height="96" fill="#E4E3FA"/><text x="48" y="62" font-family="Arial,sans-serif" font-size="38" font-weight="700" text-anchor="middle" fill="#5842BE">' + ini(n) + '</text></svg>');
@@ -43,16 +43,20 @@ const Braga = (() => {
     clearTimeout(t._h); t._h = setTimeout(() => { t.style.opacity = 0; t.style.transform = 'translateX(-50%) translateY(20px)'; }, 3200);
   }
 
-  function closeNotifications() {
+  function closeNotifications(restoreFocus = true) {
     if (!notificationPopup) return;
     notificationPopup.remove();
     notificationPopup = null;
-    notificationFrame = null;
     if (notificationKeyHandler) document.removeEventListener('keydown', notificationKeyHandler);
-    if (notificationMessageHandler) window.removeEventListener('message', notificationMessageHandler);
+    if (notificationOutsideHandler) document.removeEventListener('pointerdown', notificationOutsideHandler, true);
+    if (notificationPositionHandler) {
+      window.removeEventListener('resize', notificationPositionHandler);
+      window.removeEventListener('scroll', notificationPositionHandler, true);
+    }
     notificationKeyHandler = null;
-    notificationMessageHandler = null;
-    if (notificationTrigger && notificationTrigger.isConnected) {
+    notificationOutsideHandler = null;
+    notificationPositionHandler = null;
+    if (restoreFocus && notificationTrigger && notificationTrigger.isConnected) {
       notificationTrigger.setAttribute('aria-expanded', 'false');
       notificationTrigger.removeAttribute('aria-controls');
       notificationTrigger.focus();
@@ -60,18 +64,83 @@ const Braga = (() => {
     notificationTrigger = null;
   }
 
-  const notificationOrigin = () => '*';
+  function positionNotificationsPopup(trigger, popup) {
+    if (!trigger.isConnected || !popup.isConnected) return;
+    const rect = trigger.getBoundingClientRect();
+    const top = Math.max(8, Math.min(rect.bottom + 8, window.innerHeight - 180));
+    const width = Math.min(440, window.innerWidth - 24);
+    const left = Math.max(12, Math.min(rect.right - width, window.innerWidth - width - 12));
+    popup.style.top = top + 'px';
+    popup.style.left = left + 'px';
+    popup.style.width = width + 'px';
+    popup.style.maxHeight = Math.max(140, window.innerHeight - top - 12) + 'px';
+  }
 
-  function sendNotificationData() {
-    if (!notificationFrame || !notificationFrame.contentWindow) return;
-    notificationFrame.contentWindow.postMessage({
-      braga: 'notifications-data',
-      items: notificationItems,
-      error: notificationLoadError
-    }, notificationOrigin());
+  function renderNotificationsPopup(user) {
+    if (!notificationPopup) return;
+    const list = notificationPopup.querySelector('[data-notification-list]');
+    if (!list) return;
+    list.replaceChildren();
+
+    if (notificationLoading && !notificationItems.length && !notificationLoadError) {
+      const empty = document.createElement('p');
+      empty.textContent = 'Memuat notifikasi...';
+      empty.style.cssText = 'margin:0;padding:24px 18px;text-align:center;color:#6b7280;font:14px Inter,system-ui,sans-serif';
+      list.appendChild(empty);
+      return;
+    }
+    if (notificationLoadError) {
+      const error = document.createElement('p');
+      error.textContent = notificationLoadError;
+      error.style.cssText = 'margin:0;padding:24px 18px;text-align:center;color:#b91c1c;font:14px Inter,system-ui,sans-serif';
+      list.appendChild(error);
+      return;
+    }
+    if (!notificationItems.length) {
+      const empty = document.createElement('p');
+      empty.textContent = 'Belum ada notifikasi.';
+      empty.style.cssText = 'margin:0;padding:24px 18px;text-align:center;color:#6b7280;font:14px Inter,system-ui,sans-serif';
+      list.appendChild(empty);
+      return;
+    }
+
+    notificationItems.forEach(item => {
+      const row = document.createElement('button');
+      row.type = 'button';
+      row.style.cssText = 'display:flex;align-items:flex-start;gap:12px;width:100%;padding:14px 16px;border:0;border-bottom:1px solid #f1f2f5;background:' + (item.unread ? '#f5f3ff' : '#fff') + ';text-align:left;cursor:pointer;font:inherit';
+      const image = document.createElement('img');
+      image.src = item.avatar;
+      image.alt = '';
+      image.style.cssText = 'width:42px;height:42px;flex:none;border-radius:50%;object-fit:cover';
+      const copy = document.createElement('span');
+      copy.style.cssText = 'display:block;min-width:0;flex:1';
+      const title = document.createElement('span');
+      title.textContent = item.actor;
+      title.style.cssText = 'display:block;color:#111827;font:600 14px Inter,system-ui,sans-serif';
+      const detail = document.createElement('span');
+      detail.textContent = item.detail;
+      detail.style.cssText = 'display:block;margin-top:3px;color:#4b5563;font:13px/1.4 Inter,system-ui,sans-serif;overflow-wrap:anywhere';
+      const time = document.createElement('span');
+      time.textContent = ago(item.createdAt);
+      time.style.cssText = 'display:block;margin-top:6px;color:#9ca3af;font:12px Inter,system-ui,sans-serif';
+      copy.append(title, detail, time);
+      row.append(image, copy);
+      if (item.unread) {
+        const unread = document.createElement('span');
+        unread.setAttribute('aria-label', 'Belum dibaca');
+        unread.style.cssText = 'width:8px;height:8px;flex:none;margin-top:6px;border-radius:50%;background:#6d55d9';
+        row.appendChild(unread);
+      }
+      row.addEventListener('click', () => {
+        markNotificationsRead(user, [item.id]).finally(() => { location.href = item.href; });
+      });
+      list.appendChild(row);
+    });
   }
 
   async function loadNotifications(user, reportError = false) {
+    notificationLoading = true;
+    renderNotificationsPopup(user);
     const { data: rows, error } = await sb.from('notifications')
       .select('id,actor_id,type,product_id,message_id,created_at,read_at')
       .eq('user_id', user.id)
@@ -79,12 +148,13 @@ const Braga = (() => {
       .limit(30);
     if (error) {
       notificationItems = [];
+      notificationLoading = false;
       notificationLoadError = /notifications/i.test(error.message)
         ? 'Notifikasi belum diaktifkan di Supabase. Jalankan SQL terbaru di Supabase.sql.'
         : 'Gagal memuat notifikasi: ' + errTxt(error);
       if (reportError) toast(notificationLoadError, 'err');
       updateNotificationBadge();
-      sendNotificationData();
+      renderNotificationsPopup(user);
       return;
     }
 
@@ -101,10 +171,11 @@ const Braga = (() => {
     const relatedError = profilesResult.error || productsResult.error || messagesResult.error;
     if (relatedError) {
       notificationItems = [];
+      notificationLoading = false;
       notificationLoadError = 'Gagal memuat detail notifikasi: ' + errTxt(relatedError);
       if (reportError) toast(notificationLoadError, 'err');
       updateNotificationBadge();
-      sendNotificationData();
+      renderNotificationsPopup(user);
       return;
     }
     const profiles = new Map((profilesResult.data || []).map(profile => [profile.id, profile]));
@@ -136,8 +207,9 @@ const Braga = (() => {
         href
       }];
     });
+    notificationLoading = false;
     updateNotificationBadge();
-    sendNotificationData();
+    renderNotificationsPopup(user);
   }
 
   function updateNotificationBadge() {
@@ -163,7 +235,7 @@ const Braga = (() => {
     }
     notificationItems = notificationItems.map(item => unreadIds.includes(item.id) ? Object.assign({}, item, { unread: false }) : item);
     updateNotificationBadge();
-    sendNotificationData();
+    renderNotificationsPopup(user);
   }
 
   function initNotifications(user) {
@@ -177,67 +249,64 @@ const Braga = (() => {
       .subscribe(status => {
         if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
           notificationLoadError = 'Realtime notifikasi belum aktif. Jalankan SQL terbaru di Supabase.sql.';
-          sendNotificationData();
+          renderNotificationsPopup(user);
           if (notificationPopup) toast(notificationLoadError, 'err');
         }
       });
   }
 
-  async function toggleNotifications(trigger, user) {
+  function toggleNotifications(trigger, user) {
     if (notificationPopup) {
       closeNotifications();
       return;
     }
-    await loadNotifications(user, true);
-    const rect = trigger.getBoundingClientRect();
-    const headerBottom = trigger.closest('header')?.getBoundingClientRect().bottom || rect.bottom;
-    const top = Math.max(8, Math.min(Math.max(rect.bottom + 8, headerBottom + 8), window.innerHeight - 190));
-    const panelWidth = Math.min(440, window.innerWidth - 24);
-    const panelRight = Math.max(panelWidth + 12, Math.min(rect.right, window.innerWidth - 12));
-    const right = window.innerWidth - panelRight;
     const popup = document.createElement('div');
-    popup.setAttribute('data-purpose', 'notifications-popup');
-    popup.setAttribute('role', 'presentation');
     popup.id = 'braga-notifications-popup';
-    popup.style.cssText = 'position:fixed;inset:0;z-index:10000;background:rgba(17,24,39,.18)';
+    popup.setAttribute('data-purpose', 'notifications-popup');
+    popup.style.cssText = 'position:fixed;z-index:10000;display:flex;flex-direction:column;overflow:hidden;border:1px solid #e5e7eb;border-radius:18px;background:#fff;box-shadow:0 12px 36px rgba(17,24,39,.18);pointer-events:auto';
     const panel = document.createElement('section');
     panel.setAttribute('role', 'dialog');
-    panel.setAttribute('aria-modal', 'true');
     panel.setAttribute('aria-label', 'Notifikasi');
-    panel.style.cssText = 'position:absolute;top:' + top + 'px;right:' + right + 'px;width:min(440px,calc(100vw - 24px));height:min(180px,calc(100dvh - ' + (top + 20) + 'px));overflow:hidden;border-radius:22px';
-    const frame = document.createElement('iframe');
-    frame.title = 'Notifikasi';
-    frame.src = 'Notifications.html?popup=1';
-    frame.style.cssText = 'display:block;width:100%;height:100%;border:0;background:transparent;border-radius:22px';
-    panel.appendChild(frame);
+    panel.style.cssText = 'display:flex;min-height:0;flex:1;flex-direction:column';
+    const heading = document.createElement('div');
+    heading.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid #eeeef2;background:#fff';
+    const title = document.createElement('h2');
+    title.textContent = 'Notifikasi';
+    title.style.cssText = 'margin:0;color:#111827;font:700 17px Inter,system-ui,sans-serif';
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.setAttribute('aria-label', 'Tutup notifikasi');
+    close.textContent = '×';
+    close.style.cssText = 'display:grid;width:34px;height:34px;place-items:center;border:0;border-radius:50%;background:#f3f4f6;color:#4b5563;cursor:pointer;font:24px/1 Inter,system-ui,sans-serif';
+    close.addEventListener('click', closeNotifications);
+    heading.append(title, close);
+    const list = document.createElement('div');
+    list.setAttribute('data-notification-list', '');
+    list.style.cssText = 'min-height:0;overflow:auto;background:#fff';
+    panel.append(heading, list);
     popup.appendChild(panel);
-    popup.addEventListener('click', e => { if (e.target === popup) closeNotifications(); });
-    notificationKeyHandler = e => { if (e.key === 'Escape') closeNotifications(); };
-    document.addEventListener('keydown', notificationKeyHandler);
-    notificationMessageHandler = event => {
-      if ((event.origin !== location.origin && event.origin !== 'null') || event.source !== frame.contentWindow || !event.data) return;
-      if (event.data.braga === 'notifications-ready') sendNotificationData();
-      if (event.data.braga === 'close-notifications') closeNotifications();
-      if (event.data.braga === 'notifications-size' && Number.isFinite(event.data.height)) {
-        const maxHeight = Math.max(140, window.innerHeight - top - 20);
-        panel.style.height = Math.min(420, maxHeight, Math.max(140, event.data.height)) + 'px';
-      }
-      if (event.data.braga === 'open-notification') {
-        const item = notificationItems.find(entry => entry.id === String(event.data.id));
-        if (!item) return;
-        markNotificationsRead(user, [item.id]).finally(() => { location.href = item.href; });
-      }
-    };
-    window.addEventListener('message', notificationMessageHandler);
+
     notificationPopup = popup;
     notificationTrigger = trigger;
-    notificationFrame = frame;
+    notificationKeyHandler = e => { if (e.key === 'Escape') closeNotifications(); };
+    document.addEventListener('keydown', notificationKeyHandler);
+    notificationOutsideHandler = e => {
+      if (!popup.contains(e.target) && !trigger.contains(e.target)) closeNotifications(false);
+    };
+    document.addEventListener('pointerdown', notificationOutsideHandler, true);
+    notificationPositionHandler = () => positionNotificationsPopup(trigger, popup);
+    window.addEventListener('resize', notificationPositionHandler);
+    window.addEventListener('scroll', notificationPositionHandler, true);
     trigger.setAttribute('aria-expanded', 'true');
     trigger.setAttribute('aria-controls', popup.id);
     document.body.appendChild(popup);
-    frame.focus();
-    const unreadIds = notificationItems.filter(item => item.unread).map(item => item.id);
-    markNotificationsRead(user, unreadIds);
+    notificationPositionHandler();
+    renderNotificationsPopup(user);
+    loadNotifications(user, true).then(() => {
+      if (notificationPopup !== popup) return;
+      const unreadIds = notificationItems.filter(item => item.unread).map(item => item.id);
+      markNotificationsRead(user, unreadIds);
+    });
   }
 
   // ---------- Auth ----------
@@ -279,6 +348,287 @@ const Braga = (() => {
   }
 
   // ---------- Pencarian & filter ----------
+  const profileHref = id => id && id === (me() || {}).id ? 'profil.html' : 'profil-penjual.html?id=' + encodeURIComponent(id);
+
+  async function searchProfiles(q, limit = 8) {
+    const clean = (q || '').replace(/[(),"\\*%_]/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!clean) return { data: [], error: null };
+    const pattern = '%' + clean + '%';
+    const { data, error } = await sb.from('profiles')
+      .select('id,name,nim,avatar_url')
+      .or('name.ilike.' + pattern + ',nim.ilike.' + pattern)
+      .order('name', { ascending: true })
+      .limit(limit);
+    return { data: data || [], error };
+  }
+
+  function closeSearchPopup() {
+    if (searchDebounce) { clearTimeout(searchDebounce); searchDebounce = null; }
+    if (searchPopup) { searchPopup.remove(); searchPopup = null; }
+    if (searchKeyHandler) { document.removeEventListener('keydown', searchKeyHandler); searchKeyHandler = null; }
+    if (searchOutsideHandler) { document.removeEventListener('pointerdown', searchOutsideHandler, true); searchOutsideHandler = null; }
+    if (searchPositionHandler) {
+      window.removeEventListener('resize', searchPositionHandler);
+      window.removeEventListener('scroll', searchPositionHandler, true);
+      searchPositionHandler = null;
+    }
+  }
+
+  function positionSearchPopup(wrap, popup) {
+    if (!wrap.isConnected || !popup.isConnected) return;
+    const rect = wrap.getBoundingClientRect();
+    const top = Math.max(8, Math.min(rect.bottom + 8, window.innerHeight - 160));
+    const width = Math.min(Math.max(rect.width, 300), window.innerWidth - 24);
+    const left = Math.max(12, Math.min(rect.left, window.innerWidth - width - 12));
+    popup.style.top = top + 'px';
+    popup.style.left = left + 'px';
+    popup.style.width = width + 'px';
+    popup.style.maxHeight = Math.max(160, window.innerHeight - top - 14) + 'px';
+  }
+
+  function renderSearchPopup(inp, q, { users = [], products = [], error = '', loading = false }) {
+    const wrap = inp.closest('.nav__cari') || inp.parentElement;
+    if (!wrap) return;
+    if (!searchPopup) {
+      const popup = document.createElement('div');
+      popup.id = 'braga-search-popup';
+      popup.setAttribute('data-purpose', 'search-popup');
+      popup.setAttribute('role', 'region');
+      popup.setAttribute('aria-label', 'Hasil pencarian');
+      popup.style.cssText = 'position:fixed;z-index:10000;display:flex;flex-direction:column;overflow:hidden;border:1px solid #e5e7eb;border-radius:16px;background:#fff;box-shadow:0 12px 36px rgba(17,24,39,.16);font-family:Inter,system-ui,sans-serif';
+      const body = document.createElement('div');
+      body.setAttribute('data-search-results', '');
+      body.style.cssText = 'min-height:0;overflow-y:auto;padding:6px 0;background:#fff';
+      popup.appendChild(body);
+
+      searchPopup = popup;
+      searchKeyHandler = e => { if (e.key === 'Escape') closeSearchPopup(); };
+      document.addEventListener('keydown', searchKeyHandler);
+      searchOutsideHandler = e => {
+        if (!popup.contains(e.target) && !wrap.contains(e.target)) closeSearchPopup();
+      };
+      document.addEventListener('pointerdown', searchOutsideHandler, true);
+      searchPositionHandler = () => positionSearchPopup(wrap, popup);
+      window.addEventListener('resize', searchPositionHandler);
+      window.addEventListener('scroll', searchPositionHandler, true);
+      document.body.appendChild(popup);
+      searchPositionHandler();
+    }
+
+    const body = searchPopup.querySelector('[data-search-results]');
+    if (!body) return;
+    body.replaceChildren();
+
+    const messageRow = (text, color) => {
+      const p = document.createElement('p');
+      p.textContent = text;
+      p.style.cssText = 'margin:0;padding:18px 16px;text-align:center;font:500 13px Inter,system-ui,sans-serif;color:' + color;
+      body.appendChild(p);
+    };
+
+    if (loading) return messageRow('Mencari pengguna & barang...', '#6b7280');
+    if (error) return messageRow(error, '#b91c1c');
+    if (!users.length && !products.length) return messageRow('Tidak ada pengguna atau barang untuk “' + q + '”.', '#6b7280');
+
+    const sectionTitle = label => {
+      const h = document.createElement('div');
+      h.textContent = label;
+      h.style.cssText = 'padding:8px 14px 4px;font:700 11px Inter,system-ui,sans-serif;letter-spacing:.06em;color:#6b7280;text-transform:uppercase';
+      return h;
+    };
+
+    const makeRow = (imgSrc, titleText, subText, rightText, rounded, onClick) => {
+      const row = document.createElement('button');
+      row.type = 'button';
+      row.style.cssText = 'display:flex;align-items:center;gap:12px;width:100%;padding:9px 14px;border:0;background:#fff;text-align:left;cursor:pointer;font:inherit';
+      row.addEventListener('mouseenter', () => { row.style.background = '#f5f3ff'; });
+      row.addEventListener('mouseleave', () => { row.style.background = '#fff'; });
+      const img = document.createElement('img');
+      img.src = imgSrc;
+      img.alt = '';
+      img.style.cssText = 'width:38px;height:38px;flex:none;object-fit:cover;background:#eef0ff;border-radius:' + (rounded ? '50%' : '8px');
+      const copy = document.createElement('span');
+      copy.style.cssText = 'min-width:0;flex:1';
+      const title = document.createElement('span');
+      title.textContent = titleText;
+      title.style.cssText = 'display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#111827;font:600 14px Inter,system-ui,sans-serif';
+      const sub = document.createElement('span');
+      sub.textContent = subText;
+      sub.style.cssText = 'display:block;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#6b7280;font:500 12px Inter,system-ui,sans-serif';
+      copy.append(title, sub);
+      row.append(img, copy);
+      if (rightText) {
+        const badge = document.createElement('span');
+        badge.textContent = rightText;
+        badge.style.cssText = 'flex:none;color:#4f46e5;font:600 12px Inter,system-ui,sans-serif';
+        row.appendChild(badge);
+      }
+      row.addEventListener('click', () => { closeSearchPopup(); onClick(); });
+      return row;
+    };
+
+    const currentUser = me();
+    if (users.length) {
+      body.appendChild(sectionTitle('Pengguna'));
+      users.forEach(user => {
+        const name = user.name || 'Pengguna';
+        const isSelf = currentUser && user.id === currentUser.id;
+        const sub = user.nim ? 'NIM ' + user.nim : 'Mahasiswa Braga';
+        body.appendChild(makeRow(
+          user.avatar_url || avatar(name),
+          isSelf ? name + ' (Anda)' : name,
+          sub,
+          'Profil →',
+          true,
+          () => { location.href = profileHref(user.id); }
+        ));
+      });
+    }
+
+    if (products.length) {
+      body.appendChild(sectionTitle('Barang'));
+      products.forEach(product => {
+        body.appendChild(makeRow(
+          product.image_url || BLANK,
+          product.title,
+          rp(product.price),
+          '',
+          false,
+          () => { location.href = 'marketplace.html?view=detail&id=' + encodeURIComponent(product.id); }
+        ));
+      });
+    }
+
+    const footer = document.createElement('button');
+    footer.type = 'button';
+    footer.textContent = 'Lihat semua hasil untuk “' + q + '”';
+    footer.style.cssText = 'display:block;width:100%;padding:10px 14px;border:0;border-top:1px solid #f1f2f5;background:#fafafa;color:#4f46e5;font:600 13px Inter,system-ui,sans-serif;text-align:center;cursor:pointer';
+    footer.addEventListener('mouseenter', () => { footer.style.background = '#eef0ff'; });
+    footer.addEventListener('mouseleave', () => { footer.style.background = '#fafafa'; });
+    footer.addEventListener('click', () => { closeSearchPopup(); doSearch(inp); });
+    body.appendChild(footer);
+  }
+
+  function runLiveSearch(inp) {
+    const q = inp.value.trim();
+    if (!q) {
+      searchSeq++;
+      closeSearchPopup();
+      return;
+    }
+    const seq = ++searchSeq;
+    if (!searchPopup) renderSearchPopup(inp, q, { loading: true });
+    if (searchDebounce) clearTimeout(searchDebounce);
+    searchDebounce = setTimeout(async () => {
+      const [usersRes, productsRes] = await Promise.all([
+        searchProfiles(q, 5),
+        sb.from('products').select('id,title,price,image_url,category').ilike('title', likeQ(q)).order('created_at', { ascending: false }).limit(5)
+      ]);
+      if (seq !== searchSeq || inp.value.trim() !== q) return;
+      const err = usersRes.error || productsRes.error;
+      if (err) {
+        renderSearchPopup(inp, q, { error: 'Gagal mencari: ' + errTxt(err) });
+        return;
+      }
+      renderSearchPopup(inp, q, { users: usersRes.data, products: productsRes.data || [] });
+    }, 200);
+  }
+
+  function updateQueryBanner(q, productCount) {
+    const nav = $('.nav');
+    if (!q || !nav) return;
+    const old = $('#qBanner');
+    if (old) old.remove();
+    const b = document.createElement('div');
+    b.id = 'qBanner';
+    b.style.cssText = 'margin:16px auto 0;max-width:1400px;padding:0 24px;font:600 14px Inter,system-ui,sans-serif;color:#374151';
+    const summary = productCount + ' barang' + (searchedUsersCount !== null ? ', ' + searchedUsersCount + ' pengguna' : '');
+    b.append(document.createTextNode('Hasil untuk “' + q + '”: ' + summary + ' · '));
+    const clear = document.createElement('a');
+    clear.href = location.pathname.split('/').pop() || 'dashboard.html';
+    clear.textContent = 'Hapus pencarian';
+    clear.style.color = '#4F46E5';
+    b.appendChild(clear);
+    nav.after(b);
+  }
+
+  async function renderUserSearchResults(q) {
+    if (!q) return;
+    const { data: users, error } = await searchProfiles(q, 24);
+    if (error) {
+      toast('Gagal mencari pengguna: ' + errTxt(error), 'err');
+      return;
+    }
+    searchedUsersCount = users.length;
+    const sel = document.body.dataset.items;
+    const visibleProducts = sel ? [...document.querySelectorAll(sel)].filter(c => c.style.display !== 'none').length : 0;
+    updateQueryBanner(q, visibleProducts);
+
+    const oldSection = $('#braga-user-search-results');
+    if (oldSection) oldSection.remove();
+    if (!users.length) return;
+
+    const section = document.createElement('section');
+    section.id = 'braga-user-search-results';
+    section.setAttribute('aria-label', 'Pengguna yang cocok');
+    section.style.cssText = 'margin:16px auto 0;max-width:1400px;padding:0 24px;font-family:Inter,system-ui,sans-serif';
+
+    const heading = document.createElement('h2');
+    heading.textContent = 'Pengguna Ditemukan (' + users.length + ')';
+    heading.style.cssText = 'margin:0 0 12px;font:700 16px Inter,system-ui,sans-serif;color:#111827';
+    section.appendChild(heading);
+
+    const grid = document.createElement('div');
+    grid.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px';
+
+    const currentUser = me();
+    users.forEach(user => {
+      const name = user.name || 'Pengguna';
+      const isSelf = currentUser && user.id === currentUser.id;
+      const card = document.createElement('div');
+      card.style.cssText = 'display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid #e5e7eb;border-radius:16px;background:#fff;box-shadow:0 1px 3px rgba(17,24,39,.05)';
+
+      const img = document.createElement('img');
+      img.src = user.avatar_url || avatar(name);
+      img.alt = name;
+      img.style.cssText = 'width:46px;height:46px;flex:none;border-radius:50%;object-fit:cover;background:#eef0ff;cursor:pointer';
+      img.addEventListener('click', () => { location.href = profileHref(user.id); });
+
+      const info = document.createElement('div');
+      info.style.cssText = 'min-width:0;flex:1;cursor:pointer';
+      info.addEventListener('click', () => { location.href = profileHref(user.id); });
+      const title = document.createElement('div');
+      title.textContent = isSelf ? name + ' (Anda)' : name;
+      title.style.cssText = 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 14px Inter,system-ui,sans-serif;color:#111827';
+      const sub = document.createElement('div');
+      sub.textContent = user.nim ? 'NIM ' + user.nim : 'Mahasiswa Braga';
+      sub.style.cssText = 'margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 12px Inter,system-ui,sans-serif;color:#6b7280';
+      info.append(title, sub);
+
+      const actions = document.createElement('div');
+      actions.style.cssText = 'display:flex;gap:6px;flex:none';
+      const profileBtn = document.createElement('a');
+      profileBtn.href = profileHref(user.id);
+      profileBtn.textContent = 'Profil';
+      profileBtn.style.cssText = 'padding:7px 11px;border-radius:10px;background:#eef0ff;color:#4338ca;font:600 12px Inter,system-ui,sans-serif;text-decoration:none';
+      actions.appendChild(profileBtn);
+      if (!isSelf) {
+        const chatBtn = document.createElement('a');
+        chatBtn.href = 'chat.html?to=' + encodeURIComponent(user.id);
+        chatBtn.textContent = 'Chat';
+        chatBtn.style.cssText = 'padding:7px 11px;border-radius:10px;background:#4f46e5;color:#fff;font:600 12px Inter,system-ui,sans-serif;text-decoration:none';
+        actions.appendChild(chatBtn);
+      }
+
+      card.append(img, info, actions);
+      grid.appendChild(card);
+    });
+
+    section.appendChild(grid);
+    const anchor = $('#qBanner') || $('.nav');
+    if (anchor) anchor.after(section);
+  }
+
   function applyQuery() {
     const q = new URLSearchParams(location.search).get('q'), sel = document.body.dataset.items;
     if (!sel) return;
@@ -297,11 +647,7 @@ const Braga = (() => {
     });
     if (!q) return;
     document.querySelectorAll('.seksi').forEach(s => { s.style.display = [...s.querySelectorAll('.card')].some(c => c.style.display !== 'none') ? '' : 'none'; });
-    const old = $('#qBanner'); if (old) old.remove();
-    const b = document.createElement('div'); b.id = 'qBanner';
-    b.style.cssText = 'margin:16px auto 0;max-width:1296px;padding:0 24px;font:600 14px Inter,system-ui,sans-serif;color:#374151';
-    b.innerHTML = 'Hasil untuk “' + q.replace(/</g, '&lt;') + '”: ' + n + ' barang · <a href="' + location.pathname.split('/').pop() + '" style="color:#4F46E5">Hapus pencarian</a>';
-    $('.nav').after(b);
+    updateQueryBanner(q, n);
   }
 
   // ---------- Produk ----------
@@ -918,14 +1264,15 @@ const Braga = (() => {
   async function doSearch(inp) {
     if (!inp) return;
     const q = inp.value.trim(); if (!q) return;
+    closeSearchPopup();
     const { data, error } = await sb.from('products').select('category').ilike('title', likeQ(q)).limit(300);
     if (error) {
-      toast('Gagal mencari barang: ' + errTxt(error), 'err');
+      toast('Gagal mencari: ' + errTxt(error), 'err');
       return;
     }
-    const score = { kos: 0, kuliah: 0, elektronik: 0 };
+    const score = { kos: 0, kuliah: 0, elektronik: 0, lainnya: 0 };
     (data || []).forEach(row => {
-      const category = row.category === 'kos' || row.category === 'elektronik' ? row.category : 'kuliah';
+      const category = row.category === 'kos' || row.category === 'elektronik' || row.category === 'lainnya' ? row.category : 'kuliah';
       score[category]++;
     });
     const view = Object.keys(score).sort((a, b) => score[b] - score[a])[0];
@@ -936,9 +1283,18 @@ const Braga = (() => {
   function init() {
     document.querySelectorAll('[data-toast]').forEach(el => el.addEventListener('click', e => { e.preventDefault(); toast(el.dataset.toast); }));
     const inp = $('#navSearch');
-    if (inp) inp.addEventListener('keydown', e => { if (e.key === 'Enter') doSearch(inp); });
+    if (inp) {
+      inp.placeholder = 'Cari barang atau pengguna (nama / NIM)...';
+      inp.addEventListener('input', () => runLiveSearch(inp));
+      inp.addEventListener('focus', () => {
+        if (inp.value.trim() && !searchPopup) runLiveSearch(inp);
+      });
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter') doSearch(inp); });
+    }
     document.querySelectorAll('.card').forEach(c => c.addEventListener('click', () => openProduct(c)));
     applyQuery();
+    const q = new URLSearchParams(location.search).get('q');
+    if (q && (here() === 'marketplace.html' || here() === 'dashboard.html')) renderUserSearchResults(q);
   }
 
   // ---------- Navigasi mobile (gaya Shopee + pencarian gaya Lazada) ----------
