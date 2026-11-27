@@ -1,123 +1,13 @@
-<!DOCTYPE html><html lang="id"><head>
-<meta charset="utf-8">
-<meta content="width=device-width, initial-scale=1.0" name="viewport">
-<title>My Account - Braga Preloved Mahasiswa</title>
-<!-- Google Font: Plus Jakarta Sans -->
-<link href="https://fonts.googleapis.com" rel="preconnect">
-<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
-<!-- Tailwind CSS CDN with forms and container queries -->
-<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-<script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-          },
-          colors: {
-            brand: {
-              purple: '#5842be',
-              hover: '#4b35a8',
-              banner: '#f4f2ff',
-              title: '#4638a8',
-              border: '#d1d5db',
-              bgLight: '#fbfbfe',
-            }
-          }
-        }
-      }
-    }
-  </script>
-<!-- Custom Styles for Decorative Elements -->
-<style data-purpose="banner-decorations">
-    .bokeh-dot {
-      position: absolute;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(124, 107, 237, 0.45) 0%, rgba(124, 107, 237, 0.05) 70%, transparent 100%);
-      pointer-events: none;
-      filter: blur(12px);
-    }
-    .custom-input {
-      border: 1.5px solid #d8dce3;
-      background-color: #fafbfd;
-      transition: all 0.2s ease-in-out;
-    }
-    .custom-input:focus {
-      outline: none;
-      border-color: #5842be;
-      background-color: #ffffff;
-      box-shadow: 0 0 0 3px rgba(88, 66, 190, 0.12);
-    }
-  </style>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script><script src="app.js"></script><script>Braga.guard()</script><link rel="stylesheet" href="nav.css"></head>
-<body class="bg-[#ffffff] font-sans text-gray-800 antialiased min-h-screen flex flex-col">
-<!-- BEGIN: MainHeader -->
-<header class="nav">
-    <a class="nav__logo" href="dashboard.html">
-      <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuBAl4OsuI_eVcgtenmimayg59GIrE2sbHEEOSNsL13SSGEIqiVurA4khkMuYoaEsAnw9Jm2cCPejsHUl-iBZPu4T86BnB-OkTOii4cSmfWm4xAKp-AAVkctrwH7_kauPME1tIfz2kSSOF5wJZwOszqKjXvIkyx0E-Q6w6f2_ogIJmCnIxW8Ef_esdT0nGQ9S6yaOYr4D2KynFYjFYk5erj7FFbyAPwCUg_vqcRUiU0bPCdKdc4m00vMsw" alt="Logo Braga">
-      <span class="nav__logo-teks"><b>BRAGA</b><small>PRELOVED MAHASISWA</small></span>
-    </a>
-
-    <label class="nav__cari">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
-      <input id="navSearch" type="text" placeholder="Cari buku, jas lab, kalkulator, atau meja kosan...">
-    </label>
-
-    <button class="btn-jual" type="button">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v8M8 12h8"></path></svg>
-      Jual Barang
-    </button>
-
-    <div class="nav__ikon">
-      <button type="button" aria-label="Notifikasi">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.7 21a2 2 0 01-3.4 0"></path></svg>
-        <span class="dot"></span>
-      </button>
-      <button type="button" aria-label="Pesan">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"></path><path d="M8 9h8M8 13h5"></path></svg>
-      </button>
-    </div>
-
-    <div class="nav__profil" id="navProfil" style="cursor:pointer">
-      <div class="nav__profil-teks"><b id="uName">Alina Putri</b><small id="uSub">Fakultas Teknik</small></div>
-      <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuCQV-L9IatPfTBj0eKUAbSMcwPuO8u3fl0Gz-2DjbQ4B6tzvhJVKAwe5GJfTnJgzyti1mE9smJZBQ5ooIw3VDsafpjqjdsGhAhfyO8pR5y4hJMuw2TYjiJMKymZFH0_XBCsfvIpCPjdgdAvsf_SGCZ9l6yqYbCuUswH59Ey2eoDcCHVpr7xL6KL23G0kCwLtOfdiOPAq-Km1gyZVEvDqzkJ3QkLzJR70zXfAj7jRJCbkynyZ5bzAkl2rg" alt="Foto profil Alina Putri">
-    </div>
-  </header>
-<!-- END: MainHeader -->
-<!-- BEGIN: PurpleBanner -->
-<section class="relative w-full bg-[#f4f2ff] overflow-hidden py-14 flex flex-col items-center justify-center" data-purpose="banner-section">
-<!-- Bokeh/Blurred Background Circles -->
-<div class="bokeh-dot w-36 h-36 -left-10 top-12 opacity-80"></div>
-<div class="bokeh-dot w-28 h-28 left-20 bottom-2 opacity-60"></div>
-<div class="bokeh-dot w-44 h-44 right-8 top-6 opacity-75"></div>
-<div class="bokeh-dot w-20 h-20 right-36 bottom-4 opacity-50"></div>
-<!-- Background Image Accent if applicable -->
-<img alt="decorative bubbles" class="absolute -left-4 bottom-2 w-20 pointer-events-none opacity-40 select-none" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD05lim9Yi8o5FzlUQ5fq8z5E4uwxjWYFDkO1J4Ks_wxzzInkhw-pmZ73d0JVilhnaV4A_ykwMpoRNUMQo5mgz5S20KzERCcdUVbDPlWOKDxgV8a8bd0UbJWDWSi9FbfZ_-YegdWcNifoS_dLLdHDNBtFHFVEubDDRecfpMwu8Jox8Z89-eMKZpYdFdaG2Lt5_CeQPlFzEQAFxz3Tf8-tMMtTdCqa6V1giXGM-0YIFjPGw7we-hy1uF_w">
-<div class="relative z-10 text-center">
-<h1 class="text-4xl md:text-5xl font-extrabold text-[#4839a3] tracking-tight">
-        My Account
-      </h1>
-<p class="mt-2 text-base md:text-lg font-semibold text-gray-500 tracking-wide">
-        Home/ My Account
-      </p>
-</div>
-</section>
-<!-- END: PurpleBanner -->
-<!-- BEGIN: MainContent -->
-<main class="flex-1 w-full max-w-[1240px] mx-auto px-6 py-10" data-purpose="account-main-content">
-<div class="flex flex-col lg:flex-row gap-10 items-start">
-<!-- BEGIN: Sidebar -->
-<aside class="w-full lg:w-[320px] shrink-0" data-purpose="account-sidebar">
-<div class="border border-gray-200 rounded-2xl p-5 bg-white min-h-[580px] flex flex-col gap-4"><button type="button" id="tab-personal" onclick="showTab('personal')" class="w-full text-left bg-[#5842be] text-white py-3.5 px-6 rounded-xl font-bold text-base transition-all duration-150 shadow-sm cursor-pointer block">Personal Information</button><button type="button" id="tab-tawaran" onclick="showTab('tawaran')" class="w-full text-left bg-white text-gray-800 border border-gray-300 hover:border-[#5842be] hover:text-[#523FD1] hover:bg-[#f4f2ff] py-3.5 px-6 rounded-xl font-bold text-base transition-all duration-150 cursor-pointer block">Tawaran Anda</button><button type="button" id="tab-logout" onclick="showTab('logout')" class="w-full text-left bg-white text-gray-800 border border-gray-300 hover:border-red-300 hover:text-red-600 hover:bg-red-50 py-3.5 px-6 rounded-xl font-bold text-base transition-all duration-150 cursor-pointer block">Log Out</button></div>
-</aside>
-<!-- END: Sidebar -->
-<!-- BEGIN: ProfileFormSection -->
-<section class="flex-1 w-full" data-purpose="account-form-section"><div id="view-personal"><form class="space-y-6" onsubmit="event.preventDefault();"><div class="relative inline-block mb-3" data-purpose="profile-avatar-container"><div class="w-28 h-28 rounded-full overflow-hidden border-2 border-white shadow-sm ring-1 ring-gray-100"><img alt="Profile Avatar" class="w-full h-full object-cover object-top" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAHYsbxMD1nTlJieVBBuONwqxKrrwiHp2Uw0J6hIcAmSwxr3teGbqcG_1_ylrXxF8oTfigbSVPoNyI35PdKry204xndiEVce6IVZlTV2UvtmRAmDGhHo_Cubr8rzCcRTTG_5KpS4NHiw90bbqnuKMLlMqBQusIY5ofACKv3aajLulVoUaZ22mC1e4xPEec5cppopnxEpa11WBRrHTPJct3_CRWg9frgBDi_eLMdN-Sxe20NP5DaPeVw6A"></div><button class="absolute bottom-1 right-0 w-8 h-8 rounded-full bg-[#5842be] hover:bg-[#4a36a8] border-2 border-white flex items-center justify-center text-white shadow-sm transition cursor-pointer" title="Ganti Foto Profil" type="button"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" stroke-linecap="round" stroke-linejoin="round"></path></svg></button></div><div class="grid grid-cols-1 md:grid-cols-2 gap-5" data-purpose="name-fields"><div class="space-y-2"><label class="block text-base font-bold text-gray-900" for="firstName">First Name*</label><input class="w-full h-12 rounded-xl custom-input px-4 text-gray-800" id="firstName" name="firstName" type="text" value="Alina"></div><div class="space-y-2"><label class="block text-base font-bold text-gray-900" for="lastName">Last Name*</label><input class="w-full h-12 rounded-xl custom-input px-4 text-gray-800" id="lastName" name="lastName" type="text" value="Putri"></div></div><div class="space-y-2" data-purpose="email-field"><label class="block text-base font-bold text-gray-900" for="emailAkademik">Email Akademik*</label><input class="w-full h-12 rounded-xl custom-input px-4 text-gray-800" id="emailAkademik" name="emailAkademik" type="email" value="alina.putri@ft.ac.id"></div><div class="space-y-2" data-purpose="gender-field"><label class="block text-base font-bold text-gray-900" for="gender">Gender*</label><input class="w-full h-12 rounded-xl custom-input px-4 text-gray-800" id="gender" name="gender" type="text" value="Perempuan"></div><div class="pt-6" data-purpose="form-actions"><button class="bg-[#5842be] hover:bg-[#4a36a8] text-white font-bold py-3 px-8 rounded-xl transition duration-150 shadow-md focus:outline-none focus:ring-4 focus:ring-purple-200 cursor-pointer" type="submit">Update Changes</button></div></form></div><div id="view-tawaran" class="hidden"><div class="flex items-center justify-between mb-6"><h2 class="text-2xl font-bold text-gray-900">Tawaran Anda</h2><span class="text-sm text-gray-500 font-medium">2 Barang Ditawar</span></div><div class="grid grid-cols-1 gap-4"><div class="p-4 rounded-2xl border border-gray-200 bg-white flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between shadow-sm hover:border-[#5842be]/40 transition"><div class="flex items-center gap-4"><div class="w-16 h-16 rounded-xl bg-gray-100 flex items-center justify-center text-2xl">📚</div><div><h3 class="font-bold text-gray-900 text-base">Kalkulator Casio FX-991EX</h3><p class="text-sm text-[#5842be] font-bold mt-0.5">Tawaran: Rp 180.000 <span class="text-xs text-gray-400 font-normal line-through ml-1">Rp 250.000</span></p><span class="inline-block mt-1 text-[11px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full">Menunggu Konfirmasi Penjual</span></div></div><div class="flex items-center gap-2 w-full sm:w-auto"><button class="flex-1 sm:flex-none px-4 py-2 text-xs font-bold rounded-lg border border-gray-300 hover:bg-gray-50 text-gray-700 transition cursor-pointer">Lihat Detail</button><button class="flex-1 sm:flex-none px-4 py-2 text-xs font-bold rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition cursor-pointer">Batalkan</button></div></div><div class="p-4 rounded-2xl border border-gray-200 bg-white flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between shadow-sm hover:border-[#5842be]/40 transition"><div class="flex items-center gap-4"><div class="w-16 h-16 rounded-xl bg-gray-100 flex items-center justify-center text-2xl">🥼</div><div><h3 class="font-bold text-gray-900 text-base">Jas Laboratorium Kimia Size L</h3><p class="text-sm text-[#5842be] font-bold mt-0.5">Tawaran: Rp 55.000 <span class="text-xs text-gray-400 font-normal line-through ml-1">Rp 75.000</span></p><span class="inline-block mt-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">Tawaran Diterima</span></div></div><div class="flex items-center gap-2 w-full sm:w-auto"><button class="flex-1 sm:flex-none px-4 py-2 text-xs font-bold rounded-lg bg-[#5842be] hover:bg-[#4a36a8] text-white transition cursor-pointer shadow-sm">Bayar Sekarang</button></div></div></div></div><div id="view-logout" class="hidden"><div class="p-8 rounded-2xl border border-gray-200 bg-white text-center max-w-md mx-auto shadow-sm"><div class="w-16 h-16 mx-auto mb-4 rounded-full bg-red-50 flex items-center justify-center text-red-500"><svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg></div><h3 class="text-xl font-bold text-gray-900 mb-2">Konfirmasi Keluar</h3><p class="text-sm text-gray-500 mb-6">Apakah Anda yakin ingin keluar dari akun Braga Preloved Mahasiswa?</p><div class="flex items-center gap-3 justify-center"><button type="button" onclick="showTab('personal')" class="px-5 py-2.5 rounded-xl border border-gray-300 hover:bg-gray-50 text-gray-700 font-bold text-sm transition cursor-pointer">Batal</button><button type="button" onclick="alert('Anda telah keluar.');" class="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-sm transition shadow-sm cursor-pointer">Ya, Keluar</button></div></div></div></section>
-<!-- END: ProfileFormSection -->
-</div>
-</main>
-<!-- END: MainContent -->
-
-
-<script>function showTab(tabName) { const views = { personal: document.getElementById('view-personal'), tawaran: document.getElementById('view-tawaran'), logout: document.getElementById('view-logout') }; const tabs = { personal: document.getElementById('tab-personal'), tawaran: document.getElementById('tab-tawaran'), logout: document.getElementById('tab-logout') }; Object.keys(views).forEach(key => { if(views[key]) { if(key === tabName) { views[key].classList.remove('hidden'); } else { views[key].classList.add('hidden'); } } }); const activeClass = 'bg-[#5842be] text-white shadow-sm'; const inactiveClass = 'bg-white text-gray-800 border border-gray-300'; Object.keys(tabs).forEach(key => { if(tabs[key]) { if(key === tabName) { tabs[key].className = 'w-full text-left bg-[#5842be] text-white py-3.5 px-6 rounded-xl font-bold text-base transition-all duration-150 shadow-sm cursor-pointer block'; } else { tabs[key].className = 'w-full text-left bg-white text-gray-800 border border-gray-300 hover:border-[#5842be] hover:text-[#523FD1] hover:bg-[#f4f2ff] py-3.5 px-6 rounded-xl font-bold text-base transition-all duration-150 cursor-pointer block'; } } }); }</script><script>Braga.wirePage()</script></body></html>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="refresh" content="0;url=akun-settings.html?tab=personal">
+  <title>Account Settings | BRAGA</title>
+</head>
+<body>
+  <p>Mengalihkan ke <a href="akun-settings.html?tab=personal">Account Settings</a>…</p>
+  <script>location.replace('akun-settings.html?tab=personal')</script>
+</body>
+</html>

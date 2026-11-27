@@ -6,10 +6,14 @@
 
 -- 1) PROFIL PENGGUNA ---------------------------------------
 create table if not exists public.profiles (
-  id   uuid primary key references auth.users on delete cascade,
-  name text,
-  nim  text unique
+  id         uuid primary key references auth.users on delete cascade,
+  name       text,
+  nim        text unique,
+  avatar_url text,
+  cover_url  text
 );
+alter table public.profiles add column if not exists avatar_url text;
+alter table public.profiles add column if not exists cover_url text;
 
 -- Profil dibuat otomatis saat user daftar (data nama & NIM dari form daftar)
 create or replace function public.handle_new_user()

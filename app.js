@@ -14,6 +14,7 @@ const Braga = (() => {
     if (/permission denied/i.test(s)) return 'Izin database belum diatur. Jalankan SQL terbaru (Supabase.sql) di Supabase.';
     if (/bucket not found/i.test(s)) return 'Bucket penyimpanan belum dibuat. Jalankan SQL terbaru (Supabase.sql).';
     if (/row-level security/i.test(s)) return 'Ditolak kebijakan keamanan (RLS). Jalankan SQL terbaru (Supabase.sql).';
+    if (/avatar_url|cover_url/i.test(s)) return 'Kolom foto profil belum ada di database. Jalankan SQL terbaru (Supabase.sql).';
     if (/Could not find the .* column|attachment_/i.test(s)) return 'Kolom lampiran belum ada di database. Jalankan SQL terbaru (Supabase.sql).';
     return s;
   };
@@ -43,8 +44,8 @@ const Braga = (() => {
 
   // ---------- Auth ----------
   async function cacheProfile(user) {
-    const { data: p } = await sb.from('profiles').select('name,nim').eq('id', user.id).maybeSingle();
-    const u = { id: user.id, name: (p && p.name) || (user.user_metadata && user.user_metadata.name) || user.email, nim: p && p.nim, email: user.email, sub: 'Mahasiswa' };
+    const { data: p } = await sb.from('profiles').select('name,nim,avatar_url,cover_url').eq('id', user.id).maybeSingle();
+    const u = { id: user.id, name: (p && p.name) || (user.user_metadata && user.user_metadata.name) || user.email, nim: p && p.nim, email: user.email, sub: 'Mahasiswa', avatar_url: p && p.avatar_url, cover_url: p && p.cover_url };
     wr('braga_user', u); return u;
   }
   async function login(id, pass) {
@@ -303,7 +304,7 @@ const Braga = (() => {
       else showEmpty();
     });
     if (locInput) { locInput.addEventListener('input', () => { loc = locInput.value.trim() || 'Area kampus'; }); }
-    f.querySelectorAll('[data-purpose=form-actions] button')[1].addEventListener('click', () => { if (modal) parent.postMessage({ braga: 'sell-close' }, location.origin); else location.href = editId ? 'tawaran.html' : 'dashboard.html'; });
+    f.querySelectorAll('[data-purpose=form-actions] button')[1].addEventListener('click', () => { if (modal) parent.postMessage({ braga: 'sell-close' }, location.origin); else location.href = editId ? 'akun-settings.html?tab=tawaran' : 'dashboard.html'; });
     if (editId) {
       const { data: p } = await sb.from('products').select('*').eq('id', editId).maybeSingle();
       if (p) {
@@ -333,7 +334,7 @@ const Braga = (() => {
       const res = editId ? await sb.from('products').update(row).eq('id', editId) : await sb.from('products').insert(Object.assign({ seller_id: me().id }, row));
       if (res.error) return fail('Gagal menyimpan: ' + errTxt(res.error));
       if (modal) { parent.postMessage({ braga: 'sell-done', edit: !!editId }, location.origin); return; }
-      toast(editId ? 'Perubahan disimpan!' : 'Barang berhasil diposting!'); setTimeout(() => { location.href = 'tawaran.html'; }, 900);
+      toast(editId ? 'Perubahan disimpan!' : 'Barang berhasil diposting!'); setTimeout(() => { location.href = 'akun-settings.html?tab=tawaran'; }, 900);
     });
   }
 
@@ -478,16 +479,83 @@ const Braga = (() => {
       renderContacts();
     }).subscribe();
   }
-  function akun() {
+  async function akun() {
     const u = me(); if (!u) return;
+    const { data: profile, error: profileError } = await sb.from('profiles').select('name,nim,avatar_url,cover_url').eq('id', u.id).maybeSingle();
+    if (profileError) return toast('Gagal memuat profil: ' + errTxt(profileError), 'err');
+    const currentProfile = profile || {};
+    const currentName = currentProfile.name || u.name;
+    const cachedUser = Object.assign({}, u, {
+      name: currentName,
+      avatar_url: currentProfile.avatar_url || null,
+      cover_url: currentProfile.cover_url || null
+    });
+    wr('braga_user', cachedUser);
     const inp = k => { const l = [...document.querySelectorAll('label')].find(x => x.textContent.includes(k)); return l && (l.control || l.parentElement.querySelector('input,select')); };
-    const f = inp('First Name'), l = inp('Last Name'), e = inp('Email Akademik'), parts = u.name.split(' ');
+    const f = inp('First Name'), l = inp('Last Name'), e = inp('Email Akademik'), parts = currentName.split(' ');
     if (f) f.value = parts[0]; if (l) l.value = parts.slice(1).join(' '); if (e) e.value = u.email;
+    const avatarPreview = $('[data-purpose=avatar-preview]');
+    const coverPreview = $('[data-purpose=cover-preview]');
+    const avatarInput = $('[data-purpose=avatar-input]');
+    const coverInput = $('[data-purpose=cover-input]');
+    const avatarButton = $('[data-purpose=avatar-upload-button]');
+    const coverButton = $('[data-purpose=cover-upload-button]');
+    if (avatarPreview) avatarPreview.src = currentProfile.avatar_url || avatar(currentName);
+    if (coverPreview && currentProfile.cover_url) coverPreview.src = currentProfile.cover_url;
+    const uploadProfileImage = async (kind, file, input, button, preview) => {
+      if (!file) return;
+      if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+        if (input) input.value = '';
+        return toast('Pilih gambar JPG, PNG, atau WebP.', 'err');
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        if (input) input.value = '';
+        return toast('Ukuran gambar maksimal 5 MB.', 'err');
+      }
+      const oldText = button ? button.textContent : '';
+      if (input) input.disabled = true;
+      if (button) button.textContent = 'Mengunggah...';
+      const extension = file.type === 'image/jpeg' ? 'jpg' : file.type.split('/')[1];
+      const path = u.id + '/profile/' + kind + '-' + Date.now() + '.' + extension;
+      const { error: uploadError } = await sb.storage.from('produk').upload(path, file, {
+        cacheControl: '3600',
+        contentType: file.type,
+        upsert: false
+      });
+      if (uploadError) {
+        if (input) input.disabled = false;
+        if (button) button.textContent = oldText;
+        if (input) input.value = '';
+        return toast('Gagal mengunggah gambar: ' + errTxt(uploadError), 'err');
+      }
+      const url = sb.storage.from('produk').getPublicUrl(path).data.publicUrl;
+      const column = kind === 'avatar' ? 'avatar_url' : 'cover_url';
+      const { error: saveError } = await sb.from('profiles').update({ [column]: url }).eq('id', u.id);
+      if (saveError) {
+        const { error: cleanupError } = await sb.storage.from('produk').remove([path]);
+        if (input) input.disabled = false;
+        if (button) button.textContent = oldText;
+        if (input) input.value = '';
+        const cleanupMessage = cleanupError ? ' Gambar sementara juga gagal dihapus: ' + errTxt(cleanupError) : '';
+        return toast('Gambar diunggah tetapi gagal menyimpan profil: ' + errTxt(saveError) + cleanupMessage, 'err');
+      }
+      currentProfile[column] = url;
+      cachedUser[column] = url;
+      wr('braga_user', cachedUser);
+      if (preview) preview.src = url;
+      if (input) input.disabled = false;
+      if (button) button.textContent = oldText;
+      if (input) input.value = '';
+      toast(kind === 'avatar' ? 'Foto profil berhasil diperbarui.' : 'Foto sampul berhasil diperbarui.');
+    };
+    if (avatarInput) avatarInput.addEventListener('change', () => uploadProfileImage('avatar', avatarInput.files[0], avatarInput, avatarButton, avatarPreview));
+    if (coverInput) coverInput.addEventListener('change', () => uploadProfileImage('cover', coverInput.files[0], coverInput, coverButton, coverPreview));
     saveFn = async () => {
       const name = ((f ? f.value : '') + ' ' + (l ? l.value : '')).trim() || u.name;
       const { error } = await sb.from('profiles').update({ name }).eq('id', u.id);
       if (error) return toast('Gagal menyimpan: ' + errTxt(error), 'err');
-      wr('braga_user', Object.assign({}, u, { name })); let msg = 'Perubahan disimpan';
+      cachedUser.name = name;
+      wr('braga_user', cachedUser); let msg = 'Perubahan disimpan';
       const mail = e ? e.value.trim() : u.email;
       if (mail && mail !== u.email) {
         const { error: ee } = await sb.auth.updateUser({ email: mail });
@@ -496,6 +564,46 @@ const Braga = (() => {
       }
       toast(msg); setTimeout(() => location.reload(), 1500);
     };
+  }
+
+  function settingsTabs() {
+    const tabs = [...document.querySelectorAll('[role=tab][data-settings-tab]')];
+    const panels = [...document.querySelectorAll('[data-account-panel]')];
+    if (!tabs.length || !panels.length) return;
+    const valid = new Set(panels.map(panel => panel.dataset.accountPanel));
+    const activate = (tab, updateUrl = false) => {
+      if (!valid.has(tab)) tab = 'personal';
+      tabs.forEach(button => {
+        const selected = button.dataset.settingsTab === tab;
+        button.setAttribute('aria-selected', String(selected));
+        button.tabIndex = selected ? 0 : -1;
+      });
+      panels.forEach(panel => {
+        const hidden = panel.dataset.accountPanel !== tab;
+        panel.hidden = hidden;
+        panel.classList.toggle('hidden', hidden);
+      });
+      if (updateUrl) {
+        const params = new URLSearchParams(location.search);
+        params.set('tab', tab);
+        history.pushState(null, '', location.pathname + '?' + params.toString());
+      }
+    };
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => activate(tab.dataset.settingsTab, true));
+      tab.addEventListener('keydown', e => {
+        if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+        e.preventDefault();
+        const next = e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1
+          : (index + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+        tabs[next].focus();
+        activate(tabs[next].dataset.settingsTab, true);
+      });
+    });
+    const cancel = $('[data-settings-cancel]');
+    if (cancel) cancel.addEventListener('click', () => activate('personal', true));
+    window.addEventListener('popstate', () => activate(new URLSearchParams(location.search).get('tab')));
+    activate(new URLSearchParams(location.search).get('tab'));
   }
 
   // ---------- Init & penyambungan halaman ----------
@@ -543,7 +651,8 @@ const Braga = (() => {
   const ACTIVE = {
     'dashboard.html': 'beranda', 'marketplace.html': 'jelajahi',
     'jual-barang.html': 'jual', 'chat.html': 'chat', 'profil.html': 'profil', 'akun.html': 'profil',
-    'profil-penjual.html': 'profil', 'logout.html': 'profil'
+    'akun-settings.html': 'profil', 'tawaran.html': 'profil', 'logout.html': 'profil',
+    'profil-penjual.html': 'profil'
   };
 
   function mobileUI() {
@@ -599,7 +708,7 @@ const Braga = (() => {
       if (u) { nameEl.textContent = u.name; if (nameEl.nextElementSibling) nameEl.nextElementSibling.textContent = u.sub || 'Mahasiswa'; }
       const box = nameEl.closest('[data-purpose=user-profile],.nav__profil') || nameEl.parentElement.parentElement;
       box.style.cursor = 'pointer'; box.addEventListener('click', () => { location.href = 'profil.html'; });
-      const av = u && box.querySelector('img'); if (av) { av.src = avatar(u.name); av.alt = u.name; }
+      const av = u && box.querySelector('img'); if (av) { av.src = u.avatar_url || avatar(u.name); av.alt = u.name; }
     }
     if (page !== 'jual-barang.html') window.addEventListener('message', onSellMsg);
     init();
@@ -610,13 +719,15 @@ const Braga = (() => {
     if (page === 'jual-barang.html') sellForm();
     if (page === 'chat.html') chat();
     if (page === 'akun.html') akun();
-    const T = { 'Jual Barang': 'jual-barang.html', 'Personal Information': 'akun.html', 'Tawaran Anda': 'tawaran.html', 'Log Out': 'logout.html', 'Edit Profil': 'akun.html',
+    if (page === 'akun-settings.html') { akun(); renderPosts(); settingsTabs(); }
+    const T = { 'Jual Barang': 'jual-barang.html', 'Personal Information': 'akun-settings.html?tab=personal', 'Tawaran Anda': 'akun-settings.html?tab=tawaran', 'Log Out': 'akun-settings.html?tab=logout', 'Edit Profil': 'akun-settings.html?tab=personal',
       'Edit Tawaran': 'jual-barang.html', 'Check Profile Anda': 'profil.html' };
     const go = (el, url, fn) => {
       const n = el.cloneNode(true); el.replaceWith(n); n.removeAttribute('onclick'); if (n.tagName === 'A') n.setAttribute('href', url || '#');
       n.style.cursor = 'pointer'; n.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); if (fn) fn(); else location.href = url; });
     };
     document.querySelectorAll('a,button').forEach(el => {
+      if (el.hasAttribute('data-settings-tab') || el.hasAttribute('data-settings-cancel')) return;
       const t = norm(el.textContent), lbl = el.getAttribute('aria-label');
       if (/^BRAGA/i.test(t) && el.closest('header')) go(el, 'dashboard.html');
       else if (t === 'Check Profile Penjual') go(el, '', () => { location.href = ownProduct ? 'profil.html' : 'profil-penjual.html' + (sellerId ? '?id=' + sellerId : ''); });
@@ -853,8 +964,15 @@ const Braga = (() => {
   };
   async function ownProfile() {
     const u = me(); if (!u) return;
-    const h = $('h1'); if (h) h.textContent = u.name;
-    const av = $('img[alt="Alina Putri Avatar"]'); if (av) { av.src = avatar(u.name); av.alt = u.name + ' Avatar'; }
+    const { data: profile, error } = await sb.from('profiles').select('name,avatar_url,cover_url').eq('id', u.id).maybeSingle();
+    if (error) return toast('Gagal memuat profil: ' + errTxt(error), 'err');
+    const name = profile?.name || u.name;
+    const avatarUrl = profile?.avatar_url || avatar(name);
+    const coverUrl = profile?.cover_url;
+    wr('braga_user', Object.assign({}, u, { name, avatar_url: profile?.avatar_url || null, cover_url: coverUrl || null }));
+    const h = $('h1'); if (h) h.textContent = name;
+    const av = $('[data-purpose=profile-avatar]'); if (av) { av.src = avatarUrl; av.alt = name + ' Avatar'; }
+    const cover = $('[data-purpose=profile-cover]'); if (cover && coverUrl) cover.src = coverUrl;
     profilProducts();
     const rv = await reviewsFor(u.id), pane = $('#pane-ulasan'); if (pane) renderReviews(pane, rv.rows, rv.names);
     stat('Rating', rv.avg); stat('Followers', await followers(u.id));
@@ -883,10 +1001,11 @@ const Braga = (() => {
       if (error) return toast(error.code === '23505' ? 'Anda sudah memberi ulasan untuk penjual ini' : 'Gagal: ' + errTxt(error), 'err');
       toast('Ulasan terkirim'); setTimeout(() => location.reload(), 600);
     }, true);
-    const { data: p } = await sb.from('profiles').select('id,name').eq('id', id).maybeSingle();
+    const { data: p } = await sb.from('profiles').select('id,name,avatar_url,cover_url').eq('id', id).maybeSingle();
     if (!p) { toast('Penjual tidak ditemukan', 'err'); return; }
     $('h1').textContent = p.name; document.title = 'Profil Penjual - ' + p.name;
-    const av = $('[data-purpose=seller-info] img'); if (av) { av.src = avatar(p.name); av.alt = p.name; }
+    const av = $('[data-purpose=seller-info] img'); if (av) { av.src = p.avatar_url || avatar(p.name); av.alt = p.name; }
+    const cover = $('[data-purpose=seller-hero-banner] img'); if (cover && p.cover_url) cover.src = p.cover_url;
     const { data: prods } = await sb.from('products').select('*').eq('seller_id', id).order('created_at', { ascending: false });
     const wrap = $('#tab-content-products > div'), tpl = wrap.querySelector('article'); wrap.innerHTML = '';
     (prods || []).forEach(x => wrap.appendChild(tile(tpl, x)));

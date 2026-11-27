@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Account Settings | BRAGA Preloved Mahasiswa</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
+  <script src="app.js"></script>
+  <script>Braga.guard()</script>
+  <link rel="stylesheet" href="nav.css">
+  <style>
+    .settings-tab {
+      min-width: 0;
+      border: 1px solid #d1d5db;
+      border-radius: 0.75rem;
+      background: #fff;
+      color: #374151;
+      font-weight: 700;
+      transition: background-color .15s, border-color .15s, color .15s;
+    }
+    .settings-tab[aria-selected="true"] {
+      border-color: #5842be;
+      background: #5842be;
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(88, 66, 190, .18);
+    }
+    .settings-tab:focus-visible {
+      outline: 3px solid rgba(88, 66, 190, .25);
+      outline-offset: 2px;
+    }
+    .settings-input {
+      border: 1px solid #d1d5db;
+      background: #fafbfd;
+    }
+    .settings-input:focus {
+      border-color: #5842be;
+      box-shadow: 0 0 0 3px rgba(88, 66, 190, .12);
+      outline: none;
+    }
+  </style>
+</head>
+<body class="bg-white min-h-screen font-sans text-gray-800 antialiased flex flex-col">
+  <header class="nav">
+    <a class="nav__logo" href="dashboard.html">
+      <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuBAl4OsuI_eVcgtenmimayg59GIrE2sbHEEOSNsL13SSGEIqiVurA4khkMuYoaEsAnw9Jm2cCPejsHUl-iBZPu4T86BnB-OkTOii4cSmfWm4xAKp-AAVkctrwH7_kauPME1tIfz2kSSOF5wJZwOszqKjXvIkyx0E-Q6w6f2_ogIJmCnIxW8Ef_esdT0nGQ9S6yaOYr4D2KynFYjFYk5erj7FFbyAPwCUg_vqcRUiU0bPCdKdc4m00vMsw" alt="Logo Braga">
+      <span class="nav__logo-teks"><b>BRAGA</b><small>PRELOVED MAHASISWA</small></span>
+    </a>
+    <label class="nav__cari">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+      <input id="navSearch" type="text" placeholder="Cari buku, jas lab, kalkulator, atau meja kosan...">
+    </label>
+    <button class="btn-jual" type="button">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v8M8 12h8"></path></svg>
+      Jual Barang
+    </button>
+    <div class="nav__ikon">
+      <button type="button" aria-label="Notifikasi">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.7 21a2 2 0 01-3.4 0"></path></svg>
+        <span class="dot"></span>
+      </button>
+      <button type="button" aria-label="Pesan">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"></path><path d="M8 9h8M8 13h5"></path></svg>
+      </button>
+    </div>
+    <div class="nav__profil" id="navProfil" style="cursor:pointer">
+      <div class="nav__profil-teks"><b id="uName">Alina Putri</b><small id="uSub">Mahasiswa</small></div>
+      <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuCQV-L9IatPfTBj0eKUAbSMcwPuO8u3fl0Gz-2DjbQ4B6tzvhJVKAwe5GJfTnJgzyti1mE9smJZBQ5ooIw3VDsafpjqjdsGhAhfyO8pR5y4hJMuw2TYjiJMKymZFH0_XBCsfvIpCPjdgdAvsf_SGCZ9l6yqYbCuUswH59Ey2eoDcCHVpr7xL6KL23G0kCwLtOfdiOPAq-Km1gyZVEvDqzkJ3QkLzJR70zXfAj7jRJCbkynyZ5bzAkl2rg" alt="Foto profil">
+    </div>
+  </header>
+
+  <section class="bg-[#f4f2ff] px-4 py-10 sm:py-12 text-center">
+    <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#503fb7]">Account Settings</h1>
+    <p class="mt-2 text-sm font-medium text-gray-600">Home / My Account</p>
+  </section>
+
+  <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-10">
+    <nav class="mb-6 grid grid-cols-3 gap-2 sm:gap-3" role="tablist" aria-label="Pengaturan akun">
+      <button class="settings-tab px-2 py-3 text-xs sm:px-4 sm:text-sm" id="tab-personal" type="button" role="tab" data-settings-tab="personal" aria-controls="panel-personal">Personal <span class="hidden sm:inline">Information</span><span class="sm:hidden">Info</span></button>
+      <button class="settings-tab px-2 py-3 text-xs sm:px-4 sm:text-sm" id="tab-tawaran" type="button" role="tab" data-settings-tab="tawaran" aria-controls="panel-tawaran">Tawaran Anda</button>
+      <button class="settings-tab px-2 py-3 text-xs sm:px-4 sm:text-sm" id="tab-logout" type="button" role="tab" data-settings-tab="logout" aria-controls="panel-logout">Log Out</button>
+    </nav>
+
+    <div class="min-h-[420px] rounded-2xl border border-gray-200 bg-white p-4 shadow-sm sm:p-8">
+      <section id="panel-personal" class="mx-auto w-full max-w-2xl" role="tabpanel" aria-labelledby="tab-personal" data-account-panel="personal">
+        <div class="mb-6">
+          <h2 class="text-xl font-bold text-gray-900 sm:text-2xl">Personal Information</h2>
+          <p class="mt-1 text-sm text-gray-500">Perbarui nama dan email akun Anda.</p>
+        </div>
+        <div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <section class="rounded-xl border border-gray-200 p-4">
+            <h3 class="mb-3 text-sm font-bold text-gray-800">Foto Profil</h3>
+            <div class="flex items-center gap-4">
+              <img data-purpose="avatar-preview" alt="Pratinjau foto profil" class="h-20 w-20 rounded-full border border-gray-200 bg-gray-100 object-cover" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Crect width='96' height='96' fill='%23E4E3FA'/%3E%3C/svg%3E">
+              <div>
+                <input class="sr-only" data-purpose="avatar-input" id="avatarUpload" type="file" accept="image/jpeg,image/png,image/webp">
+                <label class="inline-flex cursor-pointer rounded-lg bg-[#5842be] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#4835a6]" for="avatarUpload" data-purpose="avatar-upload-button">Ganti Foto</label>
+                <p class="mt-2 text-xs text-gray-500">JPG, PNG, atau WebP · maks. 5 MB</p>
+              </div>
+            </div>
+          </section>
+          <section class="rounded-xl border border-gray-200 p-4">
+            <h3 class="mb-3 text-sm font-bold text-gray-800">Gambar Sampul Profil</h3>
+            <img data-purpose="cover-preview" alt="Pratinjau gambar sampul profil" class="mb-3 h-20 w-full rounded-lg border border-gray-200 bg-gray-100 object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCkdHCKzB1iaS8ZtSXJF4Hsa25I34q-mMDXYKAdZ4kQBunk1dalfke-etSkr1iEQNDg_YV2Z_iYadaH188oKflzi-6J01_lauAlJxzqSdkzbMbZIeSzSlr_mDagmrurr--_hyoVczLC32UXbFBD1KVB8pl1PSaYRR7mNJ9ZwG3KSrliHcGxwjJ8QsYtrH_aDOLBPuFTEOHUJepV1I1p_rTX8Bj5QtNKYpbEQtWCfnXtMBMvf3qMTapSeA">
+            <input class="sr-only" data-purpose="cover-input" id="coverUpload" type="file" accept="image/jpeg,image/png,image/webp">
+            <label class="inline-flex cursor-pointer rounded-lg bg-[#5842be] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#4835a6]" for="coverUpload" data-purpose="cover-upload-button">Ganti Gambar Sampul</label>
+            <p class="mt-2 text-xs text-gray-500">JPG, PNG, atau WebP · maks. 5 MB</p>
+          </section>
+        </div>
+        <form class="space-y-5" onsubmit="event.preventDefault();">
+          <div class="grid grid-cols-1 gap-5 sm:grid-cols-2" data-purpose="name-fields">
+            <label class="block space-y-2 text-sm font-semibold text-gray-800">First Name*
+              <input class="settings-input h-12 w-full rounded-xl px-4 font-normal" id="firstName" name="firstName" type="text" autocomplete="given-name" required>
+            </label>
+            <label class="block space-y-2 text-sm font-semibold text-gray-800">Last Name*
+              <input class="settings-input h-12 w-full rounded-xl px-4 font-normal" id="lastName" name="lastName" type="text" autocomplete="family-name">
+            </label>
+          </div>
+          <label class="block space-y-2 text-sm font-semibold text-gray-800">Email Akademik*
+            <input class="settings-input h-12 w-full rounded-xl px-4 font-normal" id="emailAkademik" name="emailAkademik" type="email" autocomplete="email" required>
+          </label>
+          <div class="pt-2" data-purpose="form-actions">
+            <button class="rounded-xl bg-[#5842be] px-6 py-3 font-bold text-white shadow-sm transition hover:bg-[#4835a6]" type="submit">Update Changes</button>
+          </div>
+        </form>
+      </section>
+
+      <section id="panel-tawaran" class="hidden" role="tabpanel" aria-labelledby="tab-tawaran" data-account-panel="tawaran" hidden>
+        <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-bold text-gray-900 sm:text-2xl">Tawaran Anda</h2>
+            <p class="mt-1 text-sm text-gray-500">Barang yang Anda tawarkan di Braga.</p>
+          </div>
+          <button class="rounded-xl bg-[#5842be] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#4835a6]" type="button" onclick="location.href='jual-barang.html'">Jual Barang</button>
+        </div>
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <article class="flex w-full flex-col justify-between overflow-hidden rounded-2xl border border-gray-200 bg-white p-4 shadow-sm" data-purpose="offer-card">
+            <div>
+              <div class="mb-3.5 h-44 w-full overflow-hidden rounded-xl bg-gray-100">
+                <img alt="" class="h-full w-full object-cover" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='300'%3E%3Crect width='400' height='300' fill='%23E5E7EB'/%3E%3C/svg%3E">
+              </div>
+              <h3 class="mb-4 text-sm font-bold leading-snug text-gray-900"></h3>
+            </div>
+            <div class="mt-auto flex flex-col gap-2">
+              <div class="w-full rounded-lg bg-gray-200 px-3 py-2 text-center text-xs font-semibold text-gray-800">Tawaran aktif</div>
+              <button class="w-full rounded-lg bg-[#5842be] px-3 py-2 text-center text-xs font-semibold text-white shadow-sm transition hover:bg-[#4a36a8]" type="button">Edit Tawaran</button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="panel-logout" class="hidden flex min-h-[360px] flex-col items-center justify-center px-2 py-8 text-center" role="tabpanel" aria-labelledby="tab-logout" data-account-panel="logout" hidden>
+        <div class="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-red-50 text-red-600">
+          <svg class="h-8 w-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+        </div>
+        <h2 class="text-xl font-bold text-gray-900 sm:text-2xl">Konfirmasi Keluar</h2>
+        <p class="mb-6 mt-2 max-w-md text-sm text-gray-500">Apakah Anda yakin ingin keluar dari akun Braga Preloved Mahasiswa?</p>
+        <div class="flex flex-wrap justify-center gap-3">
+          <button class="rounded-xl border border-gray-300 px-5 py-2.5 text-sm font-bold text-gray-700 transition hover:bg-gray-50" type="button" data-settings-cancel>Batal</button>
+          <button class="rounded-xl bg-red-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-red-700" type="button">Ya, Keluar</button>
+        </div>
+      </section>
+    </div>
+  </main>
+  <script>Braga.wirePage()</script>
+</body>
+</html>
