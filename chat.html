@@ -91,16 +91,16 @@
     <div class="nav__ikon">
       <button type="button" aria-label="Notifikasi">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.7 21a2 2 0 01-3.4 0"></path></svg>
-        <span class="dot"></span>
+        <span class="dot" hidden></span>
       </button>
       <button type="button" aria-label="Pesan">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"></path><path d="M8 9h8M8 13h5"></path></svg>
       </button>
     </div>
 
-    <div class="nav__profil" id="navProfil" style="cursor:pointer">
-      <div class="nav__profil-teks"><b id="uName">Alina Putri</b><small id="uSub">Fakultas Teknik</small></div>
-      <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuCQV-L9IatPfTBj0eKUAbSMcwPuO8u3fl0Gz-2DjbQ4B6tzvhJVKAwe5GJfTnJgzyti1mE9smJZBQ5ooIw3VDsafpjqjdsGhAhfyO8pR5y4hJMuw2TYjiJMKymZFH0_XBCsfvIpCPjdgdAvsf_SGCZ9l6yqYbCuUswH59Ey2eoDcCHVpr7xL6KL23G0kCwLtOfdiOPAq-Km1gyZVEvDqzkJ3QkLzJR70zXfAj7jRJCbkynyZ5bzAkl2rg" alt="Foto profil Alina Putri">
+    <div class="nav__profil" id="navProfil" data-braga-loading style="cursor:pointer">
+      <div class="nav__profil-teks"><b id="uName"></b><small id="uSub"></small></div>
+      <img alt="">
     </div>
   </header>
 <!-- END: TopNavigationBar -->
@@ -116,56 +116,7 @@
 </svg>
 </div>
 <!-- Contacts List Container -->
-<div class="flex-1 overflow-y-auto space-y-2.5 pr-0.5" data-purpose="contact-list">
-<!-- Contact 1: Bayu Matcha -->
-<div class="bg-white rounded-xl p-3 flex items-center gap-3.5 shadow-sm hover:bg-slate-50 transition cursor-pointer">
-<img alt="Bayu Matcha" class="w-10 h-10 rounded-full object-cover shrink-0" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDXJT8BR0sEPi536JAFXv6fHZIcOk5ikddXOP2s8tJ_4jovRTWYa-cwF45XzZUF4jaWRqR5ZZMQ6TqFjFz4sV1wqf9SFgNbKB9mKkuBwaSKW4nIA94T-JKJmXfLQk0bZ8KpCQifzefZOmRmw9iIR_meDrKtx4hHE2Ou6z_fCmidxKw-Lskcv7BhTc1IAWpYXqf0kDY6QxIITLgRsNhD0dOUiHsEiL4Sm7Ur5_zQZ9Ip">
-<div class="flex-1 min-w-0">
-<h4 class="text-xs font-bold text-gray-900 truncate">Bayu Matcha</h4>
-<p class="text-[11px] text-gray-600 truncate font-normal mt-0.5">Barang mulus gannn, dijamin...</p>
-</div>
-</div>
-<!-- Contact 2: Wowieq Gillburn (ACTIVE / SELECTED card with DATA:IMAGE:IMAGE_14) -->
-<div class="bg-[#E4E3FA] rounded-xl p-3 flex items-center gap-3.5 shadow-sm cursor-pointer relative" data-purpose="active-chat-item">
-<img alt="Wowieq Gillburn" class="w-10 h-10 rounded-full object-cover shrink-0 ring-1 ring-purple-300" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDjbW3rSKAsXx_rW00utfuBtrOnu46xXejSbZzhz_9002K0K_SN7bMwjXKDuSU_0f1ISkMckbclCvtEBlOmhzaeDA_REm6LinzfQdCHrBoecBRi9Czuf3ih45kW-m4IHkHPbe84_74kRWjKluQGnyKzvnsXVFAogWRDrraC17yy3yfE_p5NFeSQ4lYbyW8ycHs3pR8DTMFCmSnIgeQXOMwvVk6ayO_x8h9HSSEiQpfVYy1pWm9k_iVkBA">
-<div class="flex-1 min-w-0">
-<h4 class="text-xs font-bold text-gray-900 truncate">Wowieq Gillburn</h4>
-<p class="text-[11px] text-gray-700 truncate font-normal mt-0.5">Anda: Baik gan, terima kasih</p>
-</div>
-</div>
-<!-- Contact 3: Akbar Santoso -->
-<div class="bg-white rounded-xl p-3 flex items-center gap-3.5 shadow-sm hover:bg-slate-50 transition cursor-pointer">
-<img alt="Akbar Santoso" class="w-10 h-10 rounded-full object-cover shrink-0" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBKK4nWuADDyqcEhBNhS-rKNrOTcXKrl3fp5y8z_hnsq0yBMbjoYyycOjKYHIrtzxYBsVlH1jfGb1N9zwtLwXb16fykyqZGuO8YI0y1ciPmDUhP1auBRzQt_7XK37ujEgmw-Hcl5NKGvhI6t2Tugbjv8bKjFqnxxb4mLub56XfgelEC9wfOR1pKgZ4laiXYLkn8QwhiDjJGtqbxS3LhuAZW7JdjiYighJwZiJr__505">
-<div class="flex-1 min-w-0">
-<h4 class="text-xs font-bold text-gray-900 truncate">Akbar Santoso</h4>
-<p class="text-[11px] text-gray-600 truncate font-normal mt-0.5">Barang mulus gannn, dijamin...</p>
-</div>
-</div>
-<!-- Contact 4: Juge Prayitno -->
-<div class="bg-white rounded-xl p-3 flex items-center gap-3.5 shadow-sm hover:bg-slate-50 transition cursor-pointer">
-<img alt="Juge Prayitno" class="w-10 h-10 rounded-full object-cover shrink-0" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCKbhYC9ORi1wSSDkxpLFX80TgCr1-B5wmzcXyk1miMTqv36Ps-nWGMlQLFonTyTrYXUqnlJiKI6ji9KlKk9KfJ3rCAsfghBtwLy6wQdlr1o5uM6-yOZBte0SQxhDINeHNxnwN2DQ4fMaKw151SghO5e7J4BHDMhclOoKEbqepilpjrIWyvLTSm_xsSuu3ZHovEMbf4JLYCCYw-3D4SqWRPedQWvB8zxui0q89MGJc9">
-<div class="flex-1 min-w-0">
-<h4 class="text-xs font-bold text-gray-900 truncate">Juge Prayitno</h4>
-<p class="text-[11px] text-gray-600 truncate font-normal mt-0.5">Barang mulus gannn, dijamin...</p>
-</div>
-</div>
-<!-- Contact 5: Afif IQ167 -->
-<div class="bg-white rounded-xl p-3 flex items-center gap-3.5 shadow-sm hover:bg-slate-50 transition cursor-pointer">
-<img alt="Afif IQ167" class="w-10 h-10 rounded-full object-cover shrink-0" src="https://lh3.googleusercontent.com/aida-public/AB6AXuArpyvroMy2RXjpspG0KN50ynDcTCiKWIf9H9n2oW9bTduA-ZZICCvROWlnfGAyTfL1zjkowpMxe97Uh2Psx5Sq8sOU0BahTEi2CIEUouF6hoOR-Bo1dp-BIs82LyGMFIGU2UkmRW2RXkSS6AKpP-K_hzyM0sX6dpamqcDbFvtQhoTpBDINvuIr_MdwruIyLOaq-PKB2Iap4jGpuN1AwtNNWke6aHqV2Fuy4n9Ohguv">
-<div class="flex-1 min-w-0">
-<h4 class="text-xs font-bold text-gray-900 truncate">Afif IQ167</h4>
-<p class="text-[11px] text-gray-600 truncate font-normal mt-0.5">Barang mulus gannn, dijamin...</p>
-</div>
-</div>
-<!-- Contact 6: Achnaf Sentono -->
-<div class="bg-white rounded-xl p-3 flex items-center gap-3.5 shadow-sm hover:bg-slate-50 transition cursor-pointer">
-<img alt="Achnaf Sentono" class="w-10 h-10 rounded-full object-cover shrink-0" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBrufR85zPGtftXf2XBoX0PEkYX1pM30333S18gMWpHIKDbeiLg87si8gIi5okP2b6Sd0G16KPSY_w4usYgI9c28Ux409QhY2r0iZTwocsG6Lxz82ffobpzajKS3Do1IzlK058ZPXI3mDhlvVbIDiiL-RwSF23fBoRaGgpkgkW6JFoH3PAVoaEksvUi_zfYuVee6Sth6Ft82Qbce7JDyz7M-Rq5jfTjmfj9GKGaWVkE">
-<div class="flex-1 min-w-0">
-<h4 class="text-xs font-bold text-gray-900 truncate">Achnaf Sentono</h4>
-<p class="text-[11px] text-gray-600 truncate font-normal mt-0.5">Barang mulus gannn, dijamin...</p>
-</div>
-</div>
-</div>
+<div class="flex-1 overflow-y-auto space-y-2.5 pr-0.5" data-purpose="contact-list"></div>
 </aside>
 <!-- END: LeftSidebar -->
 <!-- BEGIN: RightChatPane -->
@@ -178,11 +129,11 @@
 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg>
 </button>
 <div class="flex items-center gap-3 min-w-0" data-purpose="chat-contact-info">
-<img alt="Wowieq Gillburn" class="w-9 h-9 rounded-full object-cover shadow-sm ring-1 ring-white shrink-0" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDjbW3rSKAsXx_rW00utfuBtrOnu46xXejSbZzhz_9002K0K_SN7bMwjXKDuSU_0f1ISkMckbclCvtEBlOmhzaeDA_REm6LinzfQdCHrBoecBRi9Czuf3ih45kW-m4IHkHPbe84_74kRWjKluQGnyKzvnsXVFAogWRDrraC17yy3yfE_p5NFeSQ4lYbyW8ycHs3pR8DTMFCmSnIgeQXOMwvVk6ayO_x8h9HSSEiQpfVYy1pWm9k_iVkBA">
+<img class="w-9 h-9 rounded-full object-cover shadow-sm ring-1 ring-white shrink-0" alt="">
 <div class="min-w-0">
-<h3 class="text-xs font-bold text-gray-900 leading-tight truncate">Wowieq Gillburn</h3>
+<h3 class="text-xs font-bold text-gray-900 leading-tight truncate"></h3>
 <div class="flex items-center gap-1.5 mt-0.5 min-w-0">
-<span class="text-[10px] text-gray-600 font-medium truncate">Buku dan Pena</span>
+<span class="text-[10px] text-gray-600 font-medium truncate"></span>
 <span class="w-1 h-1 bg-gray-400 rounded-full inline-block shrink-0"></span>
 <span class="text-[9px] text-[#10B981] font-semibold flex items-center gap-1 shrink-0">
 <span class="w-1.5 h-1.5 bg-[#10B981] rounded-full inline-block"></span>
@@ -200,53 +151,7 @@
 </div>
 </div>
 <!-- Chat Conversation Messages Flow -->
-<div class="flex-1 overflow-y-auto px-3 sm:px-6 py-4 space-y-4" data-purpose="messages-container">
-<!-- Sent Photo Message (Wowieq Gillburn) -->
-<div class="flex flex-col items-start pl-6 sm:pl-8">
-<div class="relative rounded-lg overflow-hidden border-[3px] border-[#5340EB] w-[290px] max-w-full shadow-sm">
-<img alt="Foto pulpen dan buku" class="w-full h-[150px] object-cover block" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAw1CroSGBUhRv3THv52Ed0Dn4GWtQf241osHxBo425E6kNNqxzHHy6wj20noyh0w0BLTfAmhPSnjqiFw30_C-UxebqPMDLANhqHsYFEKxdeZhqhXuDA7Fg0tjl91EwqOB7s5G5pOYRpU1ynzMTWSdLwqVXUkADKqx_zWhHQqtTEMEuPh-yuspWnclW9BkI8r-iQeRMuOXI_Zjm8t2_qpUWADeToDKl4_FkNMLs5Juh1avxiwoAKLq6mg">
-<span class="absolute bottom-1 right-1.5 text-[9px] text-white/90 font-medium bg-black/30 px-1 rounded">19:34</span>
-</div>
-</div>
-<!-- Incoming Message Bubble 1 (Wowieq Gillburn) -->
-<div class="flex items-start gap-2">
-<img alt="Avatar" class="w-6 h-6 rounded-full object-cover shrink-0 mt-0.5" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDjbW3rSKAsXx_rW00utfuBtrOnu46xXejSbZzhz_9002K0K_SN7bMwjXKDuSU_0f1ISkMckbclCvtEBlOmhzaeDA_REm6LinzfQdCHrBoecBRi9Czuf3ih45kW-m4IHkHPbe84_74kRWjKluQGnyKzvnsXVFAogWRDrraC17yy3yfE_p5NFeSQ4lYbyW8ycHs3pR8DTMFCmSnIgeQXOMwvVk6ayO_x8h9HSSEiQpfVYy1pWm9k_iVkBA">
-<div class="bg-[#5D52EE] text-white px-3 py-1.5 rounded-md max-w-[280px] shadow-sm">
-<p class="text-[9px] text-white/70 mb-0.5 leading-none">Wowieq Gillburn, 3:55 pm</p>
-<p class="text-xs font-bold leading-snug">Ini gan fotonya</p>
-</div>
-</div>
-<!-- Outgoing Message Bubble 1 (Alina Putri) -->
-<div class="flex items-start justify-end gap-2">
-<div class="bg-[#00BFA5] text-white px-3 py-1.5 rounded-md max-w-[280px] shadow-sm text-right">
-<p class="text-[9px] text-white/80 mb-0.5 leading-none">Alina putri, 3:55 pm</p>
-<p class="text-xs font-bold leading-snug">Okay gan, kapan bisanya?</p>
-</div>
-<img alt="Alina Putri" class="w-6 h-6 rounded-full object-cover shrink-0 mt-0.5" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC9rCSWGVoRBnKMLhY2JRVp2uont3HnBOGXRt_Pog-8RZJCpZZybdDF0-TAb36YL9BQomG3Gix8EJICgY8AJorxTg2cA1tCjmyJtaEJQY7N5b9PJeglYX2uFmcvuvyxQuTRyPga4i1O_LhXOLmjySTzsBixjxh9LXT3Qq9oaMv-YDPzI7-qkOvOT2id_FSPaZuFYwzwHj8aFflQRbe2hAqhMST0MoQT7PzLSHWGvpMzbDXTeqItYAse9A">
-</div>
-<!-- Incoming Message Bubble 2 & 3 (Wowieq Gillburn) -->
-<div class="flex items-start gap-2">
-<img alt="Avatar" class="w-6 h-6 rounded-full object-cover shrink-0 mt-0.5" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDjbW3rSKAsXx_rW00utfuBtrOnu46xXejSbZzhz_9002K0K_SN7bMwjXKDuSU_0f1ISkMckbclCvtEBlOmhzaeDA_REm6LinzfQdCHrBoecBRi9Czuf3ih45kW-m4IHkHPbe84_74kRWjKluQGnyKzvnsXVFAogWRDrraC17yy3yfE_p5NFeSQ4lYbyW8ycHs3pR8DTMFCmSnIgeQXOMwvVk6ayO_x8h9HSSEiQpfVYy1pWm9k_iVkBA">
-<div class="space-y-1.5">
-<div class="bg-[#5D52EE] text-white px-3 py-1.5 rounded-md max-w-[280px] shadow-sm">
-<p class="text-[9px] text-white/70 mb-0.5 leading-none">Wowieq Gillburn, 3:55 pm</p>
-<p class="text-xs font-bold leading-snug">Besok Bisa gan</p>
-</div>
-<div class="bg-[#5D52EE] text-white px-3 py-1.5 rounded-md max-w-[280px] shadow-sm">
-<p class="text-[9px] text-white/70 mb-0.5 leading-none">Wowieq Gillburn, 3:55 pm</p>
-<p class="text-xs font-bold leading-snug">Sekitar jam 09:00</p>
-</div>
-</div>
-</div>
-<!-- Outgoing Message Bubble 2 (Alina Putri) -->
-<div class="flex items-start justify-end gap-2">
-<div class="bg-[#00BFA5] text-white px-3 py-1.5 rounded-md max-w-[280px] shadow-sm text-right">
-<p class="text-[9px] text-white/80 mb-0.5 leading-none">Alina putri, 3:55 pm</p>
-<p class="text-xs font-bold leading-snug">Baik gan, terima kasih</p>
-</div>
-<img alt="Alina Putri" class="w-6 h-6 rounded-full object-cover shrink-0 mt-0.5" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC9rCSWGVoRBnKMLhY2JRVp2uont3HnBOGXRt_Pog-8RZJCpZZybdDF0-TAb36YL9BQomG3Gix8EJICgY8AJorxTg2cA1tCjmyJtaEJQY7N5b9PJeglYX2uFmcvuvyxQuTRyPga4i1O_LhXOLmjySTzsBixjxh9LXT3Qq9oaMv-YDPzI7-qkOvOT2id_FSPaZuFYwzwHj8aFflQRbe2hAqhMST0MoQT7PzLSHWGvpMzbDXTeqItYAse9A">
-</div>
-</div>
+<div class="flex-1 overflow-y-auto px-3 sm:px-6 py-4 space-y-4" data-purpose="messages-container"></div>
 <!-- Chat Input Bar Footer: tombol lampiran (+) di kiri, lalu kolom ketik & kirim -->
 <div class="p-3 sm:p-4 bg-white shrink-0" data-purpose="chat-input-container">
 <div class="bg-[#EDEDFA] rounded-xl px-3 py-2.5 flex items-center gap-2">

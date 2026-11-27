@@ -74,6 +74,7 @@
   padding-left: 18px;
   border-left: 1px solid var(--garis);
 }
+.nav__profil[data-braga-loading] { visibility: hidden; }
 .nav__profil-teks { text-align: right; line-height: 1.2; }
 .nav__profil-teks b { display: block; font-size: 14px; font-weight: 600; }
 .nav__profil-teks small { font-size: 11px; font-weight: 600; color: #374151; }
