@@ -189,13 +189,17 @@ const Braga = (() => {
       const actor = profiles.get(row.actor_id);
       const product = products.get(row.product_id);
       const message = messages.get(row.message_id);
-      const type = row.type === 'message' ? 'message' : 'new_product';
+      const type = row.type === 'message' || row.type === 'new_follower' ? row.type : 'new_product';
       const detail = type === 'message'
         ? (message && message.body) || (message && message.attachment_name ? 'Mengirim file: ' + message.attachment_name : 'Mengirim lampiran')
-        : product ? 'Barang baru: ' + product.title : 'Barang baru dari akun yang Anda ikuti';
+        : type === 'new_follower'
+          ? 'Mulai mengikuti Anda'
+          : product ? 'Barang baru: ' + product.title : 'Barang baru dari akun yang Anda ikuti';
       const href = type === 'message'
         ? 'chat.html?to=' + encodeURIComponent(row.actor_id) + (row.product_id ? '&p=' + encodeURIComponent(row.product_id) : '')
-        : row.product_id ? 'marketplace.html?view=detail&id=' + encodeURIComponent(row.product_id) : 'marketplace.html';
+        : type === 'new_follower' && row.actor_id
+          ? 'profil-penjual.html?id=' + encodeURIComponent(row.actor_id)
+          : row.product_id ? 'marketplace.html?view=detail&id=' + encodeURIComponent(row.product_id) : 'marketplace.html';
       return [{
         id,
         type,
@@ -711,7 +715,75 @@ const Braga = (() => {
       if (empty) empty.hidden = true;
       if (detail) detail.hidden = false;
       if (own) { const b = [...document.querySelectorAll('button')].find(e => norm(e.textContent) === 'Chat dengan Penjual'); if (b) b.style.display = 'none'; }
+      loadProductRecommendations(p);
     }
+  }
+
+  async function loadProductRecommendations(product) {
+    const grid = $('[data-recommendation-grid]');
+    const status = $('[data-recommendation-status]');
+    if (!grid || !status) return;
+
+    let query = sb.from('products').select('*').neq('id', product.id)
+      .order('created_at', { ascending: false }).limit(10);
+    if (product.category) query = query.eq('category', product.category);
+    let { data, error } = await query;
+    if (error) {
+      status.textContent = 'Gagal memuat rekomendasi: ' + errTxt(error);
+      toast('Gagal memuat rekomendasi barang: ' + errTxt(error), 'err');
+      return;
+    }
+
+    if (!data || !data.length) {
+      const fallback = await sb.from('products').select('*').neq('id', product.id)
+        .order('created_at', { ascending: false }).limit(10);
+      data = fallback.data;
+      error = fallback.error;
+      if (error) {
+        status.textContent = 'Gagal memuat rekomendasi: ' + errTxt(error);
+        toast('Gagal memuat rekomendasi barang: ' + errTxt(error), 'err');
+        return;
+      }
+    }
+
+    grid.replaceChildren();
+    if (!data || !data.length) {
+      status.textContent = 'Belum ada barang lain untuk direkomendasikan.';
+      return;
+    }
+
+    status.hidden = true;
+    data.forEach(item => {
+      const link = document.createElement('a');
+      link.href = 'marketplace.html?view=detail&id=' + encodeURIComponent(item.id);
+      link.className = 'group flex h-[240px] w-36 flex-none flex-col overflow-hidden bg-white p-1.5 transition hover:shadow-md sm:w-[155px]';
+
+      const image = document.createElement('img');
+      image.src = item.image_url || BLANK;
+      image.alt = item.title || 'Barang rekomendasi';
+      image.loading = 'lazy';
+      image.className = 'aspect-[4/3] w-full flex-none bg-slate-100 object-cover';
+
+      const details = document.createElement('div');
+      details.className = 'flex min-h-0 flex-1 flex-col pt-1';
+      const price = document.createElement('p');
+      price.textContent = rp(item.price);
+      price.className = 'truncate text-lg font-bold leading-tight text-indigo-600';
+      const title = document.createElement('h3');
+      title.textContent = item.title || 'Barang tanpa judul';
+      title.title = item.title || 'Barang tanpa judul';
+      title.className = 'truncate text-xs text-slate-600 group-hover:text-indigo-700';
+      const locationText = document.createElement('p');
+      locationText.textContent = item.location || 'Area kampus';
+      locationText.className = 'mt-1 truncate text-[10px] text-slate-500';
+      const action = document.createElement('span');
+      action.textContent = 'Check Barang ›';
+      action.className = 'mt-auto self-end pt-2 text-[8px] text-slate-400 transition group-hover:text-indigo-600';
+
+      details.append(price, title, locationText, action);
+      link.append(image, details);
+      grid.appendChild(link);
+    });
   }
 
   async function dashboardNew() {
@@ -920,6 +992,7 @@ const Braga = (() => {
   async function chat() {
     const u = me(); if (!u) return;
     const q = new URLSearchParams(location.search);
+    const sendProductGreeting = q.get('greeting') === '1';
     const box = $('[data-purpose=messages-container]'), list = $('[data-purpose=contact-list]'), inp = $('[data-purpose=chat-input-container] input'), hd = $('[data-purpose=chat-header]');
     const layout = $('[data-purpose=chat-layout-body]'), backBtn = $('[data-purpose=chat-back]');
     const makeBubble = outgoing => {
@@ -1079,13 +1152,14 @@ const Braga = (() => {
       if (staged) {
         path = u.id + '/' + peer + '/' + Date.now() + '-' + staged.name.replace(/[^\w.\-]/g, '_');
         const { error: ue } = await sb.storage.from('chat').upload(path, staged, { contentType: staged.type || 'application/octet-stream' });
-        if (ue) { done(); return toast('Gagal upload lampiran: ' + errTxt(ue), 'err'); }
+        if (ue) { done(); toast('Gagal upload lampiran: ' + errTxt(ue), 'err'); return false; }
         att = { attachment_path: path, attachment_name: staged.name, attachment_type: staged.type || '', attachment_size: staged.size };
       }
       const { data, error } = await sb.from('messages').insert(Object.assign({ receiver_id: peer, body: txt, product_id: prod ? +prod : null }, att)).select().single();
-      if (error) { if (path) sb.storage.from('chat').remove([path]); done(); return toast('Gagal mengirim: ' + errTxt(error), 'err'); }
+      if (error) { if (path) sb.storage.from('chat').remove([path]); done(); toast('Gagal mengirim: ' + errTxt(error), 'err'); return false; }
       inp.value = ''; unstage(); done();
       if (!have(data.id)) { msgs.push(data); box.appendChild(bubble(data)); box.scrollTop = box.scrollHeight; renderContacts(); }
+      return true;
     };
     // --- lampiran: pilih file, pratinjau, lalu kirim dengan tombol kirim ---
     const EXT = /\.(jpe?g|png|gif|webp|pdf|docx?|xlsx?|pptx?|txt|csv|zip)$/i, MAXB = 10 * 1024 * 1024;
@@ -1127,6 +1201,24 @@ const Braga = (() => {
     await loadProds([...new Set(msgs.map(m => m.product_id).concat(prod ? [+prod] : []))]);
     if (!peer && msgs.length && !isMobile()) peer = other(msgs[msgs.length - 1]);
     show();
+    if (sendProductGreeting && peer && prod && !merr) {
+      const greeting = 'Apakah barang ini masih ada?';
+      const alreadySent = msgs.some(message =>
+        message.sender_id === u.id
+        && message.receiver_id === peer
+        && String(message.product_id) === String(prod)
+        && message.body.trim() === greeting
+      );
+      let greetingSent = alreadySent;
+      if (!alreadySent) {
+        inp.value = greeting;
+        greetingSent = await send();
+      }
+      if (greetingSent) {
+        q.delete('greeting');
+        history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q.toString() : ''));
+      }
+    }
     sb.channel('msg-' + u.id).on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: 'receiver_id=eq.' + u.id }, async pl => {
       const m = pl.new; if (have(m.id)) return; msgs.push(m); await loadNames([m.sender_id]); await loadProds([m.product_id]);
       if (m.sender_id === peer) { box.appendChild(bubble(m)); box.scrollTop = box.scrollHeight; } else toast('Pesan baru dari ' + nm(m.sender_id));
@@ -1401,7 +1493,7 @@ const Braga = (() => {
       const t = norm(el.textContent), lbl = el.getAttribute('aria-label');
       if (/^BRAGA/i.test(t) && el.closest('header')) go(el, 'dashboard.html');
       else if (t === 'Check Profile Penjual') go(el, '', () => { location.href = ownProduct ? 'profil.html' : 'profil-penjual.html' + (sellerId ? '?id=' + sellerId : ''); });
-      else if (t === 'Chat dengan Penjual') go(el, '', () => { if (!chatQ) return toast('Ini barang contoh dari desain, belum punya penjual terdaftar. Chat tersedia untuk barang yang diposting pengguna.'); location.href = 'chat.html?' + chatQ; });
+      else if (t === 'Chat dengan Penjual') go(el, '', () => { if (!chatQ) return toast('Ini barang contoh dari desain, belum punya penjual terdaftar. Chat tersedia untuk barang yang diposting pengguna.'); location.href = 'chat.html?' + chatQ + '&greeting=1'; });
       else if (t === 'Jual Barang' || t === 'Edit Tawaran') { if (page !== 'jual-barang.html') go(el, '', () => openSell()); }
       else if (T[t]) { if (T[t] !== page) go(el, T[t]); }
       else if (t === 'Ya, Logout' || t === 'Ya, Keluar') go(el, '', logout);
@@ -1698,6 +1790,11 @@ const Braga = (() => {
     if (id === u.id) { location.replace('profil.html'); return; }
     const fb = $('#follow-btn'), form = $('#review-form'), ta = $('#review-text');
     let on = false, fc = 0;
+    const ratingLink = $('[data-purpose=seller-rating-link]');
+    if (ratingLink) ratingLink.addEventListener('click', () => {
+      $('#tab-btn-reviews')?.click();
+      $('#tab-content-reviews')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
     const paint = () => {
       fb.textContent = on ? 'Following' : 'Follow';
       ['bg-slate-200', 'text-slate-700', 'hover:bg-slate-300'].forEach(c => fb.classList.toggle(c, on));
@@ -1730,7 +1827,12 @@ const Braga = (() => {
     if (!(prods || []).length) wrap.innerHTML = '<p style="padding:12px;color:#6B7280">Belum ada barang dijual.</p>';
     const rv = await reviewsFor(id); renderReviews($('#reviews-list'), rv.rows, rv.names);
     const h2 = [...document.querySelectorAll('h2')].find(e => /Ulasan Pembeli/.test(e.textContent)); if (h2) h2.textContent = 'Ulasan Pembeli (' + rv.rows.length + ')';
-    stat('Rating', rv.avg); fc = await followers(id); stat('Followers', fc);
+    const ratingValue = $('[data-purpose=seller-rating-value]');
+    const reviewCount = $('[data-purpose=seller-review-count]');
+    if (ratingValue) ratingValue.textContent = rv.avg;
+    if (reviewCount) reviewCount.textContent = rv.rows.length + ' ulasan';
+    if (ratingLink) ratingLink.setAttribute('aria-label', 'Rating rata-rata ' + rv.avg + ' dari 5 berdasarkan ' + rv.rows.length + ' ulasan. Lihat ulasan.');
+    fc = await followers(id); stat('Followers', fc);
     const { data: f0 } = await sb.from('follows').select('seller_id').eq('seller_id', id).eq('follower_id', u.id).maybeSingle(); on = !!f0; paint();
   }
 

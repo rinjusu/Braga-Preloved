@@ -178,7 +178,7 @@ create table if not exists public.notifications (
   id         bigint generated always as identity primary key,
   user_id    uuid not null references auth.users on delete cascade,
   actor_id   uuid references auth.users on delete cascade,
-  type       text not null check (type in ('message', 'new_product')),
+  type       text not null check (type in ('message', 'new_product', 'new_follower')),
   product_id bigint references public.products on delete cascade,
   message_id bigint references public.messages on delete cascade,
   created_at timestamptz not null default now(),
@@ -186,7 +186,17 @@ create table if not exists public.notifications (
   check (
     (type = 'message' and message_id is not null)
     or (type = 'new_product' and product_id is not null)
+    or (type = 'new_follower' and actor_id is not null)
   )
+);
+alter table public.notifications drop constraint if exists notifications_type_check;
+alter table public.notifications
+  add constraint notifications_type_check check (type in ('message', 'new_product', 'new_follower'));
+alter table public.notifications drop constraint if exists notifications_check;
+alter table public.notifications add constraint notifications_check check (
+  (type = 'message' and message_id is not null)
+  or (type = 'new_product' and product_id is not null)
+  or (type = 'new_follower' and actor_id is not null)
 );
 create unique index if not exists notifications_message_unique
   on public.notifications (user_id, message_id) where type = 'message';
@@ -236,6 +246,19 @@ drop trigger if exists product_notification_created on public.products;
 create trigger product_notification_created
   after insert on public.products
   for each row execute function public.notify_followers_new_product();
+
+create or replace function public.notify_new_follower()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  insert into public.notifications (user_id, actor_id, type)
+  values (new.seller_id, new.follower_id, 'new_follower');
+  return new;
+end $$;
+
+drop trigger if exists follow_notification_created on public.follows;
+create trigger follow_notification_created
+  after insert on public.follows
+  for each row execute function public.notify_new_follower();
 
 -- Notifikasi baru dikirim ke klien secara realtime.
 do $$ begin
