@@ -1578,14 +1578,14 @@ const Braga = (() => {
     };
     const setView = (view, changes = {}) => {
       const next = cleanParams(view);
-      if (view !== 'kuliah' || !changes.kat) next.delete('kat');
+      if (!changes.kat) next.delete('kat');
       Object.entries(changes).forEach(([key, value]) => {
         if (value === null) next.delete(key);
         else next.set(key, value);
       });
       history.pushState(null, '', location.pathname + '?' + next.toString());
       params.set('view', view);
-      if (view === 'kuliah' && changes.kat) params.set('kat', changes.kat);
+      if (changes.kat) params.set('kat', changes.kat);
       else params.delete('kat');
       activateView(view);
     };
@@ -1611,7 +1611,7 @@ const Braga = (() => {
     const applyFilters = (grid, view) => {
       if (!grid) return;
       const current = new URLSearchParams(location.search);
-      const selectedCategory = view === 'kuliah' ? current.get('kat') : null;
+      const selectedCategory = current.get('kat') === 'semua' ? null : current.get('kat');
       const selectedCondition = current.get('condition') || 'all';
       const cards = [...grid.querySelectorAll('article')];
       cards.forEach(card => {
@@ -1647,18 +1647,34 @@ const Braga = (() => {
     };
     const applyActiveFilters = () => {
       const current = new URLSearchParams(location.search);
+      const kat = current.get('kat');
+      const activeView = current.get('view') || 'kos';
       panels.filter(panel => panel.dataset.listingGrid || panel.querySelector('[data-listing-grid]')).forEach(panel => {
         const view = panel.dataset.mergedPanel;
         applyFilters(panel.querySelector('[data-listing-grid]'), view);
       });
-      const categoryValue = current.get('view') === 'kuliah'
-        ? current.get('kat') || 'kuliah'
-        : current.get('view') || 'kos';
       panels.forEach(panel => {
+        const panelView = panel.dataset.mergedPanel;
         const category = panel.querySelector('[id^=filter-kategori]');
         const condition = panel.querySelector('[id^=filter-kelayakan]');
         const sort = panel.querySelector('[id^=filter-urutkan]');
-        if (category) category.value = categoryValue;
+        if (category) {
+          // Tentukan value dropdown kategori berdasarkan panel ini
+          let catVal;
+          if (kat === 'semua') {
+            catVal = 'semua';
+          } else if (kat && SUBCATEGORIES.has(kat)) {
+            catVal = kat; // sub-kategori (buku, medis, studio)
+          } else if (panelView === activeView) {
+            catVal = kat || panelView;
+          } else {
+            catVal = panelView;
+          }
+          // Hanya set jika opsi tersebut memang ada di dropdown
+          if ([...category.options].some(o => o.value === catVal)) {
+            category.value = catVal;
+          }
+        }
         if (condition) condition.value = current.get('condition') || 'all';
         if (sort) sort.value = current.get('sort') || 'price-asc';
       });
@@ -1675,9 +1691,34 @@ const Braga = (() => {
       const categoryKey = panel.dataset.mergedPanel;
       if (category) category.addEventListener('change', () => {
         const value = category.value;
-        if (value === 'semua') return setView(panel.dataset.mergedPanel);
+        if (value === 'semua') {
+          // Load semua produk ke grid panel ini
+          setView(panel.dataset.mergedPanel, { kat: 'semua' });
+          loadSemua(grid, categoryKey).then(applyActiveFilters);
+          return;
+        }
+        // Kalau sebelumnya sudah load semua, hapus semua kartu dan reload kategori baru
+        if (grid.dataset.loadedAll) {
+          delete grid.dataset.loadedAll;
+          [...grid.querySelectorAll('article')].forEach(c => c.remove());
+          const st = grid.querySelector('[data-list-status]');
+          if (st) { st.hidden = false; st.textContent = 'Memuat barang...'; }
+        }
         if (SUBCATEGORIES.has(value)) return setView('kuliah', { kat: value });
-        if (MAIN_CATEGORIES.has(value)) return setView(value);
+        if (MAIN_CATEGORIES.has(value)) {
+          // Jika balik ke kategori panel sendiri (setelah loadedAll), reload data kategori itu
+          if (value === categoryKey) {
+            setView(value, { kat: null });
+            const initialView = validViews.has(params.get('view')) ? params.get('view') : 'kos';
+      if (params.get('kat') === 'semua' && categoryKey === initialView) {
+        loadSemua(grid, categoryKey).then(applyActiveFilters);
+      } else {
+        listDb(categoryKey, grid).then(applyActiveFilters);
+      }
+          } else {
+            setView(value);
+          }
+        }
       });
       if (condition) condition.addEventListener('change', () => {
         setPreference('condition', condition.value === 'all' ? '' : condition.value);
@@ -1714,7 +1755,12 @@ const Braga = (() => {
         }
         location.href = 'chat.html?to=' + card.dataset.seller + '&p=' + card.dataset.id;
       });
-      listDb(categoryKey, grid).then(applyActiveFilters);
+      const initialView = validViews.has(params.get('view')) ? params.get('view') : 'kos';
+      if (params.get('kat') === 'semua' && categoryKey === initialView) {
+        loadSemua(grid, categoryKey).then(applyActiveFilters);
+      } else {
+        listDb(categoryKey, grid).then(applyActiveFilters);
+      }
     });
     window.addEventListener('popstate', () => {
       const view = new URLSearchParams(location.search).get('view') || 'kos';
@@ -1927,6 +1973,35 @@ const Braga = (() => {
     return card;
   }
 
+  async function loadSemua(grid, panelView) {
+    if (!grid) return;
+    const status = grid.querySelector('[data-list-status]');
+    if (status) { status.hidden = false; status.textContent = 'Memuat semua barang...'; }
+    // Hapus semua kartu lama kecuali status row
+    [...grid.querySelectorAll('article')].forEach(c => c.remove());
+    const q = new URLSearchParams(location.search).get('q');
+    let qy = sb.from('products').select('*').order('created_at', { ascending: false }).limit(60);
+    if (q) qy = qy.ilike('title', likeQ(q));
+    const { data, error } = await qy;
+    if (error) {
+      if (status) status.textContent = 'Gagal memuat barang: ' + errTxt(error);
+      toast('Gagal memuat barang: ' + errTxt(error), 'err');
+      return;
+    }
+    if (!data || !data.length) {
+      if (status) { status.hidden = false; status.textContent = 'Belum ada barang.'; }
+      return;
+    }
+    const ids = [...new Set(data.map(p => p.seller_id))];
+    const { data: ps } = ids.length ? await sb.from('profiles').select('id,name').in('id', ids) : { data: [] };
+    const nm = {}; (ps || []).forEach(p => { nm[p.id] = p.name; });
+    data.forEach(p => grid.appendChild(productCard(p, nm[p.seller_id], p.category || panelView)));
+    if (status) status.hidden = true;
+    applyQuery();
+    // Tandai grid sudah dimuat semua supaya tidak di-reload lagi
+    grid.dataset.loadedAll = '1';
+  }
+
   async function listDb(cat, grid) {
     if (!CATNAME[cat] || !grid) return;
     const status = grid.querySelector('[data-list-status]');
@@ -1950,6 +2025,7 @@ const Braga = (() => {
     const ids = [...new Set(data.map(p => p.seller_id))], { data: ps, error: profileError } = await sb.from('profiles').select('id,name').in('id', ids);
     if (profileError) toast('Gagal memuat profil penjual: ' + errTxt(profileError), 'err');
     const nm = {}; (ps || []).forEach(p => { nm[p.id] = p.name; });
+    [...grid.querySelectorAll('article')].forEach(c => c.remove());
     data.forEach(p => grid.appendChild(productCard(p, nm[p.seller_id], cat)));
     if (status) status.hidden = true;
     applyQuery();
