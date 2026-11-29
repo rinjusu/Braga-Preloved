@@ -22,8 +22,9 @@
   font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
   color: var(--teks);
   background: var(--latar);
-  max-width: 1296px;
-  margin: 0 auto;
+  width: 100%;
+  max-width: none;
+  margin: 0;
   min-height: 100vh;
   padding-bottom: 48px;
 }
@@ -77,19 +78,24 @@
 /* ---------- Hero ---------- */
 .hero {
   position: relative; overflow: hidden;
-  margin: 16px 24px 0; min-height: 360px; border-radius: 24px;
+  margin: clamp(16px, 1.4vw, 32px) clamp(16px, 2vw, 56px) 0;
+  min-height: clamp(360px, 26vw, 620px); border-radius: clamp(24px, 1.4vw, 32px);
   background: linear-gradient(120deg, #D4C5FA 0%, #C3B0F6 45%, #A98CF0 100%);
   display: flex; align-items: center;
 }
-.hero__isi { position: relative; z-index: 2; padding: 40px 36px; max-width: 580px; }
+.hero__isi {
+  position: relative; z-index: 2;
+  padding: clamp(40px, 2.6vw, 76px) clamp(36px, 2.8vw, 88px);
+  max-width: clamp(580px, 36vw, 900px);
+}
 .hero__tag {
   display: inline-flex; align-items: center; gap: 6px;
   padding: 5px 12px; border-radius: 999px; background: #fff;
-  font-size: 11px; font-weight: 700; color: var(--ungu-tua);
+  font-size: clamp(11px, .6vw, 13px); font-weight: 700; color: var(--ungu-tua);
 }
 .hero__tag::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--ungu); }
-.hero h1 { margin-top: 18px; font-size: 38px; line-height: 1.18; font-weight: 800; letter-spacing: -.5px; color: #111827; }
-.hero p { margin-top: 14px; font-size: 14px; line-height: 1.6; color: #374151; }
+.hero h1 { margin-top: clamp(18px, 1vw, 26px); font-size: clamp(38px, 2.3vw, 64px); line-height: 1.18; font-weight: 800; letter-spacing: -.5px; color: #111827; }
+.hero p { margin-top: clamp(14px, .9vw, 22px); font-size: clamp(14px, .86vw, 18px); line-height: 1.6; color: #374151; }
 .hero__aksi { display: flex; align-items: center; gap: 26px; margin-top: 28px; }
 .btn-jelajah {
   display: inline-flex; align-items: center; gap: 12px;
@@ -104,11 +110,15 @@
 .hero__stat span { font-size: 11px; }
 .hero__gambar {
   position: absolute; z-index: 1; right: 0; bottom: 0;
-  width: 600px; max-width: 54%; height: auto; object-fit: contain; pointer-events: none;
+  width: clamp(600px, 40vw, 1080px); max-width: 52%; height: auto; object-fit: contain; pointer-events: none;
 }
 
 /* ---------- Kategori ---------- */
-.kategori { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 24px 24px 0; }
+.kategori {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+  width: min(calc(100% - 2 * clamp(16px, 2vw, 56px)), 1296px);
+  margin: 24px auto 0;
+}
 .kategori__item {
   display: flex; flex-direction: column; align-items: center; gap: 10px;
   padding: 18px 12px 16px; background: #fff; border-radius: 14px;
@@ -125,7 +135,7 @@
 .ikon--abu { background: #ECEEF6; }
 
 /* ---------- Seksi produk ---------- */
-.seksi { margin: 36px 24px 0; }
+.seksi { width: min(calc(100% - 2 * clamp(16px, 2vw, 56px)), 1296px); margin: 36px auto 0; }
 .seksi__kepala { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
 .seksi__judul { display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 700; letter-spacing: -.3px; }
 .seksi__judul::before { content: ""; width: 6px; height: 22px; border-radius: 3px; background: var(--ungu); }
@@ -134,7 +144,7 @@
 
 .baris {
   display: grid;
-  grid-template-columns: repeat(6, minmax(180px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
   gap: 14px;
   overflow-x: auto;
   padding: 4px 4px 16px;
@@ -172,6 +182,22 @@
 .card__price s { font-size: 11px; color: var(--teks-abu); }
 .card__loc { margin-top: 6px; font-size: 11px; color: var(--teks-abu); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 4px; }
 
+/* ---------- Mode tamu (belum login) ---------- */
+.braga-guest .nav__profil {
+  border-left: 0;
+  padding: 7px 16px;
+  border-radius: 999px;
+  background: var(--ungu);
+  color: #fff;
+  transition: background .15s ease;
+}
+.braga-guest .nav__profil:hover { background: var(--ungu-tua); }
+.braga-guest .nav__profil-teks b { color: #fff; font-size: 13px; }
+.braga-guest .nav__profil-teks small { color: rgba(255,255,255,.82); font-size: 10px; }
+.braga-guest .nav__profil img { width: 26px; height: 26px; border: 1.5px solid rgba(255,255,255,.55); }
+.braga-guest .nav__cari { cursor: pointer; }
+.braga-guest .nav__cari input { cursor: pointer; }
+
 /* ---------- Responsif ---------- */
 @media (max-width: 1024px) {
   .baris { grid-template-columns: repeat(3, minmax(180px, 1fr)); }
@@ -184,13 +210,30 @@
   .hero__isi { max-width: 100%; padding: 28px 20px; }
   .hero h1 { font-size: 28px; }
   .hero__gambar { position: static; max-width: 100%; width: 100%; margin-top: -10px; }
-  .kategori { grid-template-columns: repeat(2, 1fr); margin: 20px 16px 0; }
-  .seksi { margin: 28px 16px 0; }
+  .kategori { grid-template-columns: repeat(2, 1fr); width: auto; margin: 20px 16px 0; }
+  .seksi { width: auto; margin: 28px 16px 0; }
   .baris { display: flex; overflow-x: auto; }
   .card { flex: 0 0 200px; }
 }
+/* Tamu di layar kecil: teks "Masuk" tetap terlihat sebagai tombol. */
+@media (max-width: 900px) {
+  .braga-guest .nav__profil { order: 3; gap: 0; padding: 7px 14px; border-radius: 999px; background: #fff; }
+  .braga-guest .nav__profil:hover { background: #fff; }
+  .braga-guest .nav__profil-teks { display: block; }
+  .braga-guest .nav__profil-teks b { color: var(--ungu-tua); font-size: 12.5px; }
+  .braga-guest .nav__profil-teks small { display: none; }
+  .braga-guest .nav__profil img { display: none; }
+}
+/* Blok hasil pencarian (dibuat app.js) sejajar dengan katalog di tengah. */
+#qBanner,
+#braga-user-search-results {
+  width: min(calc(100% - 2 * clamp(16px, 2vw, 56px)), 1296px) !important;
+  max-width: none !important;
+  margin-inline: auto !important;
+  padding-inline: 0 !important;
+}
 </style>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script><script src="app.js"></script><script>Braga.guard()</script><link rel="stylesheet" href="nav.css"></head>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script><script src="app.js"></script><script>Braga.guard(false, true)</script><link rel="stylesheet" href="nav.css"></head>
 <body data-items=".card" style="margin: 0px; background: rgb(250, 250, 255);">
 <div class="braga">
 

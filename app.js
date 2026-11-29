@@ -344,11 +344,31 @@ const Braga = (() => {
     try { localStorage.removeItem('braga_user'); } catch (e) {}
     location.href = 'login.html';
   }
+  // ---------- Mode tamu (halaman tetap bisa dibuka tanpa login) ----------
+  let guestMode = false;
+  // Hanya izinkan tujuan internal (mis. "marketplace.html?view=kos"), cegah open redirect.
+  function safeTarget(t) {
+    if (!t || typeof t !== 'string') return '';
+    if (/[\\:]/.test(t) || t.indexOf('//') > -1) return '';
+    return /^[a-z0-9][a-z0-9._-]*\.html([?#].*)?$/i.test(t) ? t : '';
+  }
+  function authNext() { return safeTarget(new URLSearchParams(location.search).get('next')) || 'dashboard.html'; }
+  function loginUrl(next) { const t = safeTarget(next); return 'login.html' + (t ? '?next=' + encodeURIComponent(t) : ''); }
+  function goLogin(next) { location.href = loginUrl(next); }
+
   // guard(false): wajib login | guard(true): halaman login/daftar, lempar ke beranda jika sudah login
-  function guard(isAuthPage) {
+  // guard(false, true): halaman publik – tamu boleh lihat, semua interaksi diarahkan ke login.
+  function guard(isAuthPage, allowGuest) {
     const has = !!(rd(TOKEN) && me());
-    if (isAuthPage && has) location.replace('dashboard.html');
-    if (!isAuthPage && !has) location.replace('login.html');
+    if (isAuthPage && has) { location.replace(authNext()); return; }
+    if (!isAuthPage && !has) {
+      if (allowGuest) {
+        guestMode = true;
+        document.documentElement.classList.add('braga-guest');
+        return;
+      }
+      location.replace('login.html');
+    }
   }
 
   // ---------- Pencarian & filter ----------
@@ -1409,7 +1429,7 @@ const Braga = (() => {
     document.querySelectorAll('[data-toast]').forEach(el => el.addEventListener('click', e => { e.preventDefault(); toast(el.dataset.toast); }));
     const inp = $('#navSearch');
     if (inp) {
-      inp.placeholder = 'Cari barang atau pengguna (nama / NIM)...';
+      inp.placeholder = guestMode ? 'Masuk dulu untuk mencari barang atau pengguna...' : 'Cari barang atau pengguna (nama / NIM)...';
       inp.addEventListener('input', () => runLiveSearch(inp));
       inp.addEventListener('focus', () => {
         if (inp.value.trim() && !searchPopup) runLiveSearch(inp);
@@ -1480,17 +1500,70 @@ const Braga = (() => {
     document.body.classList.add('braga-has-bottomnav');
   }
 
+  // Halaman publik: tampilkan versi tanpa login. Semua klik/fokus/Enter diarahkan ke login.html
+  // agar pengunjung tahu bahwa fitur penuh butuh akun.
+  function wireGuest() {
+    document.documentElement.classList.add('braga-guest');
+    const nameEl = $('#uName');
+    if (nameEl) {
+      const box = nameEl.closest('[data-purpose=user-profile],.nav__profil') || nameEl.parentElement.parentElement;
+      box.removeAttribute('data-braga-loading');
+      box.style.visibility = 'visible';
+      box.style.cursor = 'pointer';
+      box.setAttribute('title', 'Masuk atau daftar untuk melanjutkan');
+      box.setAttribute('role', 'button');
+      box.tabIndex = 0;
+      box.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goLogin('dashboard.html'); } });
+      nameEl.textContent = 'Masuk';
+      if (nameEl.nextElementSibling) nameEl.nextElementSibling.textContent = 'Daftar gratis';
+      const av = box.querySelector('img');
+      if (av) { av.src = avatar('Masuk'); av.alt = 'Masuk'; }
+    }
+    const dot = $('.nav__ikon .dot'); if (dot) dot.hidden = true;
+
+    // Tujuan setelah login: ikuti tautan yang diklik bila masih di dalam aplikasi.
+    const guestTarget = el => {
+      const a = el.closest('a[href]');
+      const href = a ? a.getAttribute('href') : '';
+      const target = safeTarget(href);
+      if (target && !/^login\.html/i.test(target) && !/^register\.html/i.test(target)) return target;
+      if (el.dataset && el.dataset.id) return 'marketplace.html?view=detail&id=' + encodeURIComponent(el.dataset.id);
+      const t = norm(el.textContent || '');
+      if (t === 'Jual Barang' || t === 'Edit Tawaran') return 'jual-barang.html';
+      return 'dashboard.html';
+    };
+    const interactive = 'a,button,label,input,select,textarea,[role=button],[onclick],.card,.hero,.kategori__item,.seksi__semua,.nav__profil,.nav__cari,#braga-user-search-results';
+    document.addEventListener('click', e => {
+      const el = e.target.closest(interactive);
+      if (!el) return;
+      e.preventDefault();
+      e.stopPropagation();
+      goLogin(guestTarget(el));
+    }, true);
+    document.addEventListener('submit', e => { e.preventDefault(); e.stopPropagation(); goLogin('dashboard.html'); }, true);
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Enter') return;
+      const el = document.activeElement;
+      if (el && el.matches('input,select,textarea')) { e.preventDefault(); e.stopPropagation(); goLogin('dashboard.html'); }
+    }, true);
+    document.addEventListener('focusin', e => {
+      const el = e.target;
+      if (el && el.matches && el.matches('input,select,textarea')) { el.blur(); goLogin('dashboard.html'); }
+    }, true);
+  }
+
   function wirePage() {
-    const page = here(), u = me();
+    const page = here(), u = guestMode ? null : me();
     mobileUI();
     if (u) initNotifications(u);
     sb.auth.getSession().then(({ data }) => {
-      if (!data.session) { try { localStorage.removeItem('braga_user'); } catch (e) {} location.replace('login.html'); }
+      if (!data.session) { try { localStorage.removeItem('braga_user'); } catch (e) {} if (!guestMode) location.replace('login.html'); }
       else if (u && data.session.user.email !== u.email) wr('braga_user', Object.assign({}, u, { email: data.session.user.email }));
     });
     const si = $('header input[type=text]'); if (si && !si.id) si.id = 'navSearch';
+    if (guestMode) wireGuest();
     const nameEl = $('#uName');
-    if (nameEl) {
+    if (nameEl && !guestMode) {
       const box = nameEl.closest('[data-purpose=user-profile],.nav__profil') || nameEl.parentElement.parentElement;
       if (u) {
         nameEl.textContent = u.name;
@@ -2051,5 +2124,5 @@ const Braga = (() => {
     if (e.data.braga === 'sell-done') { closeSell(); toast(e.data.edit ? 'Perubahan disimpan!' : 'Barang berhasil diposting!'); setTimeout(() => location.reload(), 900); }
   }
 
-  return { doSearch, toast, openSell, login, register, logout, guard, init, wirePage, mergedPage };
+  return { doSearch, toast, openSell, login, register, logout, guard, init, wirePage, mergedPage, nextPage: authNext, loginUrl, isGuest: () => guestMode };
 })();

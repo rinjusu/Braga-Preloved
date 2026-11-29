@@ -476,7 +476,7 @@ input:checked + .slider:before {
 
 <div class="auth-switch">
 <span>Have an account?</span>
-<button onclick="location.href='login.html'" type="button">Sign in now</button>
+<button onclick="location.href='login.html'+(location.search||'')" type="button">Sign in now</button>
 </div>
 </form>
 </section>
@@ -492,5 +492,5 @@ input:checked + .slider:before {
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script><script src="app.js"></script><script>Braga.guard(true);const $=i=>document.getElementById(i);function togglePasswordVisibility(id,b){const i=$(id);i.type=i.type==='password'?'text':'password';b.style.opacity=i.type==='text'?.45:1}
 async function handleSignUp(e){e.preventDefault();const b0=$('btnSignUp');b0.disabled=true;const r=await Braga.register({name:$('regFullName').value.trim(),nim:$('regNIM').value.trim(),email:$('regEmail').value.trim(),pass:$('regPass').value});
 if(!r.ok){b0.disabled=false;return Braga.toast(r.msg,'err')}
-if(r.pending){Braga.toast('Pendaftaran berhasil! Cek email Anda untuk konfirmasi, lalu masuk.');return setTimeout(()=>location.href='login.html',3500)}
-b0.innerHTML='<span>Mendaftarkan...</span>';Braga.toast('Pendaftaran berhasil! Masuk otomatis...');setTimeout(()=>location.href='dashboard.html',1200)}</script></body></html>
+if(r.pending){Braga.toast('Pendaftaran berhasil! Cek email Anda untuk konfirmasi, lalu masuk.');return setTimeout(()=>location.href='login.html'+(location.search||''),3500)}
+b0.innerHTML='<span>Mendaftarkan...</span>';Braga.toast('Pendaftaran berhasil! Masuk otomatis...');setTimeout(()=>location.href=Braga.nextPage(),1200)}</script></body></html>

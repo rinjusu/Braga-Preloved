@@ -346,6 +346,18 @@ input:checked + .slider:before {
 }
 
 /* SWITCH LINK & FOOTER */
+.guest-note {
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #3730A3;
+  background: #EEF0FF;
+  border: 1px solid #DDD9FF;
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 16px;
+}
+.guest-note[hidden] { display: none; }
+
 .auth-switch {
   text-align: center;
   font-size: 13px;
@@ -435,6 +447,7 @@ input:checked + .slider:before {
 </header>
 <!-- SIGN IN VIEW (IMAGE_5 & IMAGE_1) -->
 <section id="signInView" style="display: block;">
+<p class="guest-note" id="guestNote" hidden>Anda membuka Braga sebagai tamu. Masuk dulu untuk berjualan, chat penjual, dan menawar barang.</p>
 <h2 class="auth-title">Nice to see you again</h2>
 <form id="signInForm" onsubmit="handleSignIn(event)">
 <div class="form-group">
@@ -472,7 +485,7 @@ input:checked + .slider:before {
 
 <div class="auth-switch">
 <span>Dont have an account?</span>
-<button onclick="location.href='register.html'" type="button">Sign up now</button>
+<button onclick="location.href='register.html'+(location.search||'')" type="button">Sign up now</button>
 </div>
 </form>
 </section>
@@ -490,5 +503,6 @@ input:checked + .slider:before {
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script><script src="app.js"></script><script>Braga.guard(true);const $=i=>document.getElementById(i);function togglePasswordVisibility(id,b){const i=$(id);i.type=i.type==='password'?'text':'password';b.style.opacity=i.type==='text'?.45:1}
 async function handleSignIn(e){e.preventDefault();const b0=$('btnSignIn');b0.disabled=true;const r=await Braga.login($('loginId').value.trim(),$('loginPass').value);
 if(!r.ok){b0.disabled=false;return Braga.toast(r.msg,'err')}const b=$('btnSignIn');b.innerHTML='<span>✓ Berhasil Masuk</span>';b.style.backgroundColor='#10B981';
-Braga.toast('Selamat datang, '+r.user.name+'!');setTimeout(()=>location.href='dashboard.html',900)}
-function handleForgotPassword(e){e.preventDefault();Braga.toast('Instruksi pemulihan dikirim ke '+($('loginId').value.trim()||'email Anda'))}</script></body></html>
+Braga.toast('Selamat datang, '+r.user.name+'!');setTimeout(()=>location.href=Braga.nextPage(),900)}
+function handleForgotPassword(e){e.preventDefault();Braga.toast('Instruksi pemulihan dikirim ke '+($('loginId').value.trim()||'email Anda'))}
+if(new URLSearchParams(location.search).get('next'))$('guestNote').hidden=false;</script></body></html>
