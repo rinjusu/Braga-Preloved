@@ -1272,6 +1272,24 @@ const Braga = (() => {
         history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q.toString() : ''));
       }
     }
+    if (q.get('nego') === '1' && peer && prod && !merr) {
+      const question = 'Apakah produk ini bisa di nego?';
+      const alreadySent = msgs.some(message =>
+        message.sender_id === u.id
+        && message.receiver_id === peer
+        && String(message.product_id) === String(prod)
+        && message.body.trim() === question
+      );
+      let questionSent = alreadySent;
+      if (!alreadySent) {
+        inp.value = question;
+        questionSent = await send();
+      }
+      if (questionSent) {
+        q.delete('nego');
+        history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q.toString() : ''));
+      }
+    }
     sb.channel('msg-' + u.id).on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: 'receiver_id=eq.' + u.id }, async pl => {
       const m = pl.new; if (have(m.id)) return; msgs.push(m); await loadNames([m.sender_id]); await loadProds([m.product_id]);
       if (m.sender_id === peer) { box.appendChild(bubble(m)); box.scrollTop = box.scrollHeight; } else toast('Pesan baru dari ' + nm(m.sender_id));
@@ -1819,12 +1837,9 @@ const Braga = (() => {
         }
         if (card.dataset.seller === (me() || {}).id) return toast('Ini barang Anda sendiri');
         if (nego) {
-          const { error } = await sb.from('messages').insert({
-            receiver_id: card.dataset.seller,
-            product_id: +card.dataset.id,
-            body: 'Halo, apakah masih bisa nego untuk "' + card.dataset.title + '"?'
-          });
-          if (error) return toast('Gagal mengirim: ' + errTxt(error), 'err');
+          location.href = 'chat.html?to=' + encodeURIComponent(card.dataset.seller)
+            + '&p=' + encodeURIComponent(card.dataset.id) + '&greeting=1&nego=1';
+          return;
         }
         location.href = 'chat.html?to=' + card.dataset.seller + '&p=' + card.dataset.id;
       });
