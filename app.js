@@ -717,7 +717,13 @@ const Braga = (() => {
     const sec = h.closest('section') || document;
     const prices = [...sec.querySelectorAll('[data-product-price],span,div')].filter(e => !e.children.length && (e.hasAttribute('data-product-price') || /^Rp\s?[\d.]+$/.test(norm(e.textContent))));
     if (prices[0] && x.p) prices[0].textContent = x.p;
-    if (prices[1]) { if (x.o) prices[1].textContent = x.o; else prices[1].remove(); }
+    const origEl = sec.querySelector('[data-product-original-price]');
+    if (origEl) {
+      if (x.o) { origEl.textContent = x.o; origEl.hidden = false; }
+      else { origEl.textContent = ''; origEl.hidden = true; }
+    } else if (prices[1]) {
+      if (x.o) prices[1].textContent = x.o; else prices[1].remove();
+    }
     const lk = [...sec.querySelectorAll('p,div')].find(e => !e.children.length && norm(e.textContent) === 'Lokasi:');
     if (lk && x.l && lk.nextElementSibling) lk.nextElementSibling.textContent = x.l;
     const im = $('[data-purpose=product-gallery] img') || $('main img'), ims = x.imgs && x.imgs.length ? x.imgs : (x.i ? [x.i] : []);
@@ -757,7 +763,7 @@ const Braga = (() => {
       ownProduct = own; sellerId = p.seller_id; chatQ = 'to=' + p.seller_id + '&p=' + p.id;
       const { data: s, error: sellerError } = await sb.from('profiles').select('name').eq('id', p.seller_id).maybeSingle();
       if (sellerError) toast('Gagal memuat profil penjual: ' + errTxt(sellerError), 'err');
-      fillAny({ t: p.title, p: rp(p.price), o: (p.original_price && p.original_price > p.price) ? rp(p.original_price) : '', l: p.location || 'Area kampus', i: p.image_url || BLANK, imgs: p.images, k: p.condition === 'baru' ? 'Baru' : 'Bekas', d: p.description, s: s && s.name || 'Penjual' });
+      fillAny({ t: p.title, p: rp(p.price), o: (p.original_price && Number(p.original_price) > Number(p.price)) ? rp(p.original_price) : '', l: p.location || 'Area kampus', i: p.image_url || BLANK, imgs: p.images, k: p.condition === 'baru' ? 'Baru' : 'Bekas', d: p.description, s: s && s.name || 'Penjual' });
       if (empty) empty.hidden = true;
       if (detail) detail.hidden = false;
       if (own) { const b = [...document.querySelectorAll('button')].find(e => norm(e.textContent) === 'Chat dengan Penjual'); if (b) b.style.display = 'none'; }
@@ -874,6 +880,11 @@ const Braga = (() => {
       const amount = document.createElement('strong');
       amount.textContent = rp(p.price);
       price.appendChild(amount);
+      if (p.original_price && Number(p.original_price) > Number(p.price)) {
+        const orig = document.createElement('s');
+        orig.textContent = rp(p.original_price);
+        price.appendChild(orig);
+      }
       card.appendChild(price);
       const locationText = document.createElement('div');
       locationText.className = 'card__loc';

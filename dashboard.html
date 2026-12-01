@@ -169,13 +169,13 @@
 .card__rating { margin-top: 10px; font-size: 11px; font-weight: 500; color: #4B5563; }
 .card__rating .star { color: #F59E0B; }
 .braga .card__title {
-  margin-top: 10px; min-height: 38px;
+  margin-top: 10px;
   font-size: clamp(15px, .72vw, 15px); font-weight: 600; line-height: 1.4; color: var(--teks);
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
-.card__price { display: flex; align-items: baseline; gap: 8px; margin-top: 10px; }
-.card__price strong { font-size: clamp(15px, .82vw, 18px); font-weight: 800; color: #111827; letter-spacing: -.3px; }
-.card__price s { font-size: 11px; color: var(--teks-abu); }
+.card__price { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; margin-top: 6px; }
+.card__price strong { font-size: clamp(15px, .82vw, 18px); font-weight: 800; color: #111827; letter-spacing: -.3px; line-height: 1.2; }
+.card__price s { font-size: 12px; font-weight: 500; color: var(--teks-abu); line-height: 1.2; }
 .card__loc { margin-top: 6px; font-size: clamp(11px, .6vw, 12px); color: var(--teks-abu); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 4px; }
 
 /* ---------- Mode tamu (belum login) ---------- */
