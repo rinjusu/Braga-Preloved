@@ -2,6 +2,12 @@
 
 Aplikasi web marketplace barang preloved yang dibuat untuk mahasiswa UIN agar dapat jual-beli barang bekas pakai di lingkungan kampus. **[Proyek Kuliah]**
 
+## Tampilan Aplikasi
+
+| Desktop | Mobile |
+| :---: | :---: |
+| <img src="assets/preview-desktop.jpg" alt="Tampilan Desktop Braga Preloved" width="600" /> | <img src="assets/preview-mobile.jpg" alt="Tampilan Mobile Braga Preloved" width="210" /> |
+
 ## Fitur
 
 - **Autentikasi**: Daftar akun, masuk menggunakan email atau NIM, reset kata sandi, dan pengaturan akun.
