@@ -512,7 +512,7 @@ input:checked + .slider:before {
 </span>
 <span class="switch-label">Remember me</span>
 </label>
-<a class="forgot-link" href="#" onclick="handleForgotPassword(event)">Forgot password?</a>
+<a class="forgot-link" href="forgot-password.html" onclick="location.href='forgot-password.html'+(location.search||'');return false">Forgot password?</a>
 </div>
 <button class="btn-primary" id="btnSignIn" type="submit">
 <span>Sign in</span>
@@ -541,5 +541,4 @@ input:checked + .slider:before {
 async function handleSignIn(e){e.preventDefault();const b0=$('btnSignIn');b0.disabled=true;const r=await Braga.login($('loginId').value.trim(),$('loginPass').value);
 if(!r.ok){b0.disabled=false;return Braga.toast(r.msg,'err')}const b=$('btnSignIn');b.innerHTML='<span>✓ Berhasil Masuk</span>';b.style.backgroundColor='#10B981';
 Braga.toast('Selamat datang, '+r.user.name+'!');setTimeout(()=>location.href=Braga.nextPage(),900)}
-async function handleForgotPassword(e){e.preventDefault();const r=await Braga.requestReset($('loginId').value);if(!r.ok)return Braga.toast(r.msg,'err');Braga.toast('Jika akun terdaftar, tautan reset password telah dikirim ke email Anda.')}
 if(new URLSearchParams(location.search).get('next'))$('guestNote').hidden=false;</script></body></html>

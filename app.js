@@ -337,11 +337,13 @@ const Braga = (() => {
     const { data, error } = await sb.auth.signUp({ email: d.email, password: d.pass, options: { data: { name: d.name, nim: d.nim } } });
     if (error) return { ok: false, msg: /registered/i.test(error.message) ? 'Email sudah terdaftar. Silakan masuk.' : error.message };
     if (!data.session) return { ok: true, pending: true };
-    return { ok: true, user: await cacheProfile(data.user) };
+    try { await sb.auth.signOut(); } catch (e) {}
+    try { localStorage.removeItem('braga_user'); } catch (e) {}
+    return { ok: true };
   }
   async function requestReset(id) {
     let email = (id || '').trim();
-    if (!email) return { ok: false, msg: 'Isi NIM atau email dulu di kolom Login.' };
+    if (!email) return { ok: false, msg: 'Isi email terlebih dahulu.' };
     if (!email.includes('@')) {
       const { data } = await sb.rpc('login_email', { p_nim: email });
       email = data || '';
