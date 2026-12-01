@@ -933,6 +933,31 @@ const Braga = (() => {
     const { data } = await sb.from('products').select('*').eq('seller_id', u.id).order('created_at', { ascending: false });
     return data || [];
   }
+  function productStoragePaths(p, userId) {
+    const marker = '/storage/v1/object/public/produk/';
+    const urls = [...(Array.isArray(p.images) ? p.images : []), p.image_url].filter(Boolean);
+    const paths = new Set();
+    urls.forEach(url => {
+      const idx = String(url).indexOf(marker);
+      if (idx === -1) return;
+      const raw = String(url).slice(idx + marker.length).split('?')[0];
+      try {
+        const decoded = decodeURIComponent(raw);
+        if (decoded && (!userId || decoded.startsWith(userId + '/'))) paths.add(decoded);
+      } catch (e) {}
+    });
+    return [...paths];
+  }
+  async function deleteOffer(p) {
+    const u = me(); if (!u) return { error: new Error('Silakan masuk terlebih dahulu.') };
+    const { error } = await sb.from('products').delete().eq('id', p.id).eq('seller_id', u.id);
+    if (error) return { error };
+    const paths = productStoragePaths(p, u.id);
+    if (paths.length) {
+      try { await sb.storage.from('produk').remove(paths); } catch (e) {}
+    }
+    return { error: null };
+  }
   async function renderPosts() {
     const parent = $('[data-purpose=offer-list]'); if (!parent) return;
     parent.replaceChildren();
@@ -955,15 +980,31 @@ const Braga = (() => {
       content.append(imageBox, h);
       const actions = document.createElement('div');
       actions.className = 'mt-auto flex flex-col gap-2';
-      const status = document.createElement('div');
-      status.className = 'w-full rounded-lg bg-gray-200 px-3 py-2 text-center text-xs font-semibold text-gray-800';
-      status.textContent = 'Tawaran aktif';
       const btn = document.createElement('button');
-      btn.className = 'w-full rounded-lg bg-[#5842be] px-3 py-2 text-center text-xs font-semibold text-white shadow-sm transition hover:bg-[#4a36a8]';
+      btn.className = 'w-full rounded-lg bg-[#5842be] px-3 py-2 text-center text-xs font-semibold text-white shadow-sm transition hover:bg-[#4a36a8] disabled:cursor-not-allowed disabled:opacity-60';
       btn.type = 'button';
       btn.textContent = 'Edit Tawaran';
       btn.addEventListener('click', () => openSell(p.id));
-      actions.append(status, btn);
+      const delBtn = document.createElement('button');
+      delBtn.className = 'w-full rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-center text-xs font-semibold text-red-600 transition hover:bg-red-600 hover:text-white disabled:cursor-not-allowed disabled:opacity-60';
+      delBtn.type = 'button';
+      delBtn.textContent = 'Hapus Tawaran';
+      delBtn.addEventListener('click', async () => {
+        if (!confirm('Hapus tawaran "' + p.title + '"? Barang yang sudah dihapus tidak bisa dikembalikan.')) return;
+        delBtn.disabled = true;
+        btn.disabled = true;
+        delBtn.textContent = 'Menghapus...';
+        const { error } = await deleteOffer(p);
+        if (error) {
+          delBtn.disabled = false;
+          btn.disabled = false;
+          delBtn.textContent = 'Hapus Tawaran';
+          return toast('Gagal menghapus tawaran: ' + errTxt(error), 'err');
+        }
+        toast('Tawaran berhasil dihapus');
+        await renderPosts();
+      });
+      actions.append(btn, delBtn);
       c.append(content, actions);
       [h, im].forEach(e => e.addEventListener('click', () => { location.href = 'marketplace.html?view=detail&id=' + encodeURIComponent(p.id); }));
       parent.appendChild(c);
