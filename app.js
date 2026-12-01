@@ -729,11 +729,43 @@ const Braga = (() => {
     const im = $('[data-purpose=product-gallery] img') || $('main img'), ims = x.imgs && x.imgs.length ? x.imgs : (x.i ? [x.i] : []);
     if (im && ims.length) {
       im.src = ims[0]; im.alt = x.t; const g = im.closest('section') || im.parentElement.parentElement;
-      const thumbs = [...g.querySelectorAll('img')].filter(o => o !== im), tb = thumbs[0] && (thumbs[0].closest('button') || thumbs[0]);
-      if (ims.length > 1 && tb && !tb.parentElement.contains(im)) {
-        const wrap = tb.parentElement, tpl = tb.cloneNode(true); wrap.innerHTML = '';
-        ims.forEach(u => { const c = tpl.cloneNode(true); (c.tagName === 'IMG' ? c : c.querySelector('img')).src = u; c.style.cursor = 'pointer'; c.addEventListener('click', () => { im.src = u; }); wrap.appendChild(c); });
-      } else thumbs.forEach(o => { (o.closest('button') || o).style.display = 'none'; });
+      const thumbWrap = g.querySelector('[data-purpose=product-thumbnails]');
+      if (thumbWrap) {
+        thumbWrap.replaceChildren();
+        if (ims.length > 1) {
+          thumbWrap.hidden = false;
+          const setActive = idx => {
+            im.src = ims[idx];
+            [...thumbWrap.children].forEach((btn, i) => {
+              btn.classList.toggle('border-[#563DE0]', i === idx);
+              btn.classList.toggle('border-transparent', i !== idx);
+              btn.classList.toggle('opacity-60', i !== idx);
+              btn.setAttribute('aria-pressed', String(i === idx));
+            });
+          };
+          ims.forEach((u, idx) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.setAttribute('aria-label', 'Lihat foto ' + (idx + 1));
+            btn.className = 'h-20 w-20 flex-none overflow-hidden rounded-xl border-2 bg-slate-100 transition hover:opacity-100 cursor-pointer';
+            const tImg = document.createElement('img');
+            tImg.src = u; tImg.alt = x.t + ' ' + (idx + 1);
+            tImg.className = 'h-full w-full object-cover';
+            btn.appendChild(tImg);
+            btn.addEventListener('click', () => setActive(idx));
+            thumbWrap.appendChild(btn);
+          });
+          setActive(0);
+        } else {
+          thumbWrap.hidden = true;
+        }
+      } else {
+        const thumbs = [...g.querySelectorAll('img')].filter(o => o !== im), tb = thumbs[0] && (thumbs[0].closest('button') || thumbs[0]);
+        if (ims.length > 1 && tb && !tb.parentElement.contains(im)) {
+          const wrap = tb.parentElement, tpl = tb.cloneNode(true); wrap.innerHTML = '';
+          ims.forEach(u => { const c = tpl.cloneNode(true); (c.tagName === 'IMG' ? c : c.querySelector('img')).src = u; c.style.cursor = 'pointer'; c.addEventListener('click', () => { im.src = u; }); wrap.appendChild(c); });
+        } else thumbs.forEach(o => { (o.closest('button') || o).style.display = 'none'; });
+      }
     }
     const h2 = t => [...document.querySelectorAll('h2')].find(e => norm(e.textContent) === t);
     const hk = h2('Kondisi'); if (hk && hk.nextElementSibling) hk.nextElementSibling.textContent = x.k || 'Bekas – layak pakai';
@@ -744,7 +776,7 @@ const Braga = (() => {
       else { box.innerHTML = ''; lines.forEach(s => { const p = document.createElement('p'); p.textContent = s; box.appendChild(p); }); }
     }
     const sc = $('[data-purpose=seller-profile-card] h2, [data-purpose=seller-card] span'); if (sc && x.s) sc.textContent = x.s;
-    const sa = $('[data-purpose=seller-profile-card] img, [data-purpose=seller-card] img'); if (sa && x.s) { sa.src = avatar(x.s); sa.alt = x.s; }
+    const sa = $('[data-purpose=seller-profile-card] img, [data-purpose=seller-card] img'); if (sa && x.s) { sa.src = x.sa || avatar(x.s); sa.alt = x.s; }
   }
   async function fillProduct() {
     const q = new URLSearchParams(location.search), id = q.get('id');
@@ -761,9 +793,9 @@ const Braga = (() => {
       }
       const u = me(), own = !!u && p.seller_id === u.id;
       ownProduct = own; sellerId = p.seller_id; chatQ = 'to=' + p.seller_id + '&p=' + p.id;
-      const { data: s, error: sellerError } = await sb.from('profiles').select('name').eq('id', p.seller_id).maybeSingle();
+      const { data: s, error: sellerError } = await sb.from('profiles').select('name,avatar_url').eq('id', p.seller_id).maybeSingle();
       if (sellerError) toast('Gagal memuat profil penjual: ' + errTxt(sellerError), 'err');
-      fillAny({ t: p.title, p: rp(p.price), o: (p.original_price && Number(p.original_price) > Number(p.price)) ? rp(p.original_price) : '', l: p.location || 'Area kampus', i: p.image_url || BLANK, imgs: p.images, k: p.condition === 'baru' ? 'Baru' : 'Bekas', d: p.description, s: s && s.name || 'Penjual' });
+      fillAny({ t: p.title, p: rp(p.price), o: (p.original_price && Number(p.original_price) > Number(p.price)) ? rp(p.original_price) : '', l: p.location || 'Area kampus', i: p.image_url || BLANK, imgs: p.images, k: p.condition === 'baru' ? 'Baru' : 'Bekas', d: p.description, s: s && s.name || 'Penjual', sa: s && s.avatar_url || '' });
       if (empty) empty.hidden = true;
       if (detail) detail.hidden = false;
       if (own) { const b = [...document.querySelectorAll('button')].find(e => norm(e.textContent) === 'Chat dengan Penjual'); if (b) b.style.display = 'none'; }
@@ -2011,11 +2043,12 @@ const Braga = (() => {
       if (r.error) return toast('Gagal: ' + errTxt(r.error), 'err');
       on = !on; fc += on ? 1 : -1; stat('Followers', fc); paint();
     }, true);
-    const sel = document.createElement('select'); sel.className = 'w-full rounded-lg border border-slate-200 px-3 py-2 text-sm mb-2';
-    sel.innerHTML = [5, 4, 3, 2, 1].map(n => '<option value="' + n + '">' + '★'.repeat(n) + ' (' + n + ')</option>').join(''); ta.before(sel);
     form.addEventListener('submit', async e => {
       e.preventDefault(); e.stopImmediatePropagation(); const body = ta.value.trim(); if (!body) return;
-      const { error } = await sb.from('reviews').insert({ seller_id: id, reviewer_id: u.id, rating: +sel.value, body });
+      const selectedRating = $('#rating-stars [aria-checked="true"]');
+      const rating = Number(selectedRating?.dataset.rating);
+      if (!rating) return toast('Pilih rating bintang terlebih dahulu', 'err');
+      const { error } = await sb.from('reviews').insert({ seller_id: id, reviewer_id: u.id, rating, body });
       if (error) return toast(error.code === '23505' ? 'Anda sudah memberi ulasan untuk penjual ini' : 'Gagal: ' + errTxt(error), 'err');
       toast('Ulasan terkirim'); setTimeout(() => location.reload(), 600);
     }, true);
