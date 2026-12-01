@@ -339,6 +339,30 @@ const Braga = (() => {
     if (!data.session) return { ok: true, pending: true };
     return { ok: true, user: await cacheProfile(data.user) };
   }
+  async function requestReset(id) {
+    let email = (id || '').trim();
+    if (!email) return { ok: false, msg: 'Isi NIM atau email dulu di kolom Login.' };
+    if (!email.includes('@')) {
+      const { data } = await sb.rpc('login_email', { p_nim: email });
+      email = data || '';
+    }
+    // Selalu sukses di sisi UI agar tidak membocorkan akun yang terdaftar.
+    if (email) {
+      const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: new URL('reset-password.html', location.href).href });
+      if (error && /rate|seconds/i.test(error.message)) return { ok: false, msg: 'Terlalu sering meminta. Coba lagi sebentar.' };
+    }
+    return { ok: true };
+  }
+  async function updatePassword(pass) {
+    if (!pass || pass.length < 6) return { ok: false, msg: 'Password minimal 6 karakter.' };
+    const { data } = await sb.auth.getSession();
+    if (!data.session) return { ok: false, msg: 'Tautan reset tidak valid atau kedaluwarsa. Minta tautan baru.' };
+    const { error } = await sb.auth.updateUser({ password: pass });
+    if (error) return { ok: false, msg: error.message };
+    try { await sb.auth.signOut(); } catch (e) {}
+    try { localStorage.removeItem('braga_user'); } catch (e) {}
+    return { ok: true };
+  }
   async function logout() {
     try { await sb.auth.signOut(); } catch (e) {}
     try { localStorage.removeItem('braga_user'); } catch (e) {}
@@ -2139,5 +2163,5 @@ const Braga = (() => {
     if (e.data.braga === 'sell-done') { closeSell(); toast(e.data.edit ? 'Perubahan disimpan!' : 'Barang berhasil diposting!'); setTimeout(() => location.reload(), 900); }
   }
 
-  return { doSearch, toast, openSell, login, register, logout, guard, init, wirePage, mergedPage, nextPage: authNext, loginUrl, isGuest: () => guestMode };
+  return { doSearch, toast, openSell, login, register, requestReset, updatePassword, logout, guard, init, wirePage, mergedPage, nextPage: authNext, loginUrl, isGuest: () => guestMode };
 })();

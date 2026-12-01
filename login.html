@@ -541,5 +541,5 @@ input:checked + .slider:before {
 async function handleSignIn(e){e.preventDefault();const b0=$('btnSignIn');b0.disabled=true;const r=await Braga.login($('loginId').value.trim(),$('loginPass').value);
 if(!r.ok){b0.disabled=false;return Braga.toast(r.msg,'err')}const b=$('btnSignIn');b.innerHTML='<span>✓ Berhasil Masuk</span>';b.style.backgroundColor='#10B981';
 Braga.toast('Selamat datang, '+r.user.name+'!');setTimeout(()=>location.href=Braga.nextPage(),900)}
-function handleForgotPassword(e){e.preventDefault();Braga.toast('Instruksi pemulihan dikirim ke '+($('loginId').value.trim()||'email Anda'))}
+async function handleForgotPassword(e){e.preventDefault();const r=await Braga.requestReset($('loginId').value);if(!r.ok)return Braga.toast(r.msg,'err');Braga.toast('Jika akun terdaftar, tautan reset password telah dikirim ke email Anda.')}
 if(new URLSearchParams(location.search).get('next'))$('guestNote').hidden=false;</script></body></html>
